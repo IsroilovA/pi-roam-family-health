@@ -1,0 +1,131 @@
+/* What a body is made of, and its values. The person's color comes from around it: `--person`. */
+
+.quiet {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.madeOf {
+	padding-inline: 0.375rem;
+}
+
+[data-part="muscle"] {
+	--part: var(--person);
+}
+
+[data-part="fat"] {
+	--part: color-mix(in oklab, var(--person) 48%, var(--semantic-color-background-canvas));
+}
+
+[data-part="bone"] {
+	--part: color-mix(in oklab, var(--person) 22%, var(--semantic-color-background-canvas));
+}
+
+.bar {
+	display: flex;
+	gap: 2px;
+	block-size: 1rem;
+	overflow: hidden;
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.bar > i {
+	flex-basis: 0;
+	background: var(--part);
+}
+
+.madeOf dl {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	margin: 0.75rem 0 0;
+}
+
+.madeOf dt {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.madeOf dt::before {
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	border-radius: 2px;
+	background: var(--part);
+	content: "";
+}
+
+.madeOf dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.madeOf dd:not(.quiet) {
+	font: var(--semantic-typography-heading-app-6);
+}
+
+.value + .value {
+	border-block-start: 1px solid var(--semantic-color-border-secondary);
+}
+
+.value > button {
+	display: grid;
+	grid-template-columns: 7.25rem minmax(0, 1fr) 6.75rem 1.25rem;
+	align-items: center;
+	gap: 0.625rem;
+	inline-size: 100%;
+	min-block-size: 3rem;
+	padding: 0 0.375rem;
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: none;
+	color: inherit;
+	font: var(--semantic-typography-ui-primary);
+	text-align: start;
+	cursor: pointer;
+}
+
+.value > button:active {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.value > button:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -3px;
+}
+
+@media (hover: hover) {
+	.value > button:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.value > button > svg {
+	inline-size: 1.25rem;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.said {
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+}
+
+.opened {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0 0.375rem 1rem;
+}
+
+.opened p {
+	margin: 0;
+}
+
+.foot {
+	display: flex;
+	padding-block-start: 0.5rem;
+}

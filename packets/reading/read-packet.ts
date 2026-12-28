@@ -1,5 +1,5 @@
 // Reads one packet, or says why it can't.
-import type { Packet, Reading, Unreadable } from "../scale.ts";
+import type { Packet, Reading, Unreadable } from "../packet.ts";
 import { decrypt, parseFrame } from "./frame.ts";
 import { measurementOf, S400_PRODUCTS } from "./measurement.ts";
 

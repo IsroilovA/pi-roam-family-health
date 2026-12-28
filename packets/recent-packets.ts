@@ -13,8 +13,9 @@ import {
 	union,
 } from "@earendil-works/pi-roam/v1";
 import { miscalePlugin } from "../plugin.ts";
-import { mayMeasure } from "./reading/packet.ts";
-import { Packet, ScaleId } from "./scale.ts";
+import { ScaleId } from "../scale/scale.ts";
+import { Packet } from "./packet.ts";
+import { mayMeasure } from "./reading/read-packet.ts";
 
 /** How many are kept that may hold a measurement, and how many others. Apart, as a home's other devices send far more. */
 const MEASURING_MAX = 40;

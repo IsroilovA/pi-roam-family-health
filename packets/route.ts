@@ -13,9 +13,13 @@ import {
 	str,
 } from "@earendil-works/pi-roam/v1";
 import { Http, type HttpResponse, type HttpRoute } from "@earendil-works/pi-roam/v1/server";
+import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
 import { miscalePlugin } from "../plugin.ts";
+import { ScaleSettings } from "../scale/settings.ts";
+import { FamilyStore } from "../weigh-ins/store.ts";
+import { measurementsOf } from "./packet.ts";
+import { readPackets } from "./read-packets.ts";
 import { RecentPackets } from "./recent-packets.ts";
-import { ScaleSettings } from "./settings.ts";
 
 export const PACKETS_PATH = miscalePlugin.route("packets");
 export const SECRET_HEADER = "x-board-secret";
@@ -41,6 +45,8 @@ export function servePacketsRoute(host: FacetHost<PiRoamPrincipal>): void {
 	contribute(host, miscalePlugin.id("packets"), (self) => {
 		const settings = self.get(ScaleSettings, {});
 		const recent = self.get(RecentPackets, {});
+		const family = self.get(FamilyStore, {});
+		const secrets = self.get(Secrets, {});
 		const take: HttpRoute = async (request, ctx) => {
 			const secret = request.headers.get(SECRET_HEADER);
 			const scale = secret === null ? null : await settings.scaleOf({ secret }, ctx);
@@ -58,6 +64,10 @@ export function servePacketsRoute(host: FacetHost<PiRoamPrincipal>): void {
 				heardAt: epochPlus(now, -age),
 			}));
 			await recent.add({ scale, packets }, ctx);
+			// Saved before the answer: with it the board forgets them. Should this fail, it sends them again.
+			const keyToken = (await settings.settings.get(scale, ctx))?.keyToken ?? "";
+			const read = await readPackets(secrets, { scale, keyToken, packets }, ctx);
+			await family.take({ scale, heard: measurementsOf(read) }, ctx);
 			return TAKEN;
 		};
 		self.contribute(Http, { routes: { [`POST ${PACKETS_PATH}`]: { crossSite: true, handler: take } } });

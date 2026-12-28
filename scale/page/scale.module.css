@@ -1,41 +1,25 @@
-/* The scale's view, one column, and two where it has the room itself; and its settings. */
+/* The scale's page around its parts, and its settings. */
 
 .view {
 	container-type: inline-size;
 	inline-size: 100%;
 	max-inline-size: 60rem;
 	margin-inline: auto;
+	padding-block-end: 2rem;
 }
 
-.columns {
+.first {
 	display: grid;
-	gap: var(--semantic-dimension-space-gap-large);
-	align-items: start;
+	place-items: center;
+	min-block-size: 60vh;
 }
 
-@container (width >= 44rem) {
-	.columns {
-		grid-template-columns: 1fr 1fr;
-	}
+.foot {
+	display: flex;
+	gap: 0.5rem;
+	padding-block-start: 0.5rem;
 }
 
-.weight {
-	font-variant-numeric: tabular-nums;
-}
-
-.quiet {
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-}
-
-.packets {
-	display: grid;
-	gap: var(--semantic-dimension-space-gap-medium);
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.raw {
+.secret {
 	word-break: break-all;
 }

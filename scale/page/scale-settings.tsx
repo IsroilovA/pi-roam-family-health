@@ -1,4 +1,4 @@
-// The scale's settings: its key, and the secret of the board that hears it. A saved key is never shown.
+// The scale's settings: the family, its key, and the secret of the board that hears it. A saved key is never shown.
 import { Button, CopyButton, Form, InlineCode, Stack } from "@earendil-works/elanor-react";
 import type { Context } from "@earendil-works/pi-roam/v1";
 import {
@@ -14,39 +14,55 @@ import {
 	useMessages,
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { messages } from "../../messages.ts";
+import { KeyProblemNotice } from "../../packets/page/key-problem-notice.tsx";
+import { PacketList } from "../../packets/page/packet-list.tsx";
+import { PeopleSettings } from "../../people/page/people-settings.tsx";
+import { useNow } from "../../trend/page/use-now.ts";
 import type { ScaleKind } from "../scale.ts";
-import { BoardHeard } from "./heard.tsx";
-import { ProblemNotice } from "./problem-notice.tsx";
 import styles from "./scale.module.css";
 
-export const SETTINGS_READ = ["hasKey", "hasBoardSecret", "live"] as const;
+export const SETTINGS_READ = ["people", "hasKey", "hasBoardSecret", "keyProblem", "heard"] as const;
 
 type Edit = Access<typeof ScaleKind.contract, "edit">;
 
 export function ScaleSettings({ held, readOnly }: ThingSettingsProps<typeof ScaleKind, typeof SETTINGS_READ>) {
-	const { hasKey, hasBoardSecret, live } = held.data;
-	const edit = readOnly ? undefined : held.can.edit;
+	const { people, hasKey, hasBoardSecret, keyProblem, heard } = held.data;
+	const { correct, edit } = readOnly ? NOTHING : held.can;
+	const now = useNow();
 	const { t } = useMessages(messages);
 	return (
 		<Stack align="stretch" data-miscale-settings="" gap="medium">
-			{live === null ? null : <ProblemNotice packets={live.packets} />}
-			{edit === undefined ? (
-				<RowList>
-					<ValueRow label={t("key")} value={hasKey ? t("keyEntered") : t("notEntered")} />
-				</RowList>
-			) : (
-				<Key edit={edit} hasKey={hasKey} />
-			)}
+			{keyProblem === null ? null : <KeyProblemNotice problem={keyProblem} />}
+			<div>
+				<PeopleSettings correct={correct} now={now} people={people.rows} />
+			</div>
 			<Stack align="stretch" gap="xxSmall">
-				<RowHeading>{t("board")}</RowHeading>
-				<BoardSecret edit={edit} isMade={hasBoardSecret} />
-				{live === null ? null : <BoardHeard live={live} />}
+				<RowHeading>{t("scaleAndBoard")}</RowHeading>
+				{edit === undefined ? (
+					<RowList>
+						<ValueRow label={t("key")} value={hasKey ? t("keyEntered") : t("notEntered")} />
+					</RowList>
+				) : (
+					<Key edit={edit} hasKey={hasKey} />
+				)}
+				<BoardSecret edit={edit} isMade={hasBoardSecret}>
+					{heard === null ? null : (
+						<ValueRow
+							label={t("boardHeard")}
+							value={heard.boardHeardAt === null ? t("boardNotHeard") : t("toTheSecond", heard.boardHeardAt)}
+						/>
+					)}
+				</BoardSecret>
+				{heard === null ? null : <PacketList packets={heard.packets} />}
 			</Stack>
 		</Stack>
 	);
 }
+
+/** Shown where it is only looked at. */
+const NOTHING = { correct: undefined, edit: undefined };
 
 function Key({ edit, hasKey }: { readonly edit: Edit; readonly hasKey: boolean }) {
 	const { t } = useMessages(messages);
@@ -72,17 +88,26 @@ function Key({ edit, hasKey }: { readonly edit: Edit; readonly hasKey: boolean }
 				</RowList>
 				<RowNote>{t("keyNote")}</RowNote>
 				<ErrorLine text={action.error} />
-				<Stack align="end">
-					<Button data-miscale-save="" disabled={key === ""} pending={action.pending} type="submit">
-						{t("save")}
-					</Button>
-				</Stack>
+				{key === "" ? null : (
+					<Stack align="end">
+						<Button data-miscale-save="" pending={action.pending} type="submit">
+							{t("save")}
+						</Button>
+					</Stack>
+				)}
 			</Stack>
 		</Form>
 	);
 }
 
-function BoardSecret({ edit, isMade }: { readonly edit: Edit | undefined; readonly isMade: boolean }) {
+type BoardSecretProps = {
+	readonly edit: Edit | undefined;
+	readonly isMade: boolean;
+	/** Rows about the board above it: right below it the new secret is shown. */
+	readonly children: ReactNode;
+};
+
+function BoardSecret({ edit, isMade, children }: BoardSecretProps) {
 	const { t } = useMessages(messages);
 	const action = useAction(edit);
 	/** Just made: here, and nowhere once this is closed. */
@@ -114,6 +139,7 @@ function BoardSecret({ edit, isMade }: { readonly edit: Edit | undefined; readon
 	return (
 		<Stack align="stretch" gap="small">
 			<RowList>
+				{children}
 				<ValueRow
 					control={control}
 					description={t("boardNote")}
@@ -126,7 +152,7 @@ function BoardSecret({ edit, isMade }: { readonly edit: Edit | undefined; readon
 				<Stack align="start" data-miscale-secret="" gap="xSmall">
 					<RowNote>{t("secretOnce")}</RowNote>
 					<Stack align="center" direction="row" gap="xSmall" wrap="nowrap">
-						<InlineCode className={styles.raw}>{secret}</InlineCode>
+						<InlineCode className={styles.secret}>{secret}</InlineCode>
 						<CopyButton aria-label={t("copySecret")} copiedLabel={t("copied")} value={secret} />
 					</Stack>
 				</Stack>

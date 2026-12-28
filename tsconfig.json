@@ -5,6 +5,7 @@
 		"*.tsx",
 		"scale/**/*",
 		"body/**/*",
+		"packets/**/*",
 		"people/**/*",
 		"trend/**/*",
 		"weigh-ins/**/*",
