@@ -1,0 +1,40 @@
+/* The scale's view: one column, and two where there is room. */
+
+.view {
+	inline-size: 100%;
+	max-inline-size: 60rem;
+	margin-inline: auto;
+}
+
+.columns {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-large);
+	align-items: start;
+}
+
+@container (width >= 44rem) {
+	.columns {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.weight {
+	font-variant-numeric: tabular-nums;
+}
+
+.quiet {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.packets {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.raw {
+	overflow-wrap: anywhere;
+}

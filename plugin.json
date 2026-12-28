@@ -3,5 +3,7 @@
 	"name": "aisroilov.miscale",
 	"version": "0.1.0",
 	"title": "Mi Scale",
-	"description": "Shows what your Xiaomi S400 body composition scale measures, live."
+	"icon": "monitoring",
+	"description": "Shows what your Xiaomi S400 body composition scale measures, live.",
+	"requires": ["pi.secrets"]
 }
