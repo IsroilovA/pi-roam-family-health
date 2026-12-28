@@ -10,7 +10,15 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { FileVaultKind } from "@earendil-works/pi-roam/v1/secrets";
 import { makeThing, OneThing, Things } from "@earendil-works/pi-roam/v1/server";
-import { type PagePerson, person, type TestServer, testServer, within } from "@earendil-works/pi-roam/v1/testing";
+import {
+	type PagePerson,
+	person,
+	type TestServer,
+	type TestServerOptions,
+	testServer,
+	within,
+} from "@earendil-works/pi-roam/v1/testing";
+import { PACKETS_PATH } from "../packets/route.ts";
 import { miscalePlugin } from "../plugin.ts";
 import { type ScaleId, ScaleKind } from "../scale/scale.ts";
 import server from "../server.ts";
@@ -28,11 +36,12 @@ export type ScaleServer = {
 	newScale(): Promise<ScaleId>;
 	holding<T>(who: PagePerson, scale: ScaleId, fn: (ref: Scale, ctx: Ctx<PiRoamPrincipal>) => Promise<T>): Promise<T>;
 	/** As the board would. Answers the status. */
-	post(secret: string | undefined, body: unknown): Promise<number>;
+	post(secret: string | undefined, body: unknown, path?: string): Promise<number>;
 };
 
-export async function scaleServer(): Promise<ScaleServer> {
-	const t = await testServer({ facets: [{ name: miscalePlugin.name, facet: server }] }, context);
+/** `beside`: a test's own facets, loaded with the plugin's. */
+export async function scaleServer(beside: NonNullable<TestServerOptions["facets"]> = []): Promise<ScaleServer> {
+	const t = await testServer({ facets: [{ name: miscalePlugin.name, facet: server }, ...beside] }, context);
 	const pi = await piOf(t);
 	const anne = await person(t, { name: "Anne", in: [pi] }, context);
 	return {
@@ -52,8 +61,8 @@ export async function scaleServer(): Promise<ScaleServer> {
 				context,
 				{ principal: who },
 			),
-		post: async (secret, body) => {
-			const response = await fetch(`http://127.0.0.1:${t.port}/x/aisroilov.miscale/packets`, {
+		post: async (secret, body, path = PACKETS_PATH) => {
+			const response = await fetch(`http://127.0.0.1:${t.port}${path}`, {
 				method: "POST",
 				headers: secret === undefined ? {} : { "x-board-secret": secret },
 				body: typeof body === "string" ? body : JSON.stringify(body),
