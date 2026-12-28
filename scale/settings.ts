@@ -1,7 +1,7 @@
 // What is saved of each scale: its settings. The key is in Pi's Secrets; here is only where.
 import { type FacetHost, keyed, method, nul, obj, type PiRoamPrincipal, str, union } from "@earendil-works/pi-roam/v1";
+import { hashOf, isSameHash } from "../packets/board-secret.ts";
 import { miscalePlugin } from "../plugin.ts";
-import { hashOf, isSameHash } from "./board-secret.ts";
 import { ScaleId } from "./scale.ts";
 
 /** `""` for what isn't there yet. */

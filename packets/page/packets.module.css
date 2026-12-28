@@ -1,0 +1,18 @@
+/* The packets as they came. */
+
+.packets {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-medium);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.quiet {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.raw {
+	word-break: break-all;
+}

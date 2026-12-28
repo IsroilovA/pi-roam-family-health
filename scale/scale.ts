@@ -1,111 +1,49 @@
-// The scale: what it is on every host. Its settings and what it measures now; nothing it measures is saved.
+// The scale: what it is on every host, and who may do what with it. Everyone let in on it sees everyone's weigh-ins, on
+// purpose: it is one family's.
 import {
-	arr,
 	bool,
-	EpochMs,
 	editor,
 	type IdOf,
 	int,
-	lit,
+	listOf,
 	method,
 	nul,
-	num,
 	obj,
-	oneOf,
-	type Static,
+	participant,
 	str,
 	union,
 	viewer,
+	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
 import { messages } from "../messages.ts";
+import { Heard, KeyProblem } from "../packets/packet.ts";
+import { NewPerson, Person, PersonChange, PersonId } from "../people/person.ts";
 import { miscalePlugin } from "../plugin.ts";
-
-/** A Bluetooth packet as the board heard it. */
-export const Packet = obj({
-	/** The sender's Bluetooth address, in upper case. */
-	address: str(),
-	/** The service data for `fe95`, in lower case hex. */
-	data: str(),
-	/** In dBm. */
-	rssi: int(),
-	heardAt: EpochMs,
-});
-export type Packet = Static<typeof Packet>;
-
-/** What every measurement says of its weigh-in: the scale's own time for it, and the scale's own number for the person. */
-const OF_WEIGH_IN = { scaleTime: EpochMs, slot: int() };
-
-/** What a packet of the scale measured. */
-export const Measurement = union([
-	/** `pulse` and `z50` (impedance at 50 kHz, in ohms) are missing where the scale couldn't measure them, as in socks. */
-	obj({
-		kind: lit("weight"),
-		...OF_WEIGH_IN,
-		weightKg: num(),
-		pulse: union([int(), nul()]),
-		z50: union([num(), nul()]),
-	}),
-	/** Impedance at 250 kHz, in ohms. It comes after the weight, and says nothing else. */
-	obj({ kind: lit("secondImpedance"), ...OF_WEIGH_IN, z250: num() }),
-	obj({ kind: lit("steppedOff"), ...OF_WEIGH_IN }),
-]);
-export type Measurement = Static<typeof Measurement>;
-
-/** Why a packet couldn't be read. */
-export const Unreadable = oneOf(
-	"malformed",
-	"otherDevice",
-	"noKey",
-	/** The key doesn't open it: it is another scale's, or the key is wrong. */
-	"notOpened",
-	"unknownContent",
-);
-export type Unreadable = Static<typeof Unreadable>;
-
-export const Reading = union([
-	Measurement,
-	/** The scale only says that it is there. */
-	obj({ kind: lit("idle") }),
-	obj({ kind: lit("unreadable"), why: Unreadable }),
-]);
-export type Reading = Static<typeof Reading>;
-
-export const ReadPacket = obj({ packet: Packet, reading: Reading });
-export type ReadPacket = Static<typeof ReadPacket>;
-
-/** One person's time on the scale. What it hasn't measured, or not yet, is `null`. */
-export const WeighIn = obj({
-	...OF_WEIGH_IN,
-	/** When the board heard the last of it. */
-	heardAt: EpochMs,
-	weightKg: num(),
-	pulse: union([int(), nul()]),
-	z50: union([num(), nul()]),
-	z250: union([num(), nul()]),
-});
-export type WeighIn = Static<typeof WeighIn>;
-
-/** What the scale's packets say, read with its settings as they are now. */
-export const Live = obj({
-	/** `null`: not since the Pi started. */
-	boardHeardAt: union([EpochMs, nul()]),
-	/** The latest. */
-	weighIn: union([WeighIn, nul()]),
-	/** The latest first. */
-	packets: arr(ReadPacket),
-});
-export type Live = Static<typeof Live>;
+import { OwnedWeighIn, WeighIn, WeighInId, Whose } from "../weigh-ins/weigh-in.ts";
 
 export const ScaleKind = miscalePlugin.thing("scale", {
 	version: 1,
 	make: { atLeast: editor, for: "people" },
 	state: {
+		/** In the order they were added. A person's weigh-ins are `History`'s. */
+		people: listOf(Person),
+		latest: union([OwnedWeighIn, nul()]),
+		/** The latest weigh-in nobody has said the person of, and how many more there are. */
+		asked: obj({ weighIn: union([WeighIn, nul()]), more: int() }),
 		hasKey: bool(),
 		hasBoardSecret: bool(),
-		/** `null`: the packets aren't read yet. */
-		live: union([Live, nul()]),
+		keyProblem: union([KeyProblem, nul()]),
+		/** Every packet, for the settings alone. `null`: they aren't read yet. */
+		heard: whileFollowed(union([Heard, nul()])),
 	},
 	methods: {
+		addPerson: method(NewPerson, PersonId),
+		changePerson: method(obj({ person: PersonId, change: PersonChange })),
+		/** Their weigh-ins go too. */
+		removePerson: method(obj({ person: PersonId })),
+		/** `was`: whose it was for whoever says so; refused where someone else was quicker. */
+		giveWeighIn: method(obj({ weighIn: WeighInId, was: Whose, person: PersonId })),
+		deleteWeighIn: method(obj({ weighIn: WeighInId, was: Whose })),
 		/** Replaces the bind key, 32 hex digits. Nothing gives it back. */
 		setKey: method(obj({ key: str({ max: 100 }) })),
 		/** Answers a new secret for the board, this once. The one before stops working. */
@@ -115,8 +53,15 @@ export const ScaleKind = miscalePlugin.thing("scale", {
 		read: {
 			label: messages.message("tickRead"),
 			for: "people",
-			gives: ["hasKey", "hasBoardSecret", "live"],
+			gives: ["people", "latest", "asked", "hasKey", "hasBoardSecret", "keyProblem", "heard"],
 			atLeast: viewer,
+		},
+		/** For everyone in the family: whoever stands in front of the scale says whose a weigh-in is. */
+		correct: {
+			label: messages.message("tickCorrect"),
+			for: "people",
+			gives: ["read", "addPerson", "changePerson", "removePerson", "giveWeighIn", "deleteWeighIn"],
+			atLeast: participant,
 		},
 		edit: {
 			label: messages.message("tickEdit"),
@@ -131,3 +76,10 @@ export type ScaleId = IdOf<typeof ScaleKind>;
 export const ScaleId = str<ScaleId>();
 
 export const ScaleView = miscalePlugin.view("scale");
+
+/** Every scale a person is let in on, wherever it is, the first one made first. */
+export const Scales = miscalePlugin.selection("scales", {
+	kinds: [ScaleKind],
+	depth: "below",
+	sort: [{ by: "madeAt", dir: "asc" }],
+});

@@ -1,11 +1,11 @@
-// What the board heard, folded: when it was last there, and each packet with what it says or why it can't be read.
+// Each of the last packets the board heard, folded: what it says, or why it can't be read.
 import { Button, InlineCode, ProgressiveDisclosure, Stack, Text } from "@earendil-works/elanor-react";
-import { RowHeading, RowList, RowNote, useMessages, ValueRow } from "@earendil-works/pi-roam/v1/web";
+import { RowHeading, RowNote, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages } from "../../messages.ts";
-import type { Live, ReadPacket } from "../scale.ts";
-import styles from "./scale.module.css";
+import type { ReadPacket } from "../packet.ts";
+import styles from "./packets.module.css";
 
-export function Heard({ live }: { readonly live: Live }) {
+export function PacketList({ packets }: { readonly packets: readonly ReadPacket[] }) {
 	const { t } = useMessages(messages);
 	return (
 		<ProgressiveDisclosure.Root>
@@ -14,13 +14,12 @@ export function Heard({ live }: { readonly live: Live }) {
 			</ProgressiveDisclosure.Trigger>
 			<ProgressiveDisclosure.Panel>
 				<Stack align="stretch" gap="small">
-					<BoardHeard live={live} />
 					<RowHeading>{t("packets")}</RowHeading>
-					{live.packets.length === 0 ? (
+					{packets.length === 0 ? (
 						<RowNote>{t("noPackets")}</RowNote>
 					) : (
 						<ol className={styles.packets}>
-							{live.packets.map((read) => (
+							{packets.map((read) => (
 								<PacketLine key={`${read.packet.address}/${read.packet.data}`} read={read} />
 							))}
 						</ol>
@@ -28,19 +27,6 @@ export function Heard({ live }: { readonly live: Live }) {
 				</Stack>
 			</ProgressiveDisclosure.Panel>
 		</ProgressiveDisclosure.Root>
-	);
-}
-
-export function BoardHeard({ live }: { readonly live: Live }) {
-	const { t } = useMessages(messages);
-	const { boardHeardAt } = live;
-	return (
-		<RowList>
-			<ValueRow
-				label={t("boardHeard")}
-				value={boardHeardAt === null ? t("boardNotHeard") : t("heardAt", boardHeardAt)}
-			/>
-		</RowList>
 	);
 }
 
@@ -63,14 +49,14 @@ function useSaid(reading: ReadPacket["reading"]): string {
 	const { t } = useMessages(messages);
 	switch (reading.kind) {
 		case "weight": {
-			const { weightKg, pulse, z50 } = reading;
-			const said = [t("kg", weightKg)];
+			const { weight, pulse, z50 } = reading;
+			const said = [t("kg", weight / 10)];
 			if (pulse !== null) said.push(t("bpm", pulse));
-			if (z50 !== null) said.push(t("ohm", z50));
+			if (z50 !== null) said.push(t("ohm", z50 / 10));
 			return said.join(" · ");
 		}
 		case "secondImpedance":
-			return `${t("z250")}: ${t("ohm", reading.z250)}`;
+			return `${t("z250")}: ${t("ohm", reading.z250 / 10)}`;
 		case "steppedOff":
 		case "idle":
 			return t(reading.kind);

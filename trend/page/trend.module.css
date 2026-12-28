@@ -1,0 +1,101 @@
+/* A chart, small and large. Whoever draws one sets its color: `--person`. */
+
+.chart {
+	display: block;
+	inline-size: 100%;
+	min-inline-size: 0;
+}
+
+.chart svg {
+	display: block;
+	overflow: visible;
+}
+
+.read {
+	border-radius: var(--semantic-dimension-radius-small);
+	touch-action: pan-y;
+	cursor: crosshair;
+}
+
+.read:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+}
+
+.line,
+.gap {
+	fill: none;
+	stroke: var(--person);
+	stroke-width: 2.5;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.gap {
+	stroke-width: 1.5;
+	stroke-dasharray: 1 5;
+	opacity: 0.7;
+}
+
+.dots {
+	fill: none;
+	stroke: var(--person);
+	stroke-width: 5;
+	stroke-linecap: round;
+	opacity: 0.28;
+}
+
+.dots[data-many] {
+	stroke-width: 3.5;
+	opacity: 0.2;
+}
+
+.mark {
+	fill: var(--person);
+}
+
+.read .mark {
+	stroke: var(--semantic-color-background-canvas);
+	stroke-width: 2;
+}
+
+.grid {
+	stroke: var(--semantic-color-border-secondary);
+}
+
+.reader {
+	stroke: var(--semantic-color-border-primary);
+}
+
+.axis {
+	fill: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
+
+/* The weigh-in that has just come in. */
+.ring {
+	fill: none;
+	stroke: var(--person);
+	stroke-width: 2;
+	opacity: 0;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ring 1.6s ease-out 3;
+}
+
+@keyframes ring {
+	from {
+		opacity: 0.7;
+		transform: scale(1);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale(4);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ring {
+		animation: none;
+	}
+}

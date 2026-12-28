@@ -1,0 +1,81 @@
+// The values people see of a body, in the order they are shown. A share and its mass are one value said twice, so they
+// are one here. All of it is worked out when it is read, with the age on that day: a corrected height corrects the past.
+import type { EpochMs } from "@earendil-works/pi-roam/v1";
+import { ageAt, type Person } from "../people/person.ts";
+import type { WeighIn } from "../weigh-ins/weigh-in.ts";
+import { type BodyValues, xiaomiBody } from "./xiaomi.ts";
+
+export type Body = { readonly at: EpochMs; readonly values: BodyValues; readonly pulse: number | null };
+
+/** `undefined` where the scale measured only the weight. */
+export function bodyOf({ sex, bornOn, heightCm }: Person, weighIn: WeighIn): Body | undefined {
+	const { at, weight, pulse, z50, z250 } = weighIn;
+	if (z50 === null || z250 === null) return undefined;
+	const age = ageAt(bornOn, at);
+	const values = xiaomiBody({ heightCm, sex, age, weightKg: weight / 10, z50: z50 / 10, z250: z250 / 10 });
+	return { at, values, pulse };
+}
+
+export type Unit = "percent" | "kg" | "kcal" | "bpm" | "level" | "index";
+
+export type Value = {
+	/** Its name's key in `messages.ts`; what it is, in one line, is `<name>Note`. */
+	readonly name:
+		| "fat"
+		| "muscle"
+		| "water"
+		| "visceralFat"
+		| "skeletalMuscle"
+		| "protein"
+		| "bone"
+		| "fatFree"
+		| "restingEnergy"
+		| "bmi"
+		| "pulse"
+		| "idealWeight";
+	readonly unit: Unit;
+	readonly of: (body: Body) => number | null;
+	/** For a share: what it weighs, in kg. */
+	readonly mass?: (body: Body) => number;
+	/** A move of less than this is none. */
+	readonly steady: number;
+	/** Shown without unfolding the rest. */
+	readonly first?: true;
+	/** It follows from the height, so it goes nowhere. */
+	readonly trendless?: true;
+};
+
+export const VALUES: readonly Value[] = [
+	{
+		name: "fat",
+		unit: "percent",
+		of: ({ values }) => values.fatPercent,
+		mass: ({ values }) => values.fatMassKg,
+		steady: 0.4,
+		first: true,
+	},
+	{ name: "muscle", unit: "kg", of: ({ values }) => values.muscleKg, steady: 0.3, first: true },
+	{
+		name: "water",
+		unit: "percent",
+		of: ({ values }) => values.waterPercent,
+		mass: ({ values }) => values.waterMassKg,
+		steady: 0.4,
+		first: true,
+	},
+	{ name: "visceralFat", unit: "level", of: ({ values }) => values.visceralFat, steady: 0.6, first: true },
+	{ name: "skeletalMuscle", unit: "kg", of: ({ values }) => values.skeletalMuscleKg, steady: 0.3 },
+	{
+		name: "protein",
+		unit: "percent",
+		of: ({ values }) => values.proteinPercent,
+		mass: ({ values }) => values.proteinMassKg,
+		steady: 0.4,
+	},
+	{ name: "bone", unit: "kg", of: ({ values }) => values.boneKg, steady: 0.2 },
+	{ name: "fatFree", unit: "kg", of: ({ values }) => values.fatFreeMassKg, steady: 0.3 },
+	{ name: "restingEnergy", unit: "kcal", of: ({ values }) => values.bmrKcal, steady: 12 },
+	{ name: "bmi", unit: "index", of: ({ values }) => values.bmi, steady: 0.2 },
+	{ name: "pulse", unit: "bpm", of: ({ pulse }) => pulse, steady: 3 },
+	{ name: "idealWeight", unit: "kg", of: ({ values }) => values.idealWeightKg, steady: 1, trendless: true },
+];

@@ -1,6 +1,6 @@
 // What the S400 measured, from a frame's decrypted content.
 import { epochOf } from "@earendil-works/pi-roam/v1";
-import type { Measurement } from "../scale.ts";
+import type { Measurement } from "../packet.ts";
 
 /** Xiaomi's numbers for the S400 (MJTZC01YM), as it is sold in different countries. */
 export const S400_PRODUCTS: ReadonlySet<number> = new Set([0x30d9, 0x3bd5, 0x48cf, 0x4fc2]);
@@ -27,13 +27,13 @@ export function measurementOf(content: Buffer): Measurement | undefined {
 		return {
 			kind: "weight",
 			...weighIn,
-			weightKg: weight / 10,
+			weight,
 			pulse: NO_PULSE.includes(pulse) ? null : pulse + PULSE_FROM,
-			z50: impedance === 0 ? null : impedance / 10,
+			z50: impedance === 0 ? null : impedance,
 		};
 	// Never seen: a pulse without a weight. Its impedance could be either one.
 	if (pulse > 0) return undefined;
-	if (impedance > 0) return { kind: "secondImpedance", ...weighIn, z250: impedance / 10 };
+	if (impedance > 0) return { kind: "secondImpedance", ...weighIn, z250: impedance };
 	return { kind: "steppedOff", ...weighIn };
 }
 
