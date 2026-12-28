@@ -1,4 +1,4 @@
-// The maker of the plugin's names: each is `aisroilov.miscale.<short>`.
+// The maker of the plugin's names: each is `aisroilov.health.<short>`.
 import { plugin } from "@earendil-works/pi-roam/v1";
 
-export const miscalePlugin = plugin("aisroilov.miscale");
+export const healthPlugin = plugin("aisroilov.health");

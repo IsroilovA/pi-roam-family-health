@@ -1,20 +1,21 @@
 // A weigh-in as it is saved and read: what the scale measured, in whole numbers of its own units. What follows from it
-// (body values, trends, sentences) is worked out by whoever shows it.
-import { type Brand, EpochMs, int, nul, obj, type Static, str, union } from "@earendil-works/pi-roam/v1";
+// (body values, trends, sentences, who is asked) is worked out by whoever shows it.
+import { type Brand, EpochMs, int, nul, obj, type Static, union } from "@earendil-works/pi-roam/v1";
 import { PersonId } from "../people/person.ts";
 
-export type WeighInId = Brand<string, "aisroilov.miscale.weigh-in">;
-export const WeighInId = str<WeighInId>();
+/**
+ * A weigh-in is known by the scale's own time for it. All its packets have the same one, and packets that come again too,
+ * so nothing is saved twice. It is no time to show: the scale's clock may be off.
+ */
+export type WeighInId = Brand<number, "aisroilov.health.weigh-in">;
+export const WeighInId = int<WeighInId>();
 
 const Measured = union([int(), nul()]);
 
 /** What it couldn't measure, or hasn't yet, is `null`. */
 export const WeighIn = obj({
 	weighIn: WeighInId,
-	/**
-	 * When it was, by when the board heard the weight. Not the scale's own time: its clock may be off, stand still or
-	 * start over with new batteries, while the Pi's is right, and a board says how long ago it heard what it sends late.
-	 */
+	/** When the board heard it, by the Pi's clock. A board says how long ago it heard what it sends late. */
 	at: EpochMs,
 	/** In 0.1 kg. */
 	weight: int(),

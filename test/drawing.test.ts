@@ -23,7 +23,6 @@ describe("a chart", () => {
 	it("begins with its range, or where the history does", () => {
 		assert.equal(drawn(every(200, 0, () => 70))!.from, ago(91));
 		assert.equal(drawn(every(40, 0, () => 70))!.from, ago(40));
-		assert.equal(drawn(every(2, 0, () => 70))!.from, ago(7), "never shorter than a week");
 	});
 
 	it("crosses a gap with another line than the trend", () => {
@@ -31,10 +30,28 @@ describe("a chart", () => {
 		assert.deepEqual([chart.lines.length, chart.gaps.length], [2, 1]);
 	});
 
-	it("shows one weigh-in with what is still to come", () => {
-		const chart = drawn([{ at: ago(0), value: 70 }])!;
-		assert.deepEqual([chart.lines.length, chart.gaps.length, chart.shown.length], [0, 1, 1]);
-		assert.ok(chart.to > NOW);
+	it("shows a gap that began before its range from the edge on", () => {
+		const chart = drawn([...every(300, 160, () => 70), ...every(5, 0, () => 76)])!;
+		assert.equal(chart.from, ago(91));
+		assert.deepEqual([chart.lines.length, chart.gaps.length], [1, 1]);
+		assert.match(chart.gaps[0]!, /^M0\.0 /);
+		assert.ok(chart.highest - chart.lowest > 3, "with room for where it came from");
+		assert.equal(drawn([...every(300, 160, () => 70), ...every(100, 0, () => 76)])!.gaps.length, 0, "over before it");
+	});
+
+	it("puts a history of days at its start, with what is still to come", () => {
+		for (const points of [
+			[{ at: ago(0), value: 70 }],
+			[
+				{ at: ago(0.1), value: 70 },
+				{ at: ago(0), value: 70.3 },
+			],
+			every(5, 0, () => 70),
+		]) {
+			const chart = drawn(points)!;
+			assert.deepEqual([chart.lines.length, chart.gaps.length, chart.shown.length], [1, 1, points.length]);
+			assert.ok(chart.x(points[0]!.at) < 20 && chart.to > NOW);
+		}
 	});
 
 	it("is none where its range has no weigh-in", () => {

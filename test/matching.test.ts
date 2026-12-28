@@ -2,29 +2,60 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ageAt, freeColor, type PersonId } from "../people/person.ts";
-import { matched } from "../weigh-ins/matching.ts";
+import { type Known, matched, nearestFirst, possible } from "../weigh-ins/matching.ts";
 
 // Casts: made-up ids.
 const NORA = "nora" as PersonId;
 const THEO = "theo" as PersonId;
+const LEO = "leo" as PersonId;
+const MIA = "mia" as PersonId;
+
+const known = (person: PersonId, last?: number): Known => ({ person, last });
 
 describe("matching", () => {
-	const last = [
-		{ person: NORA, weight: 622 },
-		{ person: THEO, weight: 839 },
-	];
+	const family = [known(NORA, 622), known(THEO, 839)];
 
 	it("gives it to the one person last within 3 kg", () => {
-		assert.equal(matched(last, 592), NORA);
-		assert.equal(matched(last, 652), NORA);
-		assert.equal(matched(last, 860), THEO);
+		assert.equal(matched(family, 592), NORA);
+		assert.equal(matched(family, 652), NORA);
+		assert.equal(matched(family, 860), THEO);
 	});
 
 	it("asks where nobody was, or several", () => {
-		assert.equal(matched(last, 591), undefined);
-		assert.equal(matched(last, 653), undefined);
+		assert.equal(matched(family, 591), undefined);
+		assert.equal(matched(family, 653), undefined);
 		assert.equal(matched([], 622), undefined);
-		assert.equal(matched([...last, { person: THEO, weight: 640 }], 630), undefined);
+		assert.equal(matched([...family, known(LEO, 640)], 630), undefined);
+	});
+
+	it("gives the only person there is their first, and only that", () => {
+		assert.equal(matched([known(NORA)], 622), NORA);
+		assert.equal(matched([known(NORA, 622)], 839), undefined);
+		assert.equal(matched([known(NORA), known(THEO)], 622), undefined);
+		assert.equal(matched([known(NORA), known(THEO, 839)], 622), undefined, "it could be a guest of two");
+	});
+});
+
+describe("who is asked", () => {
+	const names = (all: readonly Known[]) => all.map(({ person }) => person);
+	const family = [known(THEO, 839), known(NORA, 622), known(LEO), known(MIA, 640)];
+
+	it("are those last within 3 kg, and those never weighed", () => {
+		assert.deepEqual(names(possible(family, 630)), [NORA, LEO, MIA]);
+		assert.deepEqual(names(possible(family, 592)), [NORA, LEO]);
+		assert.deepEqual(names(possible(family, 591)), [LEO]);
+		assert.deepEqual(names(possible([known(NORA, 622)], 900)), [], "nobody: the family sees it");
+	});
+
+	it("are never without whoever it would have been given to", () => {
+		for (let weight = 500; weight < 950; weight += 7) {
+			const owner = matched(family, weight);
+			if (owner !== undefined) assert.ok(names(possible(family, weight)).includes(owner));
+		}
+	});
+
+	it("find everyone by how close they are, those never weighed last", () => {
+		assert.deepEqual(names(nearestFirst(family, 635)), [MIA, NORA, THEO, LEO]);
 	});
 });
 
@@ -37,10 +68,11 @@ describe("a person", () => {
 		assert.equal(ageAt("2024-02-29", new Date(2025, 2, 1).getTime()), 1);
 	});
 
-	it("gets a color of their own while there is one, never red", () => {
+	it("gets a color of their own while there is one", () => {
 		const colors: number[] = [];
-		for (let i = 0; i < 7; i++) colors.push(freeColor(colors));
-		assert.equal(new Set(colors.slice(0, 5)).size, 5);
-		assert.ok(!colors.includes(2));
+		for (let i = 0; i < 9; i++) colors.push(freeColor(colors));
+		assert.equal(new Set(colors.slice(0, 8)).size, 8);
+		assert.equal(colors[8], 1);
+		assert.equal(freeColor([1, 3]), 2, "one that is free again");
 	});
 });

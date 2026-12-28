@@ -1,22 +1,93 @@
-# Scale: the design and why
+# Family Health: the design and why
 
-Alisher approved this design before it was built. Where it and the code differ later, the code wins.
+Where this and the code differ, the code wins. Alisher decided what is in it, after trying it.
 
-Its clickable preview is `.design/preview.html`, only on the machine it was made on: git leaves `.design/` out. People and numbers in it are made up; the body values come from `body/xiaomi.ts`. It uses Pi's real rows, sheets, tokens and font.
+What people make is a **family**. The scale is one thing it has: a key, a board and its secret.
 
-## What the first two seconds say
+## The first two seconds
 
-What I weigh, and which way it is going. So every screen starts with the measured weight, large, and one short sentence about the trend.
+What I weigh, and which way it is going. So the app opens on the reader's own page, with their last weight as large as the
+screen allows and one short sentence about the trend.
+
+## Two tabs
+
+- **Me** is the person connected to the reader's Pi account. The app opens here.
+- **Family** is everyone.
+
+Whoever has no person yet is asked "Which one is you?" once: one of those without an account, someone new, or nobody here.
+After "nobody here" the app opens on Family. A Viewer can't answer, so has only Family.
+
+## A person's page
+
+The same page for everyone, on Me and from Family. From Family it has a back arrow, face and name on top, and no question
+or hint.
+
+1. **The hero** fills the top: the person's color, the last weight, when, the sentence, and the trend's line across the whole
+   width as part of the picture, without axes. Touching it, or the arrow keys, reads one weigh-in.
+   - *Calm* most of the time: a tint of the color. A weigh-in of weeks ago says so.
+   - *Alive* for ten minutes after they step on: the full color. The number counts up from the weight before, the line draws
+     itself to today, then fat, muscle and water appear. The weight is readable from the first moment, and with reduced
+     motion nothing moves.
+2. **One range for the whole page:** month, three months, year, all.
+3. **What the body is made of,** as one bar of muscle, fat and bone.
+4. **The values,** four and the rest folded. Each has a small trend and opens on its chart.
+5. **The weigh-ins** in the range, the latest first.
+
+The pencil changes their details and their Pi account, and removes them.
+
+**Barefoot** is said only where it helps, and only on Me: before the first weigh-in with body values, and after one in socks.
+
+## Family
+
+A card for each person: color, face, name, weight, small trend, sentence. The reader's own is first, marked "You", and leads
+to Me. The last card has a dashed outline and a round +: "Add someone".
+
+**Adding someone** starts with the faces of those who may open the family and aren't added yet, "Someone without an account"
+last. Then their name if they have no account, sex, birth date and height, picked by turning, in their color. It ends on
+their new page.
+
+## People and Pi accounts
+
+- A person is connected to a Pi account or is just a name, such as a child.
+- The connection can be made, changed and undone at any time, behind the pencil: "None", or any account that may open the
+  family. The history and the details stay, and Me follows at once.
+- One account is at most one person of a family. Choosing one that another person here has asks first, "This account is
+  connected to Leo. Move it to Alisher?", and then moves it at once. Two who change it at once don't undo each other: the
+  second is told and asked anew.
+- A connected person's name is their account's and isn't copied. The name they had here is kept for the day the account is
+  gone from Pi, or disconnected. Pi has no pictures of people, so a face is an initial in the person's color.
+- Only those who may open the family are offered. Whoever loses access stays a person, with their history.
+
+## A weigh-in arrives
+
+- **It belongs** to the one person who last weighed within 3 kg. The only person there is gets their first one. Else it asks.
+- **"Whose is it?"** is asked of those it could be: whoever last weighed within 3 kg, and whoever has no weigh-in yet. It is
+  a card above the hero on their Me: "It's me", "It's Leo" for the others likely, "Someone else". Nobody else's Me shows it.
+  Family shows it to everyone, with a dot on the tab.
+- **"Someone else"** opens everyone, nearest weight first, then "Someone new", and Delete last and quiet, asking once. The
+  same picker opens from the name in a weigh-in's window.
+- **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
+  it. One card at a time, the newest first, with how many follow. After ten minutes it is one slim line that opens on a press.
+- **Someone else steps on** while the reader is on Me: a small banner.
+
+**A weigh-in's window:** face and color, weight and date. The name changes whose it is. Then the bar, the values in two
+columns, and Delete last and quiet. The weight can't be changed: a wrong one is deleted.
+
+**A guest's:** pressing the card opens the same window, with weight, pulse and time. "See body values" asks sex, age and
+height and shows them right there; none of that is saved. Then Delete, or "Keep as someone new", which takes over what was
+entered.
 
 ## The trend
 
-- **Two layers.** The line is an average (Gaussian, 7 days wide; 6 for a month, 16 for a year or all). The weigh-ins are faint dots around it.
-- **The change is the trend's**, never today against yesterday. The large number stays what the scale said.
-- **Three months to start with**, on Family and on a person: longer if those hold fewer than three weigh-ins. A chart begins where the history begins.
+- **Two layers.** The line is an average (Gaussian, 7 days wide; 6 for a month, 16 for a year or all). The weigh-ins are
+  faint dots around it.
+- **The change is the trend's,** never today against yesterday. The large number stays what the scale said.
+- **Three months to start with,** longer where those don't hold the newest three weigh-ins.
 - **Small changes look small.** A weight chart's height is at least 3 kg; every other value has its own least height.
-- **A gap over six weeks ends a trend.** A dotted line crosses it, and the change only counts from the return.
-
-The sentence, first match:
+- **A gap over six weeks ends a trend.** A dotted line crosses it, also where it began before the range, and the change only
+  counts from the return.
+- **A history of days** stands at the start of its picture, with a dotted line to what is still to come.
+- A change of a percentage is said in points.
 
 | When | Said |
 | --- | --- |
@@ -30,34 +101,34 @@ The sentence, first match:
 ## Tone
 
 - No green or red: up and down are words. Nobody told the scale what they want.
-- Each person has a color (Elanor's message sender colors, without its red). It says who, never how.
+- Each person has a color, eight that differ, none of them red. It says who, never how.
 - Warm words only where there is a reason: a first weigh-in, coming back.
+- English, Russian and Uzbek in Latin script, as said to family, with вы and siz. The language is Pi's own setting. A sentence
+  is written whole in each language, never put together from pieces.
 
-## Screens
+## Who may do what
 
-1. **Family.** A row each, always in the same order: name and sentence, trend, weight and when. Add a person and Settings below.
-2. **Someone steps on.** A card in their color at the top, for ten minutes, instead of their row: weight at once, then fat, muscle and water when the second packet is there. No second packet after a few seconds: "Weight only this time". "Not Nora?" gives it to someone else, as a match within 3 kg can be wrong.
-3. **Whose is this?** The same place, neutral. People as buttons, nearest last weight first. One tap, no confirm; the card becomes theirs, and "Not …?" is the way back. Someone new adds a person and gives it to them. Nobody's deletes it, after asking. Several waiting: newest first, "2 more after this".
-4. **A person.** Weight and chart; touching the chart reads one weigh-in. One range for the whole page. Then what the body is made of, body values, weigh-ins. On desktop body values stand on the right.
-5. **A weigh-in.** A sheet: whose, delete, its values. The weight can't be typed over: a wrong one is deleted.
-6. **Settings.** People first, then key and secret as now, and the packets' Details, moved here from the page.
+| Role | May |
+| --- | --- |
+| Viewer | See everyone |
+| Participant | Also say whose a weigh-in is, delete one, and manage people and their accounts |
+| Admin | Also set up the key and the board, and see the packets |
 
-## 14 values without a wall
+The server gives the key's and the board's state and the packets to nobody but Admins. Whoever else opens a family without a
+scale reads that an Admin has to finish it.
 
-- **One bar** shows muscle, fat and bone, which add up to the weight.
-- **A share and its mass are one row:** "29.8% · 18.6 kg". With pulse that makes 12 rows.
-- **Four show:** fat, muscle, water, visceral fat. The others unfold.
-- **Each row has its small trend.** Pressed, the full chart opens under it with one line on what the value is.
-- Ideal weight comes last and has no trend: it follows from height alone.
+## Setting it up
 
-## To build it
+A family whose scale isn't set up leads its Admin to the settings, which go step by step: what the board is, where the key comes
+from, the secret and where to put it, whether the board has been heard, and back to the family to add everyone. The app has
+no other way to the settings: Pi's sidebar has them.
 
-- Save what was measured (time, weight, pulse, both impedances, whose) and work the body values out when reading, with the age on that day. Correcting a height then corrects the past.
-- Trend, sentence and matching are pure functions, easy to test.
-- One SVG chart, small and large. Elanor's Input takes no date, so the birth date is a plain date field in Pi's row style.
-- The person on screen goes in the view's piece of the address, so Back works.
+## What is saved
 
-## Not proven
+What was measured (time, weight, pulse, both impedances, whose) and who people are. Body values, trends, sentences and who
+is asked are worked out when read, with the age on that day. A corrected height corrects the past.
 
-- Seen in Chromium only, at 390 and 1280 px, light and dark. Not in Safari or on a real phone.
-- How long to wait before "Weight only": socks were never tried on the real scale.
+## Not now
+
+Cheering on a weigh-in, notifications, heights with dates, a language setting of our own, goals, export, tools for agents,
+impedance in the matching.

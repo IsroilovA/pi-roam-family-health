@@ -1,0 +1,320 @@
+/* The top of a person's page. Calm: a tint of their color. Live: the color itself, and it moves once. */
+
+.hero {
+	--pad: 1.25rem;
+	--pad-block: 0.75rem;
+	--ink: var(--semantic-color-text-primary);
+	--soft: color-mix(in oklab, var(--person) 60%, var(--semantic-color-text-primary));
+	--stroke: var(--person);
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-block-size: min(38rem, 82svh);
+	padding: var(--pad-block) var(--pad);
+	overflow: clip;
+	border-radius: 1.75rem;
+	background:
+		radial-gradient(90% 70% at 85% 0%, color-mix(in oklab, var(--person) 34%, transparent), transparent 70%),
+		linear-gradient(
+			color-mix(in oklab, var(--person) 20%, var(--semantic-color-background-canvas)),
+			color-mix(in oklab, var(--person) 7%, var(--semantic-color-background-canvas))
+		);
+	color: var(--ink);
+}
+
+/* In the dark the color is deep, not bright: it is seen first thing in the morning. */
+.hero[data-live] {
+	--solid: light-dark(var(--person), oklch(from var(--person) 0.4 c h));
+	--ink: light-dark(var(--semantic-color-background-canvas), var(--semantic-color-text-primary));
+	--soft: color-mix(in oklab, var(--ink) 80%, var(--person));
+	--stroke: var(--ink);
+}
+
+/* The color comes out of the number. */
+.hero[data-live]::before {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	background:
+		radial-gradient(
+			80% 60% at 90% 0%,
+			light-dark(
+				color-mix(in oklab, var(--solid) 70%, var(--semantic-color-background-canvas)),
+				color-mix(in oklab, var(--solid) 70%, var(--person))
+			),
+			transparent 75%
+		), var(--solid);
+	animation: bloom 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+	content: "";
+}
+
+@keyframes bloom {
+	from {
+		clip-path: circle(20% at 30% 35%);
+	}
+
+	to {
+		clip-path: circle(150% at 30% 35%);
+	}
+}
+
+.stage {
+	position: relative;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 1.25rem;
+	min-block-size: min(27rem, 62svh);
+	padding-block-end: 0;
+	/* The picture behind it is what is touched. */
+	pointer-events: none;
+}
+
+.words {
+	display: grid;
+	gap: 0.25rem;
+	padding-block-start: clamp(0.25rem, 3svh, 2rem);
+}
+
+.words p {
+	margin: 0;
+}
+
+.when {
+	color: var(--soft);
+	font: var(--semantic-typography-ui-lead);
+	font-weight: 600;
+}
+
+.words .weight {
+	margin-inline-start: -0.05em;
+	font: 620 clamp(6.5rem, 37cqi, 15rem) / 0.86 var(--semantic-font-family-ui);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.055em;
+	white-space: nowrap;
+}
+
+.words .weight[data-long] {
+	font-size: clamp(5.5rem, 29cqi, 14rem);
+}
+
+.weight small {
+	margin-inline-start: 0.35em;
+	color: var(--soft);
+	font: var(--semantic-typography-heading-app-3);
+	letter-spacing: 0;
+}
+
+.said {
+	padding-block-start: 0.75rem;
+	font: var(--semantic-typography-heading-app-4);
+	text-wrap: balance;
+}
+
+.hint {
+	max-inline-size: 26rem;
+	color: var(--soft);
+	font: var(--semantic-typography-ui-primary);
+	text-wrap: pretty;
+}
+
+.empty {
+	padding-block-start: 1.5rem;
+	font: 620 clamp(2.75rem, 12cqi, 5rem) / 1.02 var(--semantic-font-family-ui);
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.spoken {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Fat, muscle and water, once they are there. */
+.values {
+	display: grid;
+	grid-template-columns: repeat(3, auto);
+	justify-content: space-between;
+	gap: 1rem;
+	max-inline-size: 32rem;
+	margin: auto 0 0;
+	padding-block: 5rem 0.5rem;
+}
+
+.values > div {
+	animation: rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+	animation-delay: 1.2s;
+}
+
+.values > div:nth-child(2) {
+	animation-delay: 1.35s;
+}
+
+.values > div:nth-child(3) {
+	animation-delay: 1.5s;
+}
+
+.values dt {
+	color: var(--soft);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.values dd {
+	margin: 0;
+	font: var(--semantic-typography-heading-app-3);
+	font-variant-numeric: tabular-nums;
+}
+
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(1rem);
+	}
+}
+
+/* The picture */
+.picture {
+	position: absolute;
+	/* To the hero's edges. */
+	inset: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad-block));
+	z-index: -1;
+	pointer-events: auto;
+	touch-action: pan-y;
+	cursor: crosshair;
+}
+
+.picture:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -4px;
+}
+
+.picture svg {
+	display: block;
+}
+
+/* Fades down to nothing. */
+.fade {
+	stop-color: var(--stroke);
+}
+
+.line,
+.gap {
+	fill: none;
+	stroke: var(--stroke);
+	stroke-width: 4;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.gap {
+	stroke-width: 2.5;
+	stroke-dasharray: 1 8;
+	opacity: 0.6;
+}
+
+.dots {
+	fill: none;
+	stroke: var(--stroke);
+	stroke-width: 5;
+	stroke-linecap: round;
+	opacity: 0.25;
+}
+
+.dots[data-many] {
+	stroke-width: 3.5;
+	opacity: 0.16;
+}
+
+.reader {
+	stroke: var(--stroke);
+	opacity: 0.5;
+}
+
+.mark {
+	fill: var(--stroke);
+}
+
+.ring {
+	fill: none;
+	stroke: var(--stroke);
+	stroke-width: 2;
+	opacity: 0;
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: ring 2s ease-out 1.1s 4;
+}
+
+@keyframes ring {
+	from {
+		opacity: 0.8;
+		transform: scale(1);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale(5);
+	}
+}
+
+/* It draws itself to today. */
+[data-draws] .line {
+	stroke-dasharray: 1;
+	animation: draw 1.2s cubic-bezier(0.5, 0, 0.2, 1);
+}
+
+[data-draws] :is(.area, .dots, .gap) {
+	animation: appear 0.8s ease-out 0.6s backwards;
+}
+
+[data-draws] .end {
+	animation: appear 0.25s ease-out 1s backwards;
+}
+
+@keyframes draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+
+@container (width >= 44rem) {
+	.hero {
+		--pad: 2rem;
+		--pad-block: 1.25rem;
+		min-block-size: min(34rem, 76svh);
+	}
+
+	.words .weight,
+	.words .weight[data-long] {
+		font-size: 11.5rem;
+	}
+
+	.values {
+		justify-content: start;
+		gap: 3.5rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hero[data-live]::before,
+	.hero .values > div,
+	.hero .ring,
+	.hero [data-draws] :is(.line, .area, .dots, .gap, .end) {
+		animation: none;
+	}
+}

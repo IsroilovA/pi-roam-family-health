@@ -5,9 +5,11 @@
 		"*.tsx",
 		"scale/**/*",
 		"body/**/*",
-		"packets/**/*",
+		"messages/**/*",
+		"family/**/*",
 		"people/**/*",
 		"trend/**/*",
+		"ui/**/*",
 		"weigh-ins/**/*",
 		"test/**/*",
 		"scripts/**/*"

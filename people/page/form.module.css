@@ -1,0 +1,168 @@
+/* The sheets that ask who someone is. */
+
+.form {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 0.25rem 0.375rem 0;
+}
+
+.form p {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+/* Who it is becoming: their face, as it will be. */
+.who {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 1.25rem;
+	border-radius: 1.25rem;
+	background: linear-gradient(
+		110deg,
+		color-mix(in oklab, var(--person) 30%, var(--semantic-color-background-canvas)),
+		color-mix(in oklab, var(--person) 10%, var(--semantic-color-background-canvas))
+	);
+}
+
+.who b {
+	overflow-wrap: anywhere;
+	font: var(--semantic-typography-heading-app-4);
+}
+
+.name {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0.25rem 0;
+	border: 0;
+	border-block-end: 2px solid color-mix(in oklab, var(--person) 60%, transparent);
+	border-radius: 0;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-heading-app-4);
+}
+
+.name::placeholder {
+	color: color-mix(in oklab, var(--person) 60%, var(--semantic-color-text-secondary));
+}
+
+.name:focus {
+	outline: none;
+	border-block-end-color: var(--person);
+}
+
+/* The accounts to choose among */
+.faces {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+	gap: 0.5rem;
+}
+
+.faces > button {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.625rem;
+	padding: 1rem 0.375rem;
+	border: 0;
+	border-radius: 1rem;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 600;
+	text-align: center;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.faces small {
+	display: block;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.noFace {
+	display: grid;
+	place-items: center;
+	inline-size: 4rem;
+	block-size: 4rem;
+	border: 2px dashed var(--semantic-color-border-primary);
+	border-radius: 50%;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.sexes {
+	display: flex;
+	inline-size: 100%;
+}
+
+.sexes > button {
+	flex: 1;
+	min-block-size: 2.75rem;
+}
+
+/* A value with its wheels */
+.turned {
+	border-radius: 0.875rem;
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.turned > button {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) 1.25rem;
+	align-items: center;
+	gap: 0.625rem;
+	inline-size: 100%;
+	min-block-size: 3.25rem;
+	padding-inline: 1rem;
+	border: 0;
+	border-radius: inherit;
+	background: none;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	text-align: start;
+	cursor: pointer;
+}
+
+.turned b {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+}
+
+.turned b[data-empty] {
+	color: var(--semantic-color-text-link);
+	font-weight: 400;
+}
+
+.turned svg {
+	inline-size: 1.25rem;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.wheels {
+	--wheel-band: var(--semantic-color-background-canvas);
+	display: flex;
+	gap: 0.25rem;
+	padding: 0 0.75rem 0.75rem;
+}
+
+:is(.faces, .turned) > button:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+@media (hover: hover) {
+	.faces > button:hover {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+	}
+}
+
+.buttons {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding-block-start: 0.5rem;
+}

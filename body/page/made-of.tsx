@@ -4,8 +4,7 @@ import { messages } from "../../messages.ts";
 import type { Body } from "../values.ts";
 import styles from "./body.module.css";
 
-/** `isLatest`: it is of the last weigh-in, not of one before it that measured more. */
-export function MadeOf({ body, isLatest }: { readonly body: Body; readonly isLatest: boolean }) {
+export function MadeOf({ body, heading }: { readonly body: Body; readonly heading: string | undefined }) {
 	const { t } = useMessages(messages);
 	const { muscleKg, fatMassKg, boneKg } = body.values;
 	const parts = [
@@ -16,8 +15,8 @@ export function MadeOf({ body, isLatest }: { readonly body: Body; readonly isLat
 	const total = muscleKg + fatMassKg + boneKg;
 	return (
 		<>
-			<RowHeading>{isLatest ? t("madeOf") : t("madeOfThen", body.at)}</RowHeading>
-			<div className={styles.madeOf} data-miscale-made-of="">
+			{heading === undefined ? null : <RowHeading>{heading}</RowHeading>}
+			<div className={styles.madeOf} data-health-made-of="">
 				<div aria-hidden className={styles.bar}>
 					{parts.map(({ name, kg }) => (
 						<i data-part={name} key={name} style={{ flexGrow: kg }} />

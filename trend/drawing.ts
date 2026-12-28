@@ -1,4 +1,5 @@
-// A chart worked out for its size: the trend as lines, the weigh-ins around it as dots, as an SVG's paths.
+// A trend worked out for a size: its lines, what is still to come or was a gap, and the weigh-ins around it, as an SVG's
+// paths.
 import { type EpochMs, epochPlus } from "@earendil-works/pi-roam/v1";
 import { DAY_MS, type Point, type Range, startOf, stretchesOf, trendAt } from "./trend.ts";
 
@@ -17,9 +18,12 @@ export type Drawing = {
 	readonly to: EpochMs;
 	readonly lowest: number;
 	readonly highest: number;
-	/** The trend's lines, one for each stretch without a gap, and what crosses the gaps. */
+	/** The trend's lines, one for each stretch without a gap. */
 	readonly lines: readonly string[];
+	/** Dotted: across the gaps, and on to what is still to come. */
 	readonly gaps: readonly string[];
+	/** What lies below all of it, on to the edges. */
+	readonly area: string;
 	/** Every weigh-in shown, as one path of points. */
 	readonly dots: string;
 	/** Those of `points` in the range. */
@@ -30,6 +34,10 @@ export type Drawing = {
 
 /** The points of a line: enough for a curve, whatever its width. */
 const LINE_POINTS = 160;
+
+/** A history of less than a week stands at the start of its picture, which is this long. */
+const YOUNG_MS = 7 * DAY_MS;
+const YOUNG_SPAN_MS = 14 * DAY_MS;
 
 /**
  * `least`: what the height shows at least, so that small changes look small. `dots`: whether there must be room for the
@@ -46,19 +54,28 @@ export function drawingOf(
 	const first = points[0];
 	const last = shown.at(-1);
 	if (first === undefined || last === undefined) return undefined;
-	const alone = points.length === 1;
-	// It begins where the history does, and one weigh-in has what is still to come before it.
-	const from = alone ? epochPlus(last.at, -DAY_MS) : earlier(later(start, first.at), epochPlus(now, -7 * DAY_MS));
-	const to = alone ? epochPlus(last.at, 14 * DAY_MS) : later(now, last.at);
+	const isYoung = last.at - first.at < YOUNG_MS;
+	const from = isYoung ? epochPlus(first.at, -DAY_MS / 2) : later(start, first.at);
+	const to = isYoung ? later(epochPlus(first.at, YOUNG_SPAN_MS), last.at) : later(now, last.at);
 
-	const trends = stretchesOf(points)
+	const stretches = stretchesOf(points);
+	const lines = stretches
 		.filter((stretch) => stretch.at(-1)!.at >= from)
 		.map((stretch) => lineOf(stretch, later(from, stretch[0]!.at), range));
-	const values = [...trends.flat(), ...(dots ? shown : [])].map(({ value }) => value);
-	const [low, high] = values.reduce(([a, b], value) => [Math.min(a, value), Math.max(b, value)], [
-		Number.POSITIVE_INFINITY,
-		Number.NEGATIVE_INFINITY,
-	] as [number, number]);
+	const gaps = lines.slice(1).map((line, i) => [lines[i]!.at(-1)!, line[0]!]);
+	// A gap that began before the range is seen from its edge on.
+	const before = stretches.at(-lines.length - 1);
+	if (before !== undefined && lines[0]![0]!.at > from) {
+		const [left, back] = [{ at: before.at(-1)!.at, value: trendAt(before, before.at(-1)!.at, range) }, lines[0]![0]!];
+		const value = left.value + ((back.value - left.value) * (from - left.at)) / (back.at - left.at);
+		gaps.unshift([{ at: from, value }, back]);
+	}
+	const end = lines.at(-1)!.at(-1)!;
+	if (isYoung) gaps.push([end, { ...end, at: to }]);
+
+	const values = [...lines.flat(), ...gaps.flat(), ...(dots ? shown : [])].map(({ value }) => value);
+	let [low, high] = [values[0]!, values[0]!];
+	for (const value of values) [low, high] = [Math.min(low, value), Math.max(high, value)];
 	const spare = Math.max(0, least - (high - low)) / 2 + (high - low) * 0.06;
 	const [lowest, highest] = [low - spare, high + spare];
 
@@ -68,6 +85,7 @@ export function drawingOf(
 		inset.top + ((highest - value) / (highest - lowest || 1)) * (height - inset.top - inset.bottom);
 	const spot = ({ at, value }: Point) => `${x(at).toFixed(1)} ${y(value).toFixed(1)}`;
 	const path = (line: readonly Point[]) => `M${line.map(spot).join("L")}`;
+	const all = [...lines, ...gaps].flat().sort((a, b) => a.at - b.at);
 
 	return {
 		x,
@@ -76,13 +94,12 @@ export function drawingOf(
 		to,
 		lowest,
 		highest,
-		lines: alone ? [] : trends.map(path),
-		gaps: alone
-			? [path([last, { ...last, at: to }])]
-			: trends.slice(1).map((line, i) => path([trends[i]!.at(-1)!, line[0]!])),
+		lines: lines.map(path),
+		gaps: gaps.map(path),
+		area: `${path(all)}H${width}V${height}H0V${y(all[0]!.value).toFixed(1)}Z`,
 		dots: shown.map((point) => `M${spot(point)}h0`).join(""),
 		shown,
-		end: trends.at(-1)!.at(-1)!,
+		end,
 	};
 }
 
@@ -95,7 +112,6 @@ function lineOf(stretch: readonly Point[], from: EpochMs, range: Range): Point[]
 	});
 }
 
-const earlier = (a: EpochMs, b: EpochMs) => (a < b ? a : b);
 const later = (a: EpochMs, b: EpochMs) => (a > b ? a : b);
 
 /** Two to five round values between `lowest` and `highest`. */

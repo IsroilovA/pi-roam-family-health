@@ -5,7 +5,7 @@ none of it; the plugin does the rest.
 
 ## The request
 
-`POST https://<the Pi's address>/x/aisroilov.miscale/packets`, with the board's secret in the header `x-board-secret`
+`POST https://<the Pi's address>/x/aisroilov.health/packets`, with the board's secret in the header `x-board-secret`
 and this JSON:
 
 ```json

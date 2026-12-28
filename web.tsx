@@ -2,30 +2,30 @@
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
 import { MonitoringIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
+import { FamilyKind, FamilyView } from "./family/family.ts";
+import { FAMILY_READ, FamilyScreen } from "./family/page/family-screen.tsx";
+import { HealthTile } from "./family/page/home-tile.tsx";
+import { FamilyRoute } from "./family/page/route.ts";
 import { messages } from "./messages.ts";
-import { miscalePlugin } from "./plugin.ts";
-import { ScaleTile } from "./scale/page/home-tile.tsx";
-import { ScaleRoute } from "./scale/page/route.ts";
-import { SCALE_READ, ScaleScreen } from "./scale/page/scale-screen.tsx";
-import { ScaleSettings, SETTINGS_READ } from "./scale/page/scale-settings.tsx";
-import { ScaleKind, ScaleView } from "./scale/scale.ts";
+import { healthPlugin } from "./plugin.ts";
+import { ScaleSettings } from "./scale/page/setup.tsx";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
-	thingPage(self, ScaleKind, {
-		title: messages.message("scale"),
+	thingPage(self, FamilyKind, {
+		title: messages.message("familyHealth"),
 		icon: MonitoringIcon,
 		views: [
 			{
-				id: ScaleView,
-				title: messages.message("scale"),
+				id: FamilyView,
+				title: messages.message("familyHealth"),
 				area: "main",
-				component: ScaleScreen,
-				route: ScaleRoute,
-				read: SCALE_READ,
+				component: FamilyScreen,
+				route: FamilyRoute,
+				read: FAMILY_READ,
 			},
 		],
-		settings: { component: ScaleSettings, read: SETTINGS_READ },
+		settings: { component: ScaleSettings },
 	});
-	homePart(self, { slot: "tile", part: miscalePlugin.id("tile"), component: ScaleTile });
+	homePart(self, { slot: "tile", part: healthPlugin.id("tile"), component: HealthTile });
 });

@@ -27,7 +27,7 @@ const socks: Measured[] = [{ time, weightKg, pulse: 177 }];
 for (const [at, measured] of [...(options.includes("--socks") ? socks : barefoot), { time }].entries()) {
 	if (at > 0) await pause(1000);
 	const packets = [{ address: ANNES.address, data: packetData(ANNES, time + at, measured), rssi: -60, age: 0 }];
-	const answer = await fetch(new URL("/x/aisroilov.miscale/packets", address), {
+	const answer = await fetch(new URL("/x/aisroilov.health/packets", address), {
 		method: "POST",
 		headers: { "x-board-secret": secret },
 		body: JSON.stringify({ packets }),

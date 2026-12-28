@@ -1,7 +1,7 @@
 // Packets of an S400: real ones, from xiaomi-ble's tests (see THIRD_PARTY_NOTICES.md). The
 // keys are of those tests, no one's own.
 import { epochOf } from "@earendil-works/pi-roam/v1";
-import type { Packet } from "../packets/packet.ts";
+import type { Packet } from "../scale/packet.ts";
 
 export type TestScale = { readonly address: string; readonly key: string };
 

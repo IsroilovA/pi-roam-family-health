@@ -5,13 +5,13 @@ import { after, before, beforeEach, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, contribute, defineFacet, plugin } from "@earendil-works/pi-roam/v1";
 import { Http } from "@earendil-works/pi-roam/v1/server";
 import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
-import { RecentPackets } from "../packets/recent-packets.ts";
-import { packetsHandler } from "../packets/route.ts";
-import type { ScaleId } from "../scale/scale.ts";
+import type { FamilyId } from "../family/family.ts";
+import { FamilyStore } from "../family/store.ts";
+import { RecentPackets } from "../scale/recent-packets.ts";
+import { packetsHandler } from "../scale/route.ts";
 import { ScaleSettings } from "../scale/settings.ts";
-import { FamilyStore } from "../weigh-ins/store.ts";
+import { type FamilyServer, familyServer, packet } from "./family-server.ts";
 import { ANNES, BAREFOOT, BAREFOOT_SECOND } from "./real-packets.ts";
-import { packet, type ScaleServer, scaleServer } from "./scale-server.ts";
 
 const testPlugin = plugin("test.saving");
 const PATH = testPlugin.route("packets");
@@ -21,15 +21,15 @@ let beforeSaving: () => Promise<void>;
 
 const facet = defineFacet((host) =>
 	contribute(host, testPlugin.id("packets"), (self) => {
-		const family = self.get(FamilyStore, {});
+		const store = self.get(FamilyStore, {});
 		const handler = packetsHandler({
 			settings: self.get(ScaleSettings, {}),
 			recent: self.get(RecentPackets, {}),
 			secrets: self.get(Secrets, {}),
-			family: {
+			store: {
 				take: async (args, ctx) => {
 					await beforeSaving();
-					return family.take(args, ctx);
+					return store.take(args, ctx);
 				},
 			},
 		});
@@ -37,19 +37,19 @@ const facet = defineFacet((host) =>
 	}),
 );
 
-let s: ScaleServer;
-let scale: ScaleId;
+let s: FamilyServer;
+let family: FamilyId;
 let secret: string;
 
 before(async () => {
-	s = await scaleServer([{ name: testPlugin.name, facet }]);
+	s = await familyServer([{ name: testPlugin.name, facet }]);
 });
 after(() => s?.t.close(context));
 
 beforeEach(async () => {
 	beforeSaving = async () => {};
-	scale = await s.newScale();
-	secret = await s.holding(s.anne, scale, async (ref, ctx) => {
+	family = await s.newFamily();
+	secret = await s.holding(s.anne, family, async (ref, ctx) => {
 		await ref.setKey!({ key: ANNES.key }, ctx);
 		return ref.makeBoardSecret!({}, ctx);
 	});
@@ -59,7 +59,7 @@ const BOTH = { packets: [packet(BAREFOOT, ANNES, 1000), packet(BAREFOOT_SECOND)]
 
 const saved = () =>
 	s.t.host.root(async (ctx) => {
-		const { items } = await (await ctx.get(FamilyStore, {})).weighIns.newest.page({ scale }, 10, ctx);
+		const { items } = await (await ctx.get(FamilyStore, {})).weighIns.newest.page({ family }, 10, ctx);
 		return items.map(({ weighIn: { weight, z250 } }) => [weight, z250]);
 	}, context);
 

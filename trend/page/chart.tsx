@@ -1,12 +1,13 @@
 // The large chart: the trend, the weigh-ins as faint dots around it, and what each was, by touch, mouse or arrow keys.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type KeyboardEvent, type PointerEvent, useMemo } from "react";
+import { useMemo } from "react";
 import { messages } from "../../messages.ts";
 import { drawingOf, namedDays, roundValues } from "../drawing.ts";
 import type { Point, Range } from "../trend.ts";
+import { Readable } from "./readable.tsx";
 import styles from "./trend.module.css";
-import { useWidth } from "./use-width.ts";
+import { useWidth } from "./use-box.ts";
 
 const INSET = { top: 10, right: 34, bottom: 24, left: 4 };
 /** Room for one day's name. */
@@ -37,42 +38,18 @@ export function Chart({ points, range, now, least, height, label, unit, read, on
 				: drawingOf(points, range, now, { least, dots: true, frame: { width, height, inset: INSET } }),
 		[points, range, now, least, width, height],
 	);
-	const shown = drawing?.shown ?? [];
-	const at = read === undefined ? -1 : shown.indexOf(read);
-	const mark = shown[at] ?? shown.at(-1);
-
-	const point = (event: PointerEvent) => {
-		if (drawing === undefined || box.current === null) return;
-		const x = event.clientX - box.current.getBoundingClientRect().left;
-		const away = (one: Point) => Math.abs(drawing.x(one.at) - x);
-		onRead(shown.reduce((nearest, one) => (away(one) < away(nearest) ? one : nearest)));
-	};
-	const press = (event: KeyboardEvent) => {
-		const from = at === -1 ? shown.length - 1 : at;
-		const to = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: shown.length - 1 }[event.key];
-		if (to === undefined) return;
-		event.preventDefault();
-		onRead(shown[Math.min(Math.max(to, 0), shown.length - 1)]);
-	};
+	const mark = read ?? drawing?.shown.at(-1);
 	return (
-		<div
-			aria-label={label}
-			aria-valuemax={Math.max(0, shown.length - 1)}
-			aria-valuemin={0}
-			aria-valuenow={mark === undefined ? 0 : shown.indexOf(mark)}
-			aria-valuetext={mark === undefined ? undefined : `${unit(mark.value)}, ${t("dayAndTime", mark.at)}`}
+		<Readable
+			box={box}
 			className={`${styles.chart} ${styles.read}`}
-			data-miscale-chart=""
-			onBlur={() => onRead(undefined)}
-			onKeyDown={press}
-			onPointerDown={point}
-			onPointerLeave={() => onRead(undefined)}
-			onPointerMove={point}
-			onPointerUp={(event) => (event.pointerType === "touch" ? onRead(undefined) : undefined)}
-			ref={box}
-			role="slider"
-			style={{ blockSize: height }}
-			tabIndex={0}
+			drawing={drawing}
+			height={height}
+			label={label}
+			name="value"
+			onRead={onRead}
+			read={read}
+			text={(point) => `${unit(point.value)}, ${t("dayAndTime", point.at)}`}
 		>
 			{drawing === undefined || mark === undefined ? null : (
 				// biome-ignore lint/a11y/noSvgWithoutTitle: the slider around it says it.
@@ -107,7 +84,11 @@ export function Chart({ points, range, now, least, height, label, unit, read, on
 							))}
 						</>
 					)}
-					<path className={styles.dots} d={drawing.dots} data-many={shown.length > MANY ? "" : undefined} />
+					<path
+						className={styles.dots}
+						d={drawing.dots}
+						data-many={drawing.shown.length > MANY ? "" : undefined}
+					/>
 					{drawing.gaps.map((gap) => (
 						<path className={styles.gap} d={gap} key={gap} />
 					))}
@@ -126,6 +107,6 @@ export function Chart({ points, range, now, least, height, label, unit, read, on
 					<circle className={styles.mark} cx={drawing.x(mark.at)} cy={drawing.y(mark.value)} r={5} />
 				</svg>
 			)}
-		</div>
+		</Readable>
 	);
 }

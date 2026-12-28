@@ -2,10 +2,15 @@
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import { DAY_MS, GAP_MS, neededFrom, type Point, type Range, startOf, stretchesOf, trendAt } from "./trend.ts";
 
-/** A length of time as it is said: so many days, weeks, months or years, or all of a range. */
-export type Span =
-	| { readonly kind: "count"; readonly unit: "day" | "week" | "month" | "year"; readonly count: number }
-	| { readonly kind: "range"; readonly range: Exclude<Range, "all"> };
+/** A length of time as it is said: 3 months. */
+export type Span = { readonly count: number; readonly unit: "day" | "week" | "month" | "year" };
+
+/** What a whole range is called. */
+const RANGE_SPANS: Record<Exclude<Range, "all">, Span> = {
+	month: { count: 1, unit: "month" },
+	quarter: { count: 3, unit: "month" },
+	year: { count: 1, unit: "year" },
+};
 
 export type Said =
 	| { readonly kind: "never" }
@@ -49,17 +54,16 @@ export function sentenceOf(points: readonly Point[], range: Range, steady: numbe
 
 	const from = Math.max(start, since);
 	const by = trendAt(stretch, last.at, range) - trendAt(stretch, from, range);
-	const span: Span =
-		range !== "all" && from - start < NEAR_START_MS ? { kind: "range", range } : spanOf(last.at - from);
+	const span: Span = range !== "all" && from - start < NEAR_START_MS ? RANGE_SPANS[range] : spanOf(last.at - from);
 	return Math.abs(by) < steady ? { kind: "steady", span } : { kind: "moved", by, span };
 }
 
 /** `ms` in the unit it is said in. */
 export function spanOf(ms: number): Span {
 	const days = Math.round(ms / DAY_MS);
-	if (days < 14) return { kind: "count", unit: "day", count: days };
-	if (days < 60) return { kind: "count", unit: "week", count: Math.round(days / 7) };
+	if (days < 14) return { count: days, unit: "day" };
+	if (days < 60) return { count: Math.round(days / 7), unit: "week" };
 	const months = Math.round(days / 30.44);
-	if (months < 24) return { kind: "count", unit: "month", count: months };
-	return { kind: "count", unit: "year", count: Math.round(days / 365.25) };
+	if (months < 24) return { count: months, unit: "month" };
+	return { count: Math.round(days / 365.25), unit: "year" };
 }

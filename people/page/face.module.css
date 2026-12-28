@@ -1,0 +1,45 @@
+/* The people's colors, and a face in one. Elanor's colors for a message's sender give the lightness, light and dark; the
+ * hues are ours: Elanor has six, one of them red and two hard to tell apart. Those furthest apart come first. */
+
+.colors {
+	--tone: var(--semantic-color-text-message-sender-1);
+	--person-1: oklch(from var(--tone) l 0.12 245);
+	--person-2: oklch(from var(--tone) l 0.12 60);
+	--person-3: oklch(from var(--tone) l 0.11 155);
+	--person-4: oklch(from var(--tone) l 0.15 305);
+	--person-5: oklch(from var(--tone) l 0.15 355);
+	--person-6: oklch(from var(--tone) l 0.09 195);
+	--person-7: oklch(from var(--tone) l 0.11 105);
+	--person-8: oklch(from var(--tone) l 0.15 275);
+}
+
+.face {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 2.5rem;
+	block-size: 2.5rem;
+	border-radius: 50%;
+	background: var(--person);
+	color: var(--semantic-color-background-canvas);
+	font: var(--semantic-typography-heading-app-6);
+	line-height: 1;
+}
+
+.face[data-size="small"] {
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	/* Over the square a row's sheet draws behind its icon. */
+	margin: -0.25rem;
+	outline: 0.25rem solid var(--semantic-color-background-surface-raised, transparent);
+	font: var(--semantic-typography-ui-label);
+	line-height: 1;
+}
+
+.face[data-size="large"] {
+	inline-size: 4rem;
+	block-size: 4rem;
+	font: var(--semantic-typography-heading-app-3);
+	line-height: 1;
+}
