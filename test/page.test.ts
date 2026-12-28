@@ -79,6 +79,8 @@ for (const [name, viewport, colorScheme] of [
 			await browser.click("[data-miscale-details]");
 			await browser.wait(`document.querySelectorAll("[data-miscale-packet]").length === 2`);
 			await shows(page, BAREFOOT_SECOND);
+			await browser.evaluate(`document.querySelector("[data-miscale-packet]").scrollIntoView({ block: "center" })`);
+			await browser.settled("[data-miscale-packet]");
 			await shot("details");
 			assert.ok(
 				await browser.evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`),

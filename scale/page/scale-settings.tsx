@@ -1,5 +1,5 @@
 // The scale's settings: its key, and the secret of the board that hears it. A saved key is never shown.
-import { Button, CodeSnippet, CopyButton, Form, Stack } from "@earendil-works/elanor-react";
+import { Button, CopyButton, Form, InlineCode, Stack } from "@earendil-works/elanor-react";
 import type { Context } from "@earendil-works/pi-roam/v1";
 import {
 	type Access,
@@ -19,6 +19,7 @@ import { messages } from "../../messages.ts";
 import type { ScaleKind } from "../scale.ts";
 import { BoardHeard } from "./heard.tsx";
 import { ProblemNotice } from "./problem-notice.tsx";
+import styles from "./scale.module.css";
 
 export const SETTINGS_READ = ["hasKey", "hasBoardSecret", "live"] as const;
 
@@ -124,8 +125,8 @@ function BoardSecret({ edit, isMade }: { readonly edit: Edit | undefined; readon
 			{secret === undefined ? null : (
 				<Stack align="start" data-miscale-secret="" gap="xSmall">
 					<RowNote>{t("secretOnce")}</RowNote>
-					<Stack align="center" direction="row" gap="xSmall" wrap="wrap">
-						<CodeSnippet>{secret}</CodeSnippet>
+					<Stack align="center" direction="row" gap="xSmall" wrap="nowrap">
+						<InlineCode className={styles.raw}>{secret}</InlineCode>
 						<CopyButton aria-label={t("copySecret")} copiedLabel={t("copied")} value={secret} />
 					</Stack>
 				</Stack>

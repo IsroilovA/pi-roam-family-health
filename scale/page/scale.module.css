@@ -1,6 +1,7 @@
-/* The scale's view: one column, and two where there is room. */
+/* The scale's view, one column, and two where it has the room itself; and its settings. */
 
 .view {
+	container-type: inline-size;
 	inline-size: 100%;
 	max-inline-size: 60rem;
 	margin-inline: auto;
@@ -36,5 +37,5 @@
 }
 
 .raw {
-	overflow-wrap: anywhere;
+	word-break: break-all;
 }

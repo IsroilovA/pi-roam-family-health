@@ -3,7 +3,7 @@ import { type EpochMs, formatNumber, formatTime } from "@earendil-works/pi-roam/
 import { miscalePlugin } from "./plugin.ts";
 
 const at = (time: EpochMs) => formatTime(time, { dateStyle: "medium", timeStyle: "medium" });
-const measured = (value: number, unit: string) => `${formatNumber(value, { minimumFractionDigits: 1 })} ${unit}`;
+const tenths = (value: number) => formatNumber(value, { minimumFractionDigits: 1 });
 
 export const messages = miscalePlugin.messages({
 	en: {
@@ -14,9 +14,9 @@ export const messages = miscalePlugin.messages({
 		// The weigh-in.
 		nothingYet: "Step on the scale",
 		barefoot: "Barefoot, or it measures only the weight.",
-		kg: (value: number) => measured(value, "kg"),
-		ohm: (value: number) => measured(value, "Ω"),
-		percent: (value: number) => measured(value, "%"),
+		kg: (value: number) => `${tenths(value)} kg`,
+		ohm: (value: number) => `${tenths(value)} Ω`,
+		percent: (value: number) => `${tenths(value)}%`,
 		bpm: (value: number) => `${formatNumber(value)} bpm`,
 		kcal: (value: number) => `${formatNumber(value)} kcal`,
 		plain: (value: number) => formatNumber(value),
@@ -38,7 +38,7 @@ export const messages = miscalePlugin.messages({
 
 		// The body values.
 		body: "Body values",
-		estimates: "Xiaomi's estimates, by the scale's own formulas.",
+		estimates: "Xiaomi's estimates, not medical values.",
 		needsBarefoot: "Step on the scale barefoot for these.",
 		needsSecond: "The second impedance is still missing.",
 		needsYou: "Enter height, age and sex for these.",

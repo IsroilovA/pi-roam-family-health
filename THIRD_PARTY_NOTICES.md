@@ -16,3 +16,11 @@ from:
 Changed: rewritten in TypeScript, one function for all values, each rounded as the scale shows it.
 
 Neither is made or approved by Xiaomi.
+
+## Reading the scale's packets
+
+`scale/reading/frame.ts` and `scale/reading/measurement.ts`, and the packets and keys in `test/real-packets.ts`, under
+the [Apache License 2.0](LICENSES/Apache-2.0.txt), from
+[xiaomi-ble](https://github.com/Bluetooth-Devices/xiaomi-ble), Copyright 2022 J. Nick Koston.
+
+Changed: rewritten in TypeScript, for the S400 alone.
