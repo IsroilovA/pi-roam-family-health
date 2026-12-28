@@ -20,6 +20,7 @@ import {
 	type Viewport,
 } from "@earendil-works/pi-roam/v1/testing";
 import { ScaleKind } from "../scale/scale.ts";
+import { packetData } from "./made-packets.ts";
 import { ANNES, BAREFOOT, BAREFOOT_SECOND, BENS } from "./real-packets.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
@@ -82,6 +83,11 @@ for (const [name, viewport, colorScheme] of [
 			await browser.evaluate(`document.querySelector("[data-miscale-packet]").scrollIntoView({ block: "center" })`);
 			await browser.settled("[data-miscale-packet]");
 			await shot("details");
+			// The next one has no second impedance yet: no body values, rather than some with the impedance before.
+			await post(page, secret, packetData(ANNES, 12, { time: 1_744_250_700, weightKg: 71.2, pulse: 80, ohm: 530 }));
+			await shows(page, "The second impedance is still missing.");
+			assert.equal(await browser.evaluate(`document.querySelector("[data-miscale-weight]").textContent`), "71.2 kg");
+			assert.ok(await browser.evaluate(`document.querySelector("[data-miscale-body]") === null`));
 			assert.ok(
 				await browser.evaluate(`document.documentElement.scrollWidth <= document.documentElement.clientWidth`),
 				"nothing is wider than the page",
