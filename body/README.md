@@ -31,7 +31,8 @@ The firmware can't be downloaded without a Xiaomi login, so we never ran it.
 **Water is where the sources disagree.** Water and protein share the lean mass, and protein stays between 5 and 32 %.
 When it meets a limit, RX14 gives water what is left; `s400_model.py` leaves water as it was, up to 16 points higher,
 and water and fat can then pass 100 %. Over 100 kg the two can differ by 0.1. We follow RX14, who ran far more cases.
-Nothing public shows a plain S400 at that limit. It isn't rare: lean, tall women with a low impedance meet it.
+Nothing public shows a plain S400 at that limit. In made-up people of ordinary build it's about one
+woman in three, more of the tall ones, and almost no man. So a woman's water is the least certain value here.
 
 Body age and body score are left out: nothing proves them for this scale.
 
