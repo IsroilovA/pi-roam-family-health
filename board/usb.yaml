@@ -1,0 +1,9 @@
+# The program for development: only prints what it hears over USB. Needs no Wi-Fi and no secrets; usb_to_pi.py takes the
+# packets from there.
+
+packages:
+  common: !include common.yaml
+
+esphome:
+  # Its own name, so that switching between the two programs doesn't build everything again
+  name: miscale-board-usb

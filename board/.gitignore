@@ -1,0 +1,6 @@
+# Python environment, build output (it holds the secrets too), and packets heard from a real scale
+/.venv/
+.esphome/
+/captures/
+/secrets.yaml
+__pycache__/

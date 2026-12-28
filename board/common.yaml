@@ -1,0 +1,27 @@
+# What both programs share: the chip, and listening for the scale.
+
+esphome:
+  name: miscale-board
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+external_components:
+  - source:
+      type: local
+      path: components
+
+esp32_ble_tracker:
+  scan_parameters:
+    # Passive: only listens, never asks the scale for more, which would cost its battery
+    active: false
+    # All the time: a weigh-in lasts only seconds. Wi-Fi still gets its share of the one radio
+    interval: 320ms
+    window: 320ms
+
+s400_packets:

@@ -1,0 +1,52 @@
+# The board's program for Espressif's emulator: no radio there, so a wire takes the place of Wi-Fi, and made-up packets
+# that of the scale. Everything from hearing a packet to posting it is the real code. Run by emulator.py.
+
+substitutions:
+  # The emulator's name for this computer
+  address: http://10.0.2.2:8765
+
+packages:
+  common: !include ../common.yaml
+
+esphome:
+  name: miscale-board-emulator
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+ethernet:
+  type: OPENETH
+
+logger:
+  logs:
+    # As Wi-Fi's in scale.yaml: it names addresses
+    ethernet: NONE
+    esp-tls: NONE
+
+esp32_ble:
+  enable_on_boot: false
+
+s400_packets:
+  id: packets
+  post:
+    address: ${address}
+    secret: made-up-secret
+
+interval:
+  - interval: 2s
+    then:
+      - lambda: |-
+          static uint8_t number = 0;
+          if (number == 20)
+            return;
+          number++;
+          const uint8_t mac[] = {6, 5, 4, 3, 2, 1};
+          const uint8_t heard[] = {9, 0x16, 0x95, 0xFE, 0x48, 0x59, 0xD5, 0x3B, number, 0xAB};
+          const uint8_t idle[] = {9, 0x16, 0x95, 0xFE, 0x10, 0x58, 0xD5, 0x3B, number, 0xAB};
+          for (const auto *data : {heard, idle, heard, heard}) {
+            ble_device_base::ESPBTDevice device;
+            device.from_scan_result(mac, -60, 0, data, sizeof(heard));
+            id(packets).parse_device(device);
+          }

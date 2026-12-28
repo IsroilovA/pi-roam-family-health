@@ -1,0 +1,34 @@
+# The program for daily use: hears the scale and posts its packets to the Pi over Wi-Fi.
+
+packages:
+  common: !include common.yaml
+
+logger:
+  logs:
+    # Their messages name the network and the Pi's address. The lines under wifi: below, and ours, say enough
+    wifi: NONE
+    wifi_esp32: NONE
+    esp-tls: NONE
+    # Leaves out the repeats, and the scale's saying three times a second that it is there; usb.yaml shows both
+    s400_packets: INFO
+
+wifi:
+  ssid: !secret wifi_name
+  password: !secret wifi_password
+  # Restarting would lose the packets still waiting
+  reboot_timeout: 0s
+  on_connect:
+    - logger.log: "Wi-Fi connected"
+  on_disconnect:
+    - logger.log: "Wi-Fi lost"
+
+# Updates over Wi-Fi. Encrypted, as the firmware holds the Wi-Fi password and the board's secret
+ota:
+  - platform: esphome
+    encryption:
+      key: !secret update_key
+
+s400_packets:
+  post:
+    address: !secret pi_address
+    secret: !secret board_secret
