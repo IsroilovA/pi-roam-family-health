@@ -23,6 +23,7 @@ They aren't two independent sources: the second took RX14's model and checked th
 | It does what `s400_model.py` does | Run: equal except for water, below, and halves, which its Python sometimes rounds down (0.1 to 0.2) |
 | The coefficients are the same everywhere | Run: RX14, bodymiscale, and the document, Python and `constants.json` of xiaomi-s400-re |
 | They give the app's values | Run on 10 weighings S400 owners posted: 4 agree on everything. 3 more do once a slip in the post is allowed for (a percentage given as kg, kg given as a percentage, one digit). 3 don't; blending may be why |
+| They give the app's values on our scale | Seen, not measured: one man's weighing next to Mi Home, "more or less the same", sometimes 0.1 or 0.2 apart. Not a new profile, so not the test below |
 | The Pro's firmware computes this | RX14's word: over 30,000 runs of the original code. We couldn't repeat it |
 | The plain S400's does | xiaomi-s400-re's word: 7 made-up people and one real record. We couldn't repeat it |
 
@@ -33,6 +34,7 @@ When it meets a limit, RX14 gives water what is left; `s400_model.py` leaves wat
 and water and fat can then pass 100 %. Over 100 kg the two can differ by 0.1. We follow RX14, who ran far more cases.
 Nothing public shows a plain S400 at that limit. In made-up people of ordinary build it's about one
 woman in three, more of the tall ones, and almost no man. So a woman's water is the least certain value here.
+The one weighing on our scale was a man's and doesn't settle it.
 
 Body age and body score are left out: nothing proves them for this scale.
 

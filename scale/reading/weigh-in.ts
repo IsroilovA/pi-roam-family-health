@@ -7,9 +7,9 @@ type Heard = Measurement & { readonly heardAt: EpochMs };
 /**
  * The weigh-in heard last, from `packets` in any order.
  *
- * Packets with the same time of the scale are one weigh-in: in all known ones, that time stays the same from the weight
- * to the second impedance. Not yet confirmed with a real scale. The scale's clock may be wrong, so the latest is the
- * one heard last.
+ * Packets with the same time of the scale are one weigh-in: that time stays the same from the weight to the second
+ * impedance, in others' recordings and on the one real scale tried. The scale's clock may be wrong, so the latest is
+ * the one heard last.
  */
 export function latestWeighIn(packets: readonly ReadPacket[]): WeighIn | null {
 	const heard = packets

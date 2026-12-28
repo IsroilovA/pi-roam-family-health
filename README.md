@@ -1,6 +1,7 @@
 # Mi Scale
 
-> **Early version.** It reads real packets that others recorded. It hasn't been tried with a scale and a board yet.
+> **Early version.** It works with one real scale and the board on USB, barefoot. Socks on a real scale, the board on
+> Wi-Fi and a Pi away from home haven't been tried yet.
 
 A plugin for [Pi Roam](https://pi.dev/roam) that shows what a Xiaomi Body Composition Scale S400 (MJTZC01YM) measures,
 live: weight, pulse, both impedances, and the body values Xiaomi estimates from them. Nothing it measures is saved.
