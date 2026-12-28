@@ -1,0 +1,249 @@
+{
+	"a man": {
+		"input": { "heightCm": 180, "weightKg": 75, "age": 38, "sex": "male", "z50": 520, "z250": 475 },
+		"values": {
+			"fatPercent": 19.5,
+			"muscleKg": 57.1,
+			"waterPercent": 57.7,
+			"boneKg": 3.3,
+			"visceralFat": 7,
+			"proteinPercent": 17.6,
+			"skeletalMuscleKg": 31.4,
+			"bmi": 23.1,
+			"idealWeightKg": 70.0,
+			"bmrKcal": 1675,
+			"fatMassKg": 14.6,
+			"fatFreeMassKg": 60.4,
+			"waterMassKg": 43.3,
+			"proteinMassKg": 13.2
+		}
+	},
+	"a woman": {
+		"input": { "heightCm": 165, "weightKg": 60, "age": 30, "sex": "female", "z50": 600, "z250": 540 },
+		"values": {
+			"fatPercent": 29.5,
+			"muscleKg": 39.9,
+			"waterPercent": 53.0,
+			"boneKg": 2.4,
+			"visceralFat": 7,
+			"proteinPercent": 12.7,
+			"skeletalMuscleKg": 22.5,
+			"bmi": 22.0,
+			"idealWeightKg": 57.0,
+			"bmrKcal": 1284,
+			"fatMassKg": 17.7,
+			"fatFreeMassKg": 42.3,
+			"waterMassKg": 31.8,
+			"proteinMassKg": 7.6
+		}
+	},
+	"a child": {
+		"input": { "heightCm": 145, "weightKg": 38, "age": 11, "sex": "female", "z50": 650, "z250": 590 },
+		"values": {
+			"fatPercent": 20.6,
+			"muscleKg": 28.7,
+			"waterPercent": 52.1,
+			"boneKg": 1.5,
+			"visceralFat": 5,
+			"proteinPercent": 22.6,
+			"skeletalMuscleKg": 13.2,
+			"bmi": 18.1,
+			"idealWeightKg": 45.0,
+			"bmrKcal": 1022,
+			"fatMassKg": 7.8,
+			"fatFreeMassKg": 30.2,
+			"waterMassKg": 19.8,
+			"proteinMassKg": 8.6
+		}
+	},
+	"fat at its lowest": {
+		"input": { "heightCm": 167, "weightKg": 41.4, "age": 12, "sex": "male", "z50": 701, "z250": 640 },
+		"values": {
+			"fatPercent": 3.0,
+			"muscleKg": 38.1,
+			"waterPercent": 67.9,
+			"boneKg": 2.1,
+			"visceralFat": 1,
+			"proteinPercent": 22.9,
+			"skeletalMuscleKg": 19.8,
+			"bmi": 14.8,
+			"idealWeightKg": 60.9,
+			"bmrKcal": 1238,
+			"fatMassKg": 1.2,
+			"fatFreeMassKg": 40.2,
+			"waterMassKg": 28.1,
+			"proteinMassKg": 9.5
+		}
+	},
+	"fat at its highest": {
+		"input": { "heightCm": 150, "weightKg": 130, "age": 60, "sex": "female", "z50": 500, "z250": 450 },
+		"values": {
+			"fatPercent": 55.0,
+			"muscleKg": 55.1,
+			"waterPercent": 29.5,
+			"boneKg": 3.4,
+			"visceralFat": 38,
+			"proteinPercent": 12.4,
+			"skeletalMuscleKg": 26.1,
+			"bmi": 57.8,
+			"idealWeightKg": 48.0,
+			"bmrKcal": 1634,
+			"fatMassKg": 71.5,
+			"fatFreeMassKg": 58.5,
+			"waterMassKg": 38.4,
+			"proteinMassKg": 16.1
+		}
+	},
+	"bone too light to count": {
+		"input": { "heightCm": 118, "weightKg": 34.3, "age": 40, "sex": "female", "z50": 917.2, "z250": 765 },
+		"values": {
+			"fatPercent": 48.2,
+			"muscleKg": 17.8,
+			"waterPercent": 20.7,
+			"boneKg": 0.0,
+			"visceralFat": 10,
+			"proteinPercent": 31.2,
+			"skeletalMuscleKg": 8.0,
+			"bmi": 24.6,
+			"idealWeightKg": 28.8,
+			"bmrKcal": 754,
+			"fatMassKg": 16.5,
+			"fatFreeMassKg": 17.8,
+			"waterMassKg": 7.1,
+			"proteinMassKg": 10.7
+		}
+	},
+	"bone and visceral fat at their highest": {
+		"input": { "heightCm": 200, "weightKg": 250, "age": 45, "sex": "male", "z50": 450, "z250": 400 },
+		"values": {
+			"fatPercent": 46.5,
+			"muscleKg": 128.7,
+			"waterPercent": 34.3,
+			"boneKg": 5.0,
+			"visceralFat": 59,
+			"proteinPercent": 15.6,
+			"skeletalMuscleKg": 62.2,
+			"bmi": 62.5,
+			"idealWeightKg": 84.0,
+			"bmrKcal": 3258,
+			"fatMassKg": 116.3,
+			"fatFreeMassKg": 133.7,
+			"waterMassKg": 85.8,
+			"proteinMassKg": 39.0
+		}
+	},
+	"protein at its lowest, water takes less": {
+		"input": { "heightCm": 180, "weightKg": 65, "age": 50, "sex": "female", "z50": 420, "z250": 370 },
+		"values": {
+			"fatPercent": 23.9,
+			"muscleKg": 46.2,
+			"waterPercent": 64.8,
+			"boneKg": 3.3,
+			"visceralFat": 1,
+			"proteinPercent": 5.0,
+			"skeletalMuscleKg": 32.3,
+			"bmi": 20.1,
+			"idealWeightKg": 66.0,
+			"bmrKcal": 1439,
+			"fatMassKg": 15.5,
+			"fatFreeMassKg": 49.5,
+			"waterMassKg": 42.1,
+			"proteinMassKg": 3.3
+		}
+	},
+	"protein at its highest": {
+		"input": { "heightCm": 130, "weightKg": 40, "age": 12, "sex": "male", "z50": 600, "z250": 591 },
+		"values": {
+			"fatPercent": 24.1,
+			"muscleKg": 29.1,
+			"waterPercent": 40.0,
+			"boneKg": 1.3,
+			"visceralFat": 10,
+			"proteinPercent": 32.0,
+			"skeletalMuscleKg": 13.1,
+			"bmi": 23.7,
+			"idealWeightKg": 35.0,
+			"bmrKcal": 1027,
+			"fatMassKg": 9.6,
+			"fatFreeMassKg": 30.4,
+			"waterMassKg": 16.0,
+			"proteinMassKg": 12.8
+		}
+	},
+	"skeletal muscle at its least": {
+		"input": { "heightCm": 170, "weightKg": 80, "age": 25, "sex": "male", "z50": 600, "z250": 585 },
+		"values": {
+			"fatPercent": 26.9,
+			"muscleKg": 55.5,
+			"waterPercent": 43.9,
+			"boneKg": 3.0,
+			"visceralFat": 16,
+			"proteinPercent": 24.7,
+			"skeletalMuscleKg": 25.0,
+			"bmi": 27.7,
+			"idealWeightKg": 63.0,
+			"bmrKcal": 1634,
+			"fatMassKg": 21.5,
+			"fatFreeMassKg": 58.5,
+			"waterMassKg": 35.1,
+			"proteinMassKg": 19.8
+		}
+	},
+	"skeletal muscle at its most": {
+		"input": { "heightCm": 185, "weightKg": 62, "age": 30, "sex": "female", "z50": 480, "z250": 400 },
+		"values": {
+			"fatPercent": 18.8,
+			"muscleKg": 46.8,
+			"waterPercent": 69.2,
+			"boneKg": 3.5,
+			"visceralFat": 1,
+			"proteinPercent": 5.0,
+			"skeletalMuscleKg": 32.8,
+			"bmi": 18.1,
+			"idealWeightKg": 69.0,
+			"bmrKcal": 1456,
+			"fatMassKg": 11.7,
+			"fatFreeMassKg": 50.3,
+			"waterMassKg": 42.9,
+			"proteinMassKg": 3.1
+		}
+	},
+	"over 100 kg, water a tenth off its first value": {
+		"input": { "heightCm": 187, "weightKg": 103.1, "age": 37, "sex": "male", "z50": 608.1, "z250": 545.3 },
+		"values": {
+			"fatPercent": 29.6,
+			"muscleKg": 68.7,
+			"waterPercent": 48.2,
+			"boneKg": 3.9,
+			"visceralFat": 17,
+			"proteinPercent": 17.7,
+			"skeletalMuscleKg": 36.1,
+			"bmi": 29.5,
+			"idealWeightKg": 74.9,
+			"bmrKcal": 1938,
+			"fatMassKg": 30.5,
+			"fatFreeMassKg": 72.6,
+			"waterMassKg": 49.7,
+			"proteinMassKg": 18.2
+		}
+	},
+	"a half rounded up": {
+		"input": { "heightCm": 162, "weightKg": 72, "age": 33, "sex": "male", "z50": 498, "z250": 471 },
+		"values": {
+			"fatPercent": 25.6,
+			"muscleKg": 51.0,
+			"waterPercent": 45.4,
+			"boneKg": 2.6,
+			"visceralFat": 14,
+			"proteinPercent": 24.7,
+			"skeletalMuscleKg": 23.0,
+			"bmi": 27.4,
+			"idealWeightKg": 57.4,
+			"bmrKcal": 1528,
+			"fatMassKg": 18.4,
+			"fatFreeMassKg": 53.6,
+			"waterMassKg": 32.7,
+			"proteinMassKg": 17.8
+		}
+	}
+}

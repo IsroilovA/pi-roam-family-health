@@ -56,8 +56,8 @@ export function xiaomiBody(input: BodyInput): BodyValues {
 
 	// Each step takes the rounded result of the one before, so rounding only at the end gives other values.
 	const [fh, fw, fa, fz, f1] = FAT[sex];
-	const fat = tenth(clamp((100 * (fh * h + fw * w + fa * age + fz * z50 + f1)) / w, 3, 55));
-	const fatMass = tenth((fat * w) / 100);
+	const fat = clamp(tenth((100 * (fh * h + fw * w + fa * age + fz * z50 + f1)) / w), 3, 55);
+	const fatMass = tenth((fat / 100) * w);
 	const lean = tenth(w - fatMass);
 
 	const rawBone = tenth(regression(BONE, input));
@@ -66,15 +66,18 @@ export function xiaomiBody(input: BodyInput): BodyValues {
 	const skeletalMuscle = clamp(regression(SKELETAL_MUSCLE, input), 0.45 * muscle, 0.7 * muscle);
 
 	const solids = tenth(regression(SOLIDS, input));
-	const water = tenth(tenth(regression(WATER, input)) + 0.03 * w);
-	const waterPercent = clamp(tenth((water / w) * 100), 20, 85);
-	const waterMass = tenth((waterPercent * w) / 100);
-	const proteinPercent = clamp(tenth(((lean - solids - waterMass) / w) * 100), 5, 32);
+	const firstWater = tenth(tenth(regression(WATER, input)) + (3 * w) / 100);
+	const firstWaterMass = tenth((clamp(tenth((firstWater / w) * 100), 20, 85) * w) / 100);
+	const proteinPercent = clamp(tenth(((lean - solids - firstWaterMass) / w) * 100), 5, 32);
+	const proteinMass = tenth((proteinPercent * w) / 100);
+	// What protein leaves over. It differs from the first water where protein met a limit, and then only this one fits
+	// into the lean mass.
+	const waterMass = tenth(lean - solids - proteinMass);
 
 	return {
 		fatPercent: fat,
 		muscleKg: muscle,
-		waterPercent,
+		waterPercent: tenth((waterMass / w) * 100),
 		boneKg: bone,
 		visceralFat: clamp(Math.trunc(regression(VISCERAL_FAT, input) + 0.5), 1, 59),
 		proteinPercent,
@@ -85,7 +88,7 @@ export function xiaomiBody(input: BodyInput): BodyValues {
 		fatMassKg: fatMass,
 		fatFreeMassKg: lean,
 		waterMassKg: waterMass,
-		proteinMassKg: tenth((proteinPercent * w) / 100),
+		proteinMassKg: proteinMass,
 	};
 }
 
