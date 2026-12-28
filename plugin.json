@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "aisroilov.miscale",
+	"version": "0.1.0",
+	"title": "Mi Scale",
+	"description": "Shows what your Xiaomi S400 body composition scale measures, live."
+}
