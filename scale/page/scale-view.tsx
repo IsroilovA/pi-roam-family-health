@@ -1,5 +1,5 @@
 // The scale's view: the weigh-in as it comes in, the body values it gives, and what was heard.
-import { Heading, Stack, Text } from "@earendil-works/elanor-react";
+import { Heading, Link, Stack, Text } from "@earendil-works/elanor-react";
 import {
 	InputRow,
 	PickRow,
@@ -7,6 +7,7 @@ import {
 	RowList,
 	RowNote,
 	type ThingViewProps,
+	useLinks,
 	useMessages,
 	usePageSlot,
 	ValueRow,
@@ -19,17 +20,24 @@ import { type Entered, PersonEntered } from "./person.ts";
 import { ProblemNotice } from "./problem-notice.tsx";
 import styles from "./scale.module.css";
 
-export const SCALE_READ = ["live"] as const;
+export const SCALE_READ = ["live", "hasKey", "hasBoardSecret"] as const;
 
 export function ScaleScreen({ workspace, thing, held }: ThingViewProps<typeof ScaleKind, typeof SCALE_READ>) {
-	const { live } = held.data;
+	const { live, hasKey, hasBoardSecret } = held.data;
+	const links = useLinks();
 	if (live === null) return null;
 	return (
 		<Stack align="stretch" className={styles.view} gap="large">
 			<ProblemNotice packets={live.packets} settingsOf={{ workspace, thing }} />
 			<div className={styles.columns}>
 				<Stack align="stretch" gap="large">
-					<WeighInNow weighIn={live.weighIn} />
+					{live.weighIn !== null ? (
+						<WeighInNow weighIn={live.weighIn} />
+					) : hasKey && hasBoardSecret ? (
+						<StepOn />
+					) : (
+						<SetUp settings={links.href({ kind: "thing", workspace, thing }, { kind: "settings" })} />
+					)}
 					<Person scale={thing} />
 				</Stack>
 				<BodyValueRows scale={thing} weighIn={live.weighIn} />
@@ -39,15 +47,31 @@ export function ScaleScreen({ workspace, thing, held }: ThingViewProps<typeof Sc
 	);
 }
 
-function WeighInNow({ weighIn }: { readonly weighIn: WeighIn | null }) {
+function SetUp({ settings }: { readonly settings: string }) {
 	const { t } = useMessages(messages);
-	if (weighIn === null)
-		return (
-			<Stack gap="xxSmall">
-				<Heading level={2}>{t("nothingYet")}</Heading>
-				<Text className={styles.quiet}>{t("barefoot")}</Text>
-			</Stack>
-		);
+	return (
+		<Stack gap="xxSmall">
+			<Heading level={2}>{t("notSetUp")}</Heading>
+			<Text className={styles.quiet}>{t("needsSetUp")}</Text>
+			<Link data-miscale-set-up="" href={settings}>
+				{t("openSettings")}
+			</Link>
+		</Stack>
+	);
+}
+
+function StepOn() {
+	const { t } = useMessages(messages);
+	return (
+		<Stack gap="xxSmall">
+			<Heading level={2}>{t("nothingYet")}</Heading>
+			<Text className={styles.quiet}>{t("barefoot")}</Text>
+		</Stack>
+	);
+}
+
+function WeighInNow({ weighIn }: { readonly weighIn: WeighIn }) {
+	const { t } = useMessages(messages);
 	const { weightKg, heardAt, pulse, z50, z250 } = weighIn;
 	const none = t("notMeasured");
 	return (

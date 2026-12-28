@@ -41,10 +41,10 @@ for (const [name, viewport, colorScheme] of [
 		try {
 			const scale = await scaleOf(page);
 			await page.open(scale);
-			await shows(page, "Step on the scale");
+			await shows(page, "Set up the scale");
 			await shot("empty");
 
-			await page.open(`${scale}/settings`);
+			await browser.click("[data-miscale-set-up]");
 			await browser.click("[data-miscale-make-secret]");
 			await browser.wait(`document.querySelector("[data-miscale-secret] code") !== null`);
 			const secret = await browser.evaluate<string>(
@@ -99,7 +99,7 @@ it("shows a Viewer the scale, and no way to change its settings", { skip: BROWSE
 	try {
 		const scale = await scaleOf(page);
 		await page.open(scale);
-		await shows(page, "Step on the scale");
+		await shows(page, "Set up the scale");
 		await page.open(`${scale}/settings`);
 		await shows(page, "Not entered");
 		assert.ok(

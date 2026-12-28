@@ -12,6 +12,8 @@ export const messages = miscalePlugin.messages({
 		tickEdit: "Change settings",
 
 		// The weigh-in.
+		notSetUp: "Set up the scale",
+		needsSetUp: "It needs its key, and a secret for the board that hears it.",
 		nothingYet: "Step on the scale",
 		barefoot: "Barefoot, or it measures only the weight.",
 		kg: (value: number) => `${tenths(value)} kg`,
