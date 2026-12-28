@@ -7,13 +7,16 @@ import {
 	type Host,
 	type PiRoamPrincipal,
 } from "@earendil-works/pi-roam/v1";
-import type { HeardMeasurement } from "../packets/packet.ts";
-import type { NewPerson, PersonId } from "../people/person.ts";
-import type { ScaleId } from "../scale/scale.ts";
+import type { FamilyId } from "../family/family.ts";
+import { FamilyStore } from "../family/store.ts";
+import type { AccountId, Details, PersonId } from "../people/person.ts";
+import type { HeardMeasurement } from "../scale/packet.ts";
 import { DAY_MS } from "../trend/trend.ts";
-import { FamilyStore } from "../weigh-ins/store.ts";
 
-export type Made = NewPerson & {
+export type Made = Details & {
+	readonly name: string;
+	/** Their Pi account, if they have one. */
+	readonly account?: AccountId;
 	/** Their weight along the way, in kg, by days ago. */
 	readonly path: readonly (readonly [daysAgo: number, kg: number])[];
 	/** Days from one weigh-in to the next, about; below 1: several a day. */
@@ -81,32 +84,32 @@ export const YEARS: readonly Made[] = [
 	],
 }));
 
-/** Adds `made` to `scale` of the Pi `host` with all their weigh-ins. The same every time, but for the day it is. */
+/** Adds `made` to `family` of the Pi `host` with all their weigh-ins. The same every time, but for the day it is. */
 export async function addMade(
 	host: Host<PiRoamPrincipal>,
-	scale: ScaleId,
+	family: FamilyId,
 	made: readonly Made[],
 ): Promise<ReadonlyMap<string, PersonId>> {
 	return host.root(async (ctx) => {
-		const family = await ctx.get(FamilyStore, {});
+		const store = await ctx.get(FamilyStore, {});
 		const people = new Map<string, PersonId>();
 		const whose = new Map<EpochMs, PersonId>();
 		const heard: HeardMeasurement[] = [];
-		for (const [seed, { path, every, z50, ...fields }] of made.entries()) {
-			const person = people.get(fields.name) ?? (await family.addPerson({ scale, person: fields }, ctx));
-			people.set(fields.name, person);
+		for (const [seed, { path, every, z50, name, account = null, ...details }] of made.entries()) {
+			const person = people.get(name) ?? (await store.addPerson({ family, account, name, details }, ctx));
+			people.set(name, person);
 			for (const one of weighInsOf({ path, every, z50 }, seed)) {
 				heard.push(...one);
 				whose.set(one[0]!.heardAt, person);
 			}
 		}
-		await family.take({ scale, heard }, ctx);
+		await store.take({ family, heard }, ctx);
 		// Whom the scale took for someone else, and whom it asked about.
 		for (let after: string | undefined; ; ) {
-			const page = await family.weighIns.newest.page({ scale }, 500, ctx, after === undefined ? {} : { after });
+			const page = await store.weighIns.newest.page({ family }, 500, ctx, after === undefined ? {} : { after });
 			for (const { weighIn, person: was } of page.items) {
 				const person = whose.get(weighIn.at)!;
-				if (person !== was) await family.give({ scale, weighIn: weighIn.weighIn, was, person }, ctx);
+				if (person !== was) await store.give({ family, weighIn: weighIn.weighIn, was, person }, ctx);
 			}
 			if (page.next === undefined) return people;
 			after = page.next;

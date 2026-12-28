@@ -1,0 +1,17 @@
+/* A person's weigh-ins, one below the other. */
+
+.quiet {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.strong {
+	color: var(--semantic-color-text-primary);
+	font-variant-numeric: tabular-nums;
+	font-weight: 500;
+}
+
+.foot {
+	display: flex;
+	padding-block-start: 0.5rem;
+}

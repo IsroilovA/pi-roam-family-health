@@ -1,13 +1,13 @@
 // A person's weigh-ins in the range shown, the latest first, a few at a time.
-import { Button } from "@earendil-works/elanor-react";
 import { ChevronRightIcon, ChoiceRow, RowHeading, RowList, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { messages } from "../../messages.ts";
 import type { Family } from "../../people/page/family.ts";
 import type { Person } from "../../people/person.ts";
+import { Pill } from "../../ui/pill.tsx";
 import type { WeighIn, WeighInId } from "../weigh-in.ts";
-import { WeighInSheet } from "./weigh-in-sheet.tsx";
-import styles from "./weigh-ins.module.css";
+import styles from "./list.module.css";
+import { WeighInWindow } from "./weigh-in-window.tsx";
 
 const FIRST = 8;
 const MORE = 40;
@@ -33,7 +33,7 @@ export function WeighInList({ family, person, weighIns }: Props) {
 					.toReversed()
 					.map(({ weighIn, at, weight, z50 }) => (
 						<ChoiceRow
-							data={{ "data-miscale-row": String(weight / 10) }}
+							data={{ "data-health-row": String(weight / 10) }}
 							end={
 								<>
 									{z50 === null ? `${t("onlyWeight")} · ` : ""}
@@ -54,13 +54,13 @@ export function WeighInList({ family, person, weighIns }: Props) {
 			</RowList>
 			{weighIns.length <= count ? null : (
 				<div className={styles.foot}>
-					<Button data-miscale-older="" hierarchy="tertiary" onClick={() => setCount(count + MORE)}>
+					<Pill name="older" onPress={() => setCount(count + MORE)} tone="soft">
 						{t("showOlder")}
-					</Button>
+					</Pill>
 				</div>
 			)}
 			{opened === undefined ? null : (
-				<WeighInSheet family={family} onClose={() => setOpen(undefined)} person={person} weighIn={opened} />
+				<WeighInWindow family={family} onClose={() => setOpen(undefined)} owner={person} weighIn={opened} />
 			)}
 		</>
 	);

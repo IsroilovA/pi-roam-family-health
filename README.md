@@ -1,16 +1,18 @@
-# Mi Scale
+# Family Health
 
 > **Early version.** Reading the scale works with one real scale and the board on USB, barefoot. Socks on a real scale, the
 > board on Wi-Fi and a Pi away from home haven't been tried yet, and the family's pages have only seen made-up people.
 
-A plugin for [Pi Roam](https://pi.dev/roam) that keeps a family's weigh-ins on a Xiaomi Body Composition Scale S400
-(MJTZC01YM): who weighs what, which way it is going, and the body values Xiaomi estimates.
+A plugin for [Pi Roam](https://pi.dev/roam) that keeps what a family's scale measures, a Xiaomi Body Composition Scale S400
+(MJTZC01YM): what everyone weighs, which way it is going, and the body values Xiaomi estimates.
 
+- **It opens on you.** Your weight, large, and one sentence about where it is going. The family is one tab away.
 - **Step on, and it shows on the page at once**, for whoever weighed about that much last. Where that could be nobody or
   several people, it asks whose it is.
 - **The trend counts, not the day.** Each person has a line that evens out daily ups and downs, and one sentence:
   "Down 2.4 kg in 3 months".
 - **Fat, muscle, water and nine more values**, each with its own trend.
+- **In English, Russian and Uzbek**, as your Pi is set.
 
 It is unofficial and not made by Xiaomi or Earendil.
 
@@ -30,38 +32,37 @@ Or use **Add plugin** on your Pi's Plugins page.
 
 ## Set it up
 
-1. In a project, **+ New**, **Scale**.
-2. Open its settings and enter its **key**, the 32 characters called bind key or BLE key. The scale gets it when you add
-   it to the Xiaomi Home app;
-   [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) reads it from your
-   account. Adding the scale to the app again gives it a new one.
-3. **Make secret**, and copy it to the [board](board/), with your Pi's address. It is shown only once.
-4. Open the scale and add everyone who will step on.
-5. Step on, barefoot. The first time it asks whose weigh-in it is; after that it knows, while nobody else weighs about
+1. In a project of the family's own, **New…**, **Family Health**.
+2. Open it and press **Start**. It leads through the rest:
+   - the [board](board/) near the scale, and how to make one;
+   - the scale's **key**, the 32 characters called bind key or BLE key. The scale gets it when you add it to the Xiaomi
+     Home app; [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) reads it
+     from your account. Adding the scale to the app again gives it a new one;
+   - **Make secret**, which goes to the board with your Pi's address. It is shown only once;
+   - whether the board is heard. **Latest packets** there shows each packet and why one can't be read.
+3. Say who you are, and add everyone else on the Family tab. Whoever has a Pi account opens the app on their own page.
+4. Step on, barefoot. The first time it asks whose weigh-in it is; after that it knows, while nobody else weighs about
    the same.
-
-If nothing comes in, **Last heard** in the settings says whether the board reaches your Pi. **Details**, below it, shows
-each packet and why one can't be read.
 
 The board needs an address of your Pi that it can reach without signing in. The plugin's route is open to everyone, and
 takes nothing without the secret.
 
 ## Who sees and does what
 
-One scale is one family's: everyone let in on it sees everyone's weigh-ins. Put it in a project of the family's own.
+Everyone let in on the family sees everyone's weigh-ins.
 
 | Role | May |
 | --- | --- |
 | Viewer | See everything |
-| Participant | Also say whose a weigh-in is, delete one, and add, change or remove people |
-| Editor | Also enter the key and make the board's secret |
+| Participant | Also say whose a weigh-in is, delete one, and add, change or remove people and their accounts |
+| Admin | Also enter the key, make the board's secret and see the packets |
 
 Pi's agents get no access.
 
 ## Privacy
 
 - **Saved in your Pi:** each weigh-in as the scale measured it, and people's name, sex, birth date and height. Body values
-  and trends are worked out when they are shown. A deleted weigh-in leaves only its time, so that it doesn't come back.
+  and trends are worked out when they are shown.
 - **The key** is encrypted in Pi's vault. Nobody can read it back, only replace it.
 - **The board's secret** is kept as a hash.
 - **What the board heard** is only in memory: the last packets, until Pi restarts.
@@ -82,22 +83,23 @@ One folder a feature, its screens in its `page/`:
 
 | Folder | Has |
 | --- | --- |
-| `scale/` | The scale as a thing of Pi, who may do what with it, its settings, and the family's page |
-| `packets/` | The board's route, and what its packets say |
-| `weigh-ins/` | What is saved, which packets are one weigh-in, and whose it is |
-| `people/` | A person, their form and their page |
+| `family/` | The family as a thing of Pi: who may do what, what is saved, and its page |
+| `people/` | A person, their Pi account, and their page |
+| `weigh-ins/` | A weigh-in, and whose it is |
+| `scale/` | The key, the board's secret and its route, what the packets say, and setting it up |
 | `trend/` | The trend, its sentence and its charts |
 | `body/` | The formulas, and the values people see |
+| `messages/` | The texts, in each language |
 | `board/` | The board's program |
 
 To try it without a scale, in a Pi made for that:
 
 ```sh
-mkdir -p /tmp/scale-pi/plugins
-rsync -a --exclude node_modules --exclude board --exclude .git ./ /tmp/scale-pi/plugins/pi-roam-miscale
-npx pi-roam --dir /tmp/scale-pi --port 4848
+mkdir -p /tmp/health-pi/plugins
+rsync -a --exclude node_modules --exclude board --exclude .git ./ /tmp/health-pi/plugins/pi-roam-family-health
+npx pi-roam --dir /tmp/health-pi --port 4848
 BOARD_SECRET=… node scripts/send-weigh-in.ts http://127.0.0.1:4848 62.4 [--socks]
-node scripts/add-family.ts /tmp/scale-pi <the scale's id>    # a made-up family with a history, while that Pi is stopped
+node scripts/add-family.ts /tmp/health-pi <the family's id>    # a made-up family with a history, while that Pi is stopped
 ```
 
 `send-weigh-in.ts` prints the key to enter in the scale's settings.

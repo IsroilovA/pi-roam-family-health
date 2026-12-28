@@ -71,31 +71,7 @@
 	font: var(--semantic-typography-ui-tertiary);
 }
 
-/* The weigh-in that has just come in. */
-.ring {
-	fill: none;
-	stroke: var(--person);
-	stroke-width: 2;
-	opacity: 0;
-	transform-box: fill-box;
-	transform-origin: center;
-	animation: ring 1.6s ease-out 3;
-}
-
-@keyframes ring {
-	from {
-		opacity: 0.7;
-		transform: scale(1);
-	}
-
-	to {
-		opacity: 0;
-		transform: scale(4);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.ring {
-		animation: none;
-	}
+/* Below a line, down to nothing. */
+.fade {
+	stop-color: var(--person);
 }

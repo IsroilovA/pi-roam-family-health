@@ -1,0 +1,130 @@
+/* A person among the family, and the place for the next one. */
+
+.card,
+.add {
+	display: flex;
+	flex-direction: column;
+	inline-size: 100%;
+	min-inline-size: 0;
+	min-block-size: 14rem;
+	padding: 1rem;
+	overflow: hidden;
+	border: 0;
+	border-radius: 1.5rem;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	text-align: start;
+	cursor: pointer;
+	transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card {
+	background:
+		radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--person) 26%, transparent), transparent 70%),
+		color-mix(in oklab, var(--person) 11%, var(--semantic-color-background-canvas));
+}
+
+.who {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-inline-size: 0;
+}
+
+.who > span:last-child {
+	display: grid;
+	min-inline-size: 0;
+}
+
+.who b {
+	overflow: hidden;
+	font: var(--semantic-typography-heading-app-6);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.who small {
+	color: var(--person);
+	font: var(--semantic-typography-ui-tertiary);
+	font-weight: 600;
+}
+
+.weight {
+	padding-block: 0.875rem 0.25rem;
+	font: 620 2.75rem / 1 var(--semantic-font-family-ui);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.045em;
+	white-space: nowrap;
+}
+
+.weight small {
+	margin-inline-start: 0.3em;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	letter-spacing: 0;
+}
+
+.said {
+	color: color-mix(in oklab, var(--person) 55%, var(--semantic-color-text-primary));
+	font: var(--semantic-typography-ui-secondary);
+	text-wrap: pretty;
+}
+
+.who + .said {
+	padding-block-start: 0.875rem;
+}
+
+/* Along the bottom, from edge to edge. */
+.trend {
+	margin: auto -1rem -1rem;
+}
+
+.add {
+	align-items: center;
+	justify-content: center;
+	gap: 0.875rem;
+	border: 2px dashed var(--semantic-color-border-primary);
+	background: none;
+	color: var(--semantic-color-text-secondary);
+}
+
+.add > span {
+	display: grid;
+	place-items: center;
+	inline-size: 3.5rem;
+	block-size: 3.5rem;
+	border-radius: 50%;
+	background: var(--semantic-color-background-fill-secondary);
+	color: var(--semantic-color-text-primary);
+}
+
+.add svg {
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+}
+
+:is(.card, .add):focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 2px;
+}
+
+:is(.card, .add):active {
+	transform: scale(0.98);
+}
+
+@media (hover: hover) {
+	:is(.card, .add):hover {
+		transform: translateY(-2px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card,
+	.add {
+		transition: none;
+	}
+
+	:is(.card, .add):is(:hover, :active) {
+		transform: none;
+	}
+}

@@ -1,9 +1,9 @@
 // Reading what the scale sends, with real packets wherever there are some.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Packet } from "../packets/packet.ts";
-import { readPacket } from "../packets/reading/read-packet.ts";
-import { keptPackets } from "../packets/recent-packets.ts";
+import type { Packet } from "../scale/packet.ts";
+import { readPacket } from "../scale/reading/read-packet.ts";
+import { keptPackets } from "../scale/recent-packets.ts";
 import { sealed } from "./made-packets.ts";
 import {
 	ANNES,

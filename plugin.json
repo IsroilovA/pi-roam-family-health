@@ -1,9 +1,9 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "aisroilov.miscale",
+	"name": "aisroilov.health",
 	"version": "0.1.0",
-	"title": "Mi Scale",
+	"title": "Family Health",
 	"icon": "monitoring",
-	"description": "Your family's weigh-ins on a Xiaomi S400 body composition scale, saved: who weighs what, and which way it is going.",
+	"description": "Your family's weigh-ins from a Xiaomi S400 body composition scale: what everyone weighs, what they are made of, and which way it is going.",
 	"requires": ["pi.secrets"]
 }

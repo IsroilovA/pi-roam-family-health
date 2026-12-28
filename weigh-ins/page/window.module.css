@@ -1,0 +1,84 @@
+/* What a weigh-in's window holds below its weight and its time. */
+
+.window {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: 0.5rem 0.375rem 0;
+}
+
+/* On one line with what is around it here. */
+.window [data-health-made-of] {
+	padding-inline: 0;
+}
+
+.window p {
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.facts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+.facts > button {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-block-size: 2.5rem;
+	padding-inline: 0.75rem;
+	border: 0;
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--person) 16%, var(--semantic-color-background-canvas));
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.facts > button:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 2px;
+}
+
+.facts svg {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	color: var(--semantic-color-icon-secondary);
+}
+
+.sexes {
+	display: flex;
+	inline-size: 100%;
+}
+
+.sexes > button {
+	flex: 1;
+}
+
+.wheels {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	text-align: center;
+}
+
+.wheels > div {
+	display: grid;
+	gap: 0.375rem;
+	min-inline-size: 0;
+}
+
+.end {
+	display: flex;
+	justify-content: center;
+}

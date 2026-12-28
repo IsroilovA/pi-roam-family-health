@@ -3,9 +3,10 @@ import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import { useHeld, useHeldEach } from "@earendil-works/pi-roam/v1/web";
 import { useMemo } from "react";
 import type { Family } from "../../people/page/family.ts";
-import type { Person, PersonId } from "../../people/person.ts";
+import type { Person } from "../../people/person.ts";
 import type { Point, Range } from "../../trend/trend.ts";
 import { History } from "../history.ts";
+import type { Known } from "../matching.ts";
 
 /** In kg: less is no change, and what a chart's height shows at least. */
 export const WEIGHT_STEADY = 0.3;
@@ -24,8 +25,8 @@ export type WeightTrend =
 const LOADING: WeightTrend = { kind: "loading" };
 const WEIGHTS = ["range", "weights"] as const;
 
-const first = ({ workspace, scale }: Family, { person }: Person) =>
-	({ workspace, scale, person, range: "first" }) as const;
+const first = ({ workspace, id: family }: Family, { person }: Person) =>
+	({ workspace, family, person, range: "first" }) as const;
 
 /** `person`'s weights over the range to start with. */
 export function useWeightTrend(family: Family, person: Person): WeightTrend {
@@ -39,23 +40,21 @@ export function useWeightTrend(family: Family, person: Person): WeightTrend {
 	}, [hold]);
 }
 
-/** Everyone, whoever last weighed the closest to `weight` first, with that weight; those never weighed last. */
-export function useNearest(family: Family, weight: number): readonly { person: Person; last: number | undefined }[] {
+export type KnownPerson = Person & Known;
+
+/** Everyone with what they weighed last, in 0.1 kg; `undefined` until all of it is known, as who is asked goes by it. */
+export function useKnown(family: Family): readonly KnownPerson[] | undefined {
 	const holds = useHeldEach(
 		History,
 		family.people.map((person) => first(family, person)),
 		["weights"],
 	);
 	return useMemo(() => {
-		const last = new Map<PersonId, number>();
-		for (const [i, { person }] of family.people.entries()) {
+		// Each one that is there is read, also while others are on their way.
+		const known = family.people.flatMap((person, i): KnownPerson[] => {
 			const hold = holds[i];
-			const newest = hold?.kind === "ready" ? hold.held.data.weights.rows.at(-1) : undefined;
-			if (newest !== undefined) last.set(person, newest.weight);
-		}
-		const away = (one: number | undefined) => (one === undefined ? Number.MAX_VALUE : Math.abs(one - weight));
-		return family.people
-			.map((person) => ({ person, last: last.get(person.person) }))
-			.sort((a, b) => away(a.last) - away(b.last));
-	}, [family.people, holds, weight]);
+			return hold?.kind === "ready" ? [{ ...person, last: hold.held.data.weights.rows.at(-1)?.weight }] : [];
+		});
+		return known.length === family.people.length ? known : undefined;
+	}, [family.people, holds]);
 }

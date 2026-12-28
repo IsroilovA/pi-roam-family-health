@@ -1,5 +1,4 @@
 // The body values, a row each with its small trend; pressed, a row opens on its chart and what the value is.
-import { Button } from "@earendil-works/elanor-react";
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import {
 	ExpandLessIcon,
@@ -12,10 +11,11 @@ import {
 import { useMemo, useState } from "react";
 import { messages } from "../../messages.ts";
 import { Chart } from "../../trend/page/chart.tsx";
-import { Sparkline } from "../../trend/page/sparkline.tsx";
+import { MiniTrend } from "../../trend/page/mini-trend.tsx";
 import { useSentence } from "../../trend/page/use-sentence.ts";
 import { sentenceOf } from "../../trend/sentence.ts";
 import type { Point, Range } from "../../trend/trend.ts";
+import { Pill } from "../../ui/pill.tsx";
 import { type Body, VALUES, type Value } from "../values.ts";
 import styles from "./body.module.css";
 import { useValueText } from "./use-value-text.ts";
@@ -45,9 +45,9 @@ export function ValueList(shown: Shown) {
 				))}
 			</RowList>
 			<div className={styles.foot}>
-				<Button aria-expanded={all} data-miscale-all-values="" hierarchy="tertiary" onClick={() => setAll(!all)}>
+				<Pill isOpen={all} name="all-values" onPress={() => setAll(!all)} tone="soft">
 					{all ? t("fewerValues") : t("allValues", VALUES.length)}
-				</Button>
+				</Pill>
 			</div>
 			{all ? <RowNote>{t("estimates")}</RowNote> : null}
 		</>
@@ -71,12 +71,12 @@ function ValueRow({ value, bodies, range, now, isOpen, onPress }: RowProps) {
 	if (last === undefined) return null;
 	const hasTrend = value.trendless !== true && points.length > 1;
 	return (
-		<li className={styles.value} data-miscale-value={value.name}>
+		<li className={styles.value} data-health-value={value.name}>
 			<button aria-expanded={isOpen} onClick={onPress} type="button">
 				<span>{t(value.name)}</span>
 				<span>
 					{hasTrend && !isOpen ? (
-						<Sparkline
+						<MiniTrend
 							height={30}
 							least={value.steady * LEAST_IN_STEADY}
 							now={now}
@@ -106,7 +106,7 @@ function ValueChart({ value, points, range, now }: ChartProps) {
 	const sentence = useSentence();
 	const [read, setRead] = useState<Point>();
 	const unit = (number: number) => text.plain(value, number);
-	const said = sentence(sentenceOf(points, range, value.steady, now), unit);
+	const said = sentence(sentenceOf(points, range, value.steady, now), value.unit);
 	return (
 		<>
 			<p>
@@ -120,7 +120,7 @@ function ValueChart({ value, points, range, now }: ChartProps) {
 			</p>
 			<Chart
 				height={150}
-				label={t("chartOf", t(value.name), said)}
+				label={t("valueChart", t(value.name), said)}
 				least={value.steady * LEAST_IN_STEADY}
 				now={now}
 				onRead={setRead}

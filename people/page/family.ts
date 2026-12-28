@@ -1,16 +1,20 @@
-// What the parts of the page need of the family: where it is, who is in it, and what the reader may change.
+// What the parts of the page need of the family: where it is, who is in it, who of them reads, and what they may change.
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import type { Access } from "@earendil-works/pi-roam/v1/web";
-import type { ScaleId, ScaleKind } from "../../scale/scale.ts";
-import type { Person } from "../person.ts";
+import type { FamilyId, FamilyKind } from "../../family/family.ts";
+import type { Account, Person } from "../person.ts";
 
-export type Correct = Access<typeof ScaleKind.contract, "correct">;
+export type Correct = Access<typeof FamilyKind.contract, "correct">;
 
 export type Family = {
 	readonly workspace: WorkspaceId;
-	readonly scale: ScaleId;
-	/** In the order they are always shown. */
+	readonly id: FamilyId;
+	/** In the order they were added. */
 	readonly people: readonly Person[];
+	/** The reader, if they are one of them. */
+	readonly me: Person | undefined;
+	/** The reader's own account. */
+	readonly account: Account;
 	/** `undefined` for who may only look. */
 	readonly correct: Correct | undefined;
 };

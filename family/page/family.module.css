@@ -1,0 +1,162 @@
+/* The family's page around its parts: the line on top, the family's cards, and a scale that isn't set up. */
+
+.view {
+	container-type: inline-size;
+	inline-size: 100%;
+	max-inline-size: 72rem;
+	margin-inline: auto;
+	padding-block-end: 2rem;
+}
+
+/* The line on top */
+.bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	min-block-size: 3rem;
+}
+
+.tabs {
+	display: flex;
+	gap: 1.25rem;
+}
+
+.tabs > button {
+	position: relative;
+	padding: 0.25rem 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: var(--semantic-typography-heading-app-3);
+	letter-spacing: -0.015em;
+	opacity: 0.5;
+	cursor: pointer;
+	transition: opacity 0.2s;
+}
+
+.tabs > button:is([aria-current], :hover) {
+	opacity: 1;
+}
+
+/* Something waits for an answer. */
+.tabs > [data-health-asks]::after {
+	position: absolute;
+	inset-block-start: 0.25rem;
+	inset-inline-end: -0.75rem;
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-radius: 50%;
+	background: currentcolor;
+	content: "";
+}
+
+.whose {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	min-inline-size: 0;
+}
+
+.whose h1 {
+	margin: 0;
+	min-inline-size: 0;
+	overflow: hidden;
+	font: var(--semantic-typography-heading-app-3);
+	letter-spacing: -0.015em;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.whose > button,
+.edit {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.whose > button {
+	margin-inline-start: -0.75rem;
+}
+
+.edit {
+	margin-inline-end: -0.625rem;
+}
+
+.edit > svg {
+	inline-size: 1.375rem;
+	block-size: 1.375rem;
+}
+
+.whose > button > svg {
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+}
+
+:is(.tabs > button, .whose > button, .edit):focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 2px;
+	border-radius: 0.75rem;
+}
+
+@media (hover: hover) {
+	:is(.whose > button, .edit):hover {
+		background: color-mix(in oklab, currentcolor 12%, transparent);
+	}
+}
+
+/* The family */
+.family {
+	display: grid;
+	gap: 1rem;
+	padding-block-start: 1rem;
+}
+
+.family > :empty {
+	display: none;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	gap: 0.75rem;
+}
+
+@container (width >= 44rem) {
+	.cards {
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: 1rem;
+	}
+}
+
+/* Not set up yet */
+.first {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 1.25rem;
+	min-block-size: 70svh;
+	text-align: center;
+}
+
+.first h1 {
+	margin: 0;
+	font: 620 clamp(2.75rem, 12cqi, 4.5rem) / 1 var(--semantic-font-family-ui);
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+.first p {
+	max-inline-size: 26rem;
+	margin: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-lead);
+	text-wrap: balance;
+}

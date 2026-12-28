@@ -1,18 +1,18 @@
 // A person's weigh-ins over a range, live: what a chart needs and no more, so years of a family's weigh-ins don't make
-// the scale slow to open. Whoever may read the scale may hold it.
+// the page slow to open. Whoever may see the family may hold it.
 import { listOf, obj, oneOf, Server, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { FamilyId } from "../family/family.ts";
 import { PersonId } from "../people/person.ts";
-import { miscalePlugin } from "../plugin.ts";
-import { ScaleId } from "../scale/scale.ts";
+import { healthPlugin } from "../plugin.ts";
 import { Range } from "../trend/trend.ts";
 import { WeighIn, Weight } from "./weigh-in.ts";
 
 /** A range, or the one to start with. */
 export const AskedRange = oneOf("first", "month", "quarter", "year", "all");
 
-export const History = miscalePlugin.remote("history", {
+export const History = healthPlugin.remote("history", {
 	version: 1,
-	params: { workspace: WorkspaceId, scale: ScaleId, person: PersonId, range: AskedRange },
+	params: { workspace: WorkspaceId, family: FamilyId, person: PersonId, range: AskedRange },
 	hostAddress: () => Server(),
 	admission: obj({}),
 	state: {

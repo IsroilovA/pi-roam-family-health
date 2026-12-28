@@ -1,20 +1,29 @@
 // The values people see of a body, in the order they are shown. A share and its mass are one value said twice, so they
 // are one here. All of it is worked out when it is read, with the age on that day: a corrected height corrects the past.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import { ageAt, type Person } from "../people/person.ts";
+import { ageAt, type Person, type Sex } from "../people/person.ts";
 import type { WeighIn } from "../weigh-ins/weigh-in.ts";
 import { type BodyValues, xiaomiBody } from "./xiaomi.ts";
 
 export type Body = { readonly at: EpochMs; readonly values: BodyValues; readonly pulse: number | null };
 
+/** Who the formulas are asked about: a person on a day, or a guest. */
+export type Build = { readonly sex: Sex; readonly heightCm: number; readonly age: number };
+
 /** `undefined` where the scale measured only the weight. */
-export function bodyOf({ sex, bornOn, heightCm }: Person, weighIn: WeighIn): Body | undefined {
+export function bodyOf({ sex, heightCm, age }: Build, weighIn: WeighIn): Body | undefined {
 	const { at, weight, pulse, z50, z250 } = weighIn;
 	if (z50 === null || z250 === null) return undefined;
-	const age = ageAt(bornOn, at);
 	const values = xiaomiBody({ heightCm, sex, age, weightKg: weight / 10, z50: z50 / 10, z250: z250 / 10 });
 	return { at, values, pulse };
 }
+
+/** `person` as they were at `at`. */
+export const buildOf = ({ sex, bornOn, heightCm }: Person, at: EpochMs): Build => ({
+	sex,
+	heightCm,
+	age: ageAt(bornOn, at),
+});
 
 export type Unit = "percent" | "kg" | "kcal" | "bpm" | "level" | "index";
 

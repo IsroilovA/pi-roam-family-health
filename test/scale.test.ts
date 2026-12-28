@@ -6,29 +6,29 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, sleep, until } from "@earendil-works/pi-roam/v1";
 import { Things } from "@earendil-works/pi-roam/v1/server";
 import { person, refused, within } from "@earendil-works/pi-roam/v1/testing";
-import type { Heard } from "../packets/packet.ts";
-import type { ScaleId } from "../scale/scale.ts";
+import type { FamilyId } from "../family/family.ts";
+import type { Heard } from "../scale/packet.ts";
+import { type FamilyServer, familyServer, packet, type Role } from "./family-server.ts";
 import { ANNES, BAREFOOT, BAREFOOT_SECOND, BENS, SOCKS } from "./real-packets.ts";
-import { packet, type ScaleServer, scaleServer } from "./scale-server.ts";
 
-let s: ScaleServer;
-let scale: ScaleId;
+let s: FamilyServer;
+let family: FamilyId;
 
 before(async () => {
-	s = await scaleServer();
+	s = await familyServer();
 });
 after(() => s?.t.close(context));
 
 beforeEach(async () => {
-	scale = await s.newScale();
+	family = await s.newFamily();
 });
 
-const post = (...args: Parameters<ScaleServer["post"]>) => s.post(...args);
-const newSecret = (thing = scale) => s.holding(s.anne, thing, (ref, ctx) => ref.makeBoardSecret!({}, ctx));
-const setKey = (key: string, thing = scale) => s.holding(s.anne, thing, (ref, ctx) => ref.setKey!({ key }, ctx));
+const post = (...args: Parameters<FamilyServer["post"]>) => s.post(...args);
+const newSecret = (thing = family) => s.holding(s.anne, thing, (ref, ctx) => ref.makeBoardSecret!({}, ctx));
+const setKey = (key: string, thing = family) => s.holding(s.anne, thing, (ref, ctx) => ref.setKey!({ key }, ctx));
 
 /** What the settings show of the packets once it is `wanted`. */
-const shown = (wanted: (heard: Heard) => boolean, thing = scale) =>
+const shown = (wanted: (heard: Heard) => boolean, thing = family) =>
 	s.holding(s.anne, thing, async (ref, ctx) => {
 		(await ref.heard!.watch(ctx)).start(async () => {});
 		await until(ref.heard!, (now) => now !== null && wanted(now), within("what was heard", ctx));
@@ -37,7 +37,7 @@ const shown = (wanted: (heard: Heard) => boolean, thing = scale) =>
 const reads = ({ packets }: Heard) => packets.some(({ reading }) => reading.kind === "weight");
 
 const latest = () =>
-	s.holding(s.anne, scale, async (ref, ctx) => {
+	s.holding(s.anne, family, async (ref, ctx) => {
 		await until(ref.latest!, (now) => now !== null, within("the weigh-in", ctx));
 		return ref.latest!.value!.weighIn;
 	});
@@ -46,7 +46,7 @@ describe("the board's route", () => {
 	it("takes packets with the secret, from anywhere, and the page shows what they say", async () => {
 		const secret = await newSecret();
 		await setKey(ANNES.key);
-		const response = await fetch(`http://127.0.0.1:${s.t.port}/x/aisroilov.miscale/packets`, {
+		const response = await fetch(`http://127.0.0.1:${s.t.port}/x/aisroilov.health/packets`, {
 			method: "POST",
 			headers: { "x-board-secret": secret, origin: "https://elsewhere.example", "sec-fetch-site": "cross-site" },
 			body: JSON.stringify({ packets: [packet(BAREFOOT, ANNES, 5000), packet(BAREFOOT_SECOND)] }),
@@ -76,7 +76,7 @@ describe("the board's route", () => {
 	});
 
 	it("takes them for the scale of the secret", async () => {
-		const other = await s.newScale();
+		const other = await s.newFamily();
 		await newSecret();
 		const secret = await newSecret(other);
 		assert.equal(await post(secret, { packets: [packet(SOCKS, BENS)] }), 200);
@@ -88,7 +88,7 @@ describe("the board's route", () => {
 		const first = await newSecret();
 		const second = await newSecret();
 		assert.deepEqual([await post(first, { packets: [] }), await post(second, { packets: [] })], [401, 200]);
-		await s.t.host.root(async (ctx) => (await ctx.get(Things, {})).remove({ thing: scale }, ctx), context);
+		await s.t.host.root(async (ctx) => (await ctx.get(Things, {})).remove({ thing: family }, ctx), context);
 		while ((await post(second, { packets: [] })) !== 401) await sleep(20, context);
 	});
 
@@ -160,22 +160,41 @@ describe("the key", () => {
 });
 
 describe("who may do what", () => {
-	it("lets a Viewer read, everyone in the family correct, and an Editor change the settings", async () => {
-		const as = async (role: "viewer" | "participant" | "editor") =>
-			s.holding(await s.someone(role, role), scale, async (ref) => {
-				const may = (...members: (keyof typeof ref)[]) =>
-					members.filter((member) => ref[member] !== undefined).length;
-				return [
-					may("people", "latest", "asked", "heard"),
-					may("addPerson", "changePerson", "removePerson", "giveWeighIn", "deleteWeighIn"),
-					may("setKey", "makeBoardSecret"),
-				];
-			});
-		assert.deepEqual(await as("viewer"), [4, 0, 0]);
-		assert.deepEqual(await as("participant"), [4, 5, 0]);
-		assert.deepEqual(await as("editor"), [4, 5, 2]);
+	const FAMILY = ["people", "latest", "asked", "isSetUp"] as const;
+	const CORRECTING = [
+		"addPerson",
+		"changePerson",
+		"connectPerson",
+		"removePerson",
+		"giveWeighIn",
+		"deleteWeighIn",
+	] as const;
+	const SETTING_UP = ["hasKey", "hasBoardSecret", "keyProblem", "heard", "setKey", "makeBoardSecret"] as const;
+
+	it("gives a Viewer the family, a Participant what corrects it, and an Admin alone the key and the board", async () => {
+		const members = async (role: Role) =>
+			s.holding(await s.someone(role, role), family, async (ref) =>
+				[...FAMILY, ...CORRECTING, ...SETTING_UP].filter((member) => ref[member] !== undefined),
+			);
+		assert.deepEqual(await members("viewer"), [...FAMILY]);
+		assert.deepEqual(await members("participant"), [...FAMILY, ...CORRECTING]);
+		assert.deepEqual(await members("editor"), [...FAMILY, ...CORRECTING]);
+		assert.deepEqual(await members("admin"), [...FAMILY, ...CORRECTING, ...SETTING_UP]);
 		const stranger = await person(s.t, { name: "Stranger" }, context);
-		await assert.rejects(s.holding(stranger, scale, async () => undefined));
+		await assert.rejects(s.holding(stranger, family, async () => undefined));
+	});
+
+	it("tells everyone whether it is set up", async () => {
+		const vera = await s.someone("Vera", "viewer");
+		const isSetUp = (wanted: boolean) =>
+			s.holding(vera, family, async (ref, ctx) => {
+				await until(ref.isSetUp!, (now) => now === wanted, within("set up", ctx));
+			});
+		await isSetUp(false);
+		await setKey(ANNES.key);
+		await isSetUp(false);
+		await newSecret();
+		await isSetUp(true);
 	});
 });
 

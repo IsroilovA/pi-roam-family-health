@@ -1,0 +1,111 @@
+/* A number picked by turning, and our own button. */
+
+.wheel {
+	flex: 1;
+	min-inline-size: 0;
+	block-size: calc(var(--row) * 5);
+	padding-block: calc(var(--row) * 2);
+	overflow-y: scroll;
+	overscroll-behavior: contain;
+	border-radius: var(--semantic-dimension-radius-medium);
+	background:
+		linear-gradient(var(--wheel-band, var(--semantic-color-background-fill-secondary)) 0 0) center / 100% var(--row)
+		no-repeat;
+	scroll-snap-type: y mandatory;
+	scrollbar-width: none;
+	cursor: ns-resize;
+	-webkit-mask: linear-gradient(transparent, black 35% 65%, transparent);
+	mask: linear-gradient(transparent, black 35% 65%, transparent);
+}
+
+.wheel::-webkit-scrollbar {
+	display: none;
+}
+
+.wheel:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+.wheel > div {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	block-size: var(--row);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-heading-app-6);
+	font-variant-numeric: tabular-nums;
+	font-weight: 400;
+	scroll-snap-align: center;
+}
+
+.wheel > [data-current] {
+	color: var(--semantic-color-text-primary);
+	font-weight: 600;
+}
+
+.pill {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	min-block-size: 2.75rem;
+	padding-inline: 1.25rem;
+	border: 0;
+	border-radius: 999px;
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	font-weight: 600;
+	cursor: pointer;
+	transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pill[data-tone="color"] {
+	padding-inline: 1.75rem;
+	background: var(--person, var(--semantic-color-background-fill-inverse));
+	color: var(--semantic-color-background-canvas);
+}
+
+.pill[data-tone="soft"] {
+	background: var(--semantic-color-background-fill-secondary);
+}
+
+.pill[data-tone="quiet"] {
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	font-weight: 400;
+}
+
+.pill:disabled {
+	cursor: default;
+	opacity: 0.45;
+}
+
+.pill:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 2px;
+}
+
+.pill:active:enabled {
+	transform: scale(0.96);
+}
+
+@media (hover: hover) {
+	.pill:is([data-tone="color"], [data-tone="soft"]):hover:enabled {
+		filter: brightness(0.94);
+	}
+
+	.pill[data-tone="quiet"]:hover:enabled {
+		background: var(--semantic-color-background-fill-ghost-neutral-hover);
+		color: var(--semantic-color-text-primary);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pill,
+	.pill:active:enabled {
+		transform: none;
+		transition: none;
+	}
+}

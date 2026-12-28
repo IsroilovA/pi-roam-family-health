@@ -66,6 +66,26 @@
 	font: var(--semantic-typography-heading-app-6);
 }
 
+/* All values of one weigh-in. */
+.grid {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.875rem 1.25rem;
+	margin: 0;
+}
+
+.grid dt {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.grid dd {
+	margin: 0;
+	font: var(--semantic-typography-ui-primary);
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
 .value + .value {
 	border-block-start: 1px solid var(--semantic-color-border-secondary);
 }

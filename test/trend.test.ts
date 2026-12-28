@@ -78,10 +78,10 @@ describe("the sentence", () => {
 
 	it("welcomes back for a week after a gap, and counts only from the return then", () => {
 		const back = [...along(300, 160, 75, 77), point(6, 80), point(0, 79)];
-		assert.deepEqual(says(back), { kind: "back", after: { kind: "count", unit: "month", count: 5 } });
+		assert.deepEqual(says(back), { kind: "back", after: { count: 5, unit: "month" } });
 		const later = says([...along(300, 160, 75, 77), ...along(20, 0, 80, 79)]);
 		assert.ok(later.kind === "moved" && later.by < 0, "down since the return, though up from before");
-		assert.deepEqual(later.span, { kind: "count", unit: "week", count: 3 });
+		assert.deepEqual(later.span, { count: 3, unit: "week" });
 	});
 
 	it("counts in the first week", () => {
@@ -89,13 +89,13 @@ describe("the sentence", () => {
 	});
 
 	it("says steady under the least change, and else how far and since when", () => {
-		assert.deepEqual(says(along(120, 0, 70.2, 70)), { kind: "steady", span: { kind: "range", range: "quarter" } });
+		assert.deepEqual(says(along(120, 0, 70.2, 70)), { kind: "steady", span: { count: 3, unit: "month" } });
 		const down = says(along(120, 0, 74, 70));
 		assert.ok(down.kind === "moved" && Math.abs(down.by + 3) < 0.4, "the change within the range alone");
-		assert.deepEqual(down.span, { kind: "range", range: "quarter" });
+		assert.deepEqual(down.span, { count: 3, unit: "month" });
 		const young = says(along(30, 0, 70, 71));
 		assert.ok(young.kind === "moved" && young.by > 0);
-		assert.deepEqual(young.span, { kind: "count", unit: "week", count: 4 });
+		assert.deepEqual(young.span, { count: 4, unit: "week" });
 	});
 
 	it("goes by the trend, not by today", () => {
@@ -105,7 +105,7 @@ describe("the sentence", () => {
 	it("says a time in the unit that fits it", () => {
 		const said = [1, 13, 14, 59, 60, 700, 1826].map((days) => {
 			const span = spanOf(days * DAY_MS);
-			return span.kind === "count" ? `${span.count} ${span.unit}` : span.range;
+			return `${span.count} ${span.unit}`;
 		});
 		assert.deepEqual(said, ["1 day", "13 day", "2 week", "8 week", "2 month", "23 month", "5 year"]);
 	});

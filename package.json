@@ -1,7 +1,7 @@
 {
-	"name": "pi-roam-miscale",
+	"name": "pi-roam-family-health",
 	"version": "0.1.0",
-	"description": "Your family's weigh-ins on a Xiaomi S400 body composition scale, saved: who weighs what, and which way it is going.",
+	"description": "Your family's weigh-ins from a Xiaomi S400 body composition scale: what everyone weighs, what they are made of, and which way it is going.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
