@@ -4,6 +4,6 @@
 	"version": "0.1.0",
 	"title": "Mi Scale",
 	"icon": "monitoring",
-	"description": "Shows what your Xiaomi S400 body composition scale measures, live.",
+	"description": "Your family's weigh-ins on a Xiaomi S400 body composition scale, saved: who weighs what, and which way it is going.",
 	"requires": ["pi.secrets"]
 }

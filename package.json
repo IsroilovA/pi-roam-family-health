@@ -1,7 +1,7 @@
 {
 	"name": "pi-roam-miscale",
 	"version": "0.1.0",
-	"description": "Shows what your Xiaomi S400 body composition scale measures, live.",
+	"description": "Your family's weigh-ins on a Xiaomi S400 body composition scale, saved: who weighs what, and which way it is going.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

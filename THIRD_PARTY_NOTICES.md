@@ -19,7 +19,7 @@ Neither is made or approved by Xiaomi.
 
 ## Reading the scale's packets
 
-`scale/reading/frame.ts` and `scale/reading/measurement.ts`, and the packets and keys in `test/real-packets.ts`, under
+`packets/reading/frame.ts` and `packets/reading/measurement.ts`, and the packets and keys in `test/real-packets.ts`, under
 the [Apache License 2.0](LICENSES/Apache-2.0.txt), from
 [xiaomi-ble](https://github.com/Bluetooth-Devices/xiaomi-ble), Copyright 2022 J. Nick Koston.
 
