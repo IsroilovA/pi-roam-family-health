@@ -6,4 +6,4 @@ packages:
 
 esphome:
   # Its own name, so that switching between the two programs doesn't build everything again
-  name: miscale-board-usb
+  name: scale-board-usb

@@ -13,7 +13,7 @@ DEPENDENCIES = ["esp32_ble_tracker"]
 CONF_POST = "post"
 CONF_SECRET = "secret"
 
-PACKETS_PATH = "/x/aisroilov.miscale/packets"
+PACKETS_PATH = "/x/aisroilov.health/packets"
 
 S400Packets = cg.esphome_ns.namespace("s400_packets").class_(
     "S400Packets", cg.Component, ble_device_base.ESPBTDeviceListener

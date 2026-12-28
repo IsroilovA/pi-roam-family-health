@@ -32,7 +32,7 @@ read them.
 ## Update over Wi-Fi
 
 ```sh
-.venv/bin/esphome run scale.yaml --device miscale-board.local
+.venv/bin/esphome run scale.yaml --device scale-board.local
 ```
 
 `update_key` encrypts it. The board takes only updates made with the key it already has, so a new key goes over USB.

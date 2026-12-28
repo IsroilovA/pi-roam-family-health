@@ -21,7 +21,7 @@ import serial
 from serial.tools import list_ports
 import yaml
 
-PACKETS_PATH = "/x/aisroilov.miscale/packets"
+PACKETS_PATH = "/x/aisroilov.health/packets"
 MAX_PACKETS = 32
 CAPACITY = 64
 TIMEOUT = 10

@@ -1,7 +1,7 @@
 # What both programs share: the chip, and listening for the scale.
 
 esphome:
-  name: miscale-board
+  name: scale-board
 
 esp32:
   board: esp32dev

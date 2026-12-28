@@ -24,7 +24,7 @@ class Pi(BaseHTTPRequestHandler):
     requests: list[tuple[int | str, float, list[dict]]] = []
 
     def do_POST(self):
-        assert self.path == "/x/aisroilov.miscale/packets", self.path
+        assert self.path == "/x/aisroilov.health/packets", self.path
         assert self.headers["x-board-secret"] == "made-up-secret"
         packets = json.loads(self.rfile.read(int(self.headers["content-length"])))["packets"]
         number = len(Pi.requests)
@@ -73,7 +73,7 @@ def check() -> None:
 
 def main() -> None:
     subprocess.run([BOARD / ".venv/bin/esphome", "compile", BOARD / "test/emulator.yaml"], check=True, stdout=subprocess.DEVNULL)
-    image = next(BOARD.glob("**/miscale-board-emulator/build/firmware.factory.bin"))
+    image = next(BOARD.glob("**/scale-board-emulator/build/firmware.factory.bin"))
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Pi)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory() as folder:

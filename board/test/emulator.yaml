@@ -9,7 +9,7 @@ packages:
   common: !include ../common.yaml
 
 esphome:
-  name: miscale-board-emulator
+  name: scale-board-emulator
 
 external_components:
   - source:
