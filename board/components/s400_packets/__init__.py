@@ -62,5 +62,8 @@ async def to_code(config):
     if post := config.get(CONF_POST):
         cg.add_define("USE_S400_PACKETS_POST")
         esp32.request_http_client()
-        esp32.require_certificate_bundle()
+        # The usual smaller one lacks some that Cloudflare and others use
+        esp32.require_full_certificate_bundle()
+        # Takes memory for a connection only while it is used: about 20 kB less at the tightest moment
+        esp32.add_idf_sdkconfig_option("CONFIG_MBEDTLS_DYNAMIC_BUFFER", True)
         cg.add(var.post_to(post[CONF_ADDRESS] + PACKETS_PATH, post[CONF_SECRET]))

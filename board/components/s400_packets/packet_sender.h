@@ -3,6 +3,7 @@
 #include "esphome/core/defines.h"
 #ifdef USE_S400_PACKETS_POST
 
+#include <esp_http_client.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 
@@ -23,11 +24,14 @@ class PacketSender {
   void run_();
   /// The answer's status, or 0 when there was none.
   int post_(const std::vector<Packet> &packets);
+  void disconnect_();
 
   const char *url_;
   const char *secret_;
   PacketQueue queue_;
   TaskHandle_t task_{nullptr};
+  /// Stays connected for a moment after a post.
+  esp_http_client_handle_t client_{nullptr};
 };
 
 }  // namespace esphome::s400_packets

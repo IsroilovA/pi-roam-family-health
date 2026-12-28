@@ -15,8 +15,6 @@ logger:
 wifi:
   ssid: !secret wifi_name
   password: !secret wifi_password
-  # Restarting would lose the packets still waiting
-  reboot_timeout: 0s
   on_connect:
     - logger.log: "Wi-Fi connected"
   on_disconnect:

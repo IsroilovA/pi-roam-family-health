@@ -53,10 +53,11 @@ the secret.
 | `Not taken (401): keeping 2` | It tries again later. `0` means no answer; the line before says why. `401`: a wrong secret, or the plugin is off |
 | `Refused for good (400)` | Dropped: the plugin would never take them |
 | `Too many packets waiting` | 64 are kept; the oldest was dropped |
-| `Took … Memory: …` | After each request. An https request needs about 45 kB, most of it free again after |
+| `Took … Memory: …` | After each request. The least ever free should stay well above 30 kB |
 | `Again`, `Idle` | Only with `usb.yaml`: a repeat, and the scale saying it is there |
 
-Packets still waiting are lost when the board loses power.
+The packets waiting are only in memory, so they are lost when the board restarts. It does so when it loses power, or by
+itself after 15 minutes without Wi-Fi.
 
 ## Develop without Wi-Fi
 

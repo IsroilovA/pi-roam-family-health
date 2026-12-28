@@ -21,6 +21,8 @@ ESPHOME_LOG_TAG(TAG, "s400_packets.post");
 static constexpr uint32_t MAX_PACKETS = 32;
 static constexpr uint32_t STACK_SIZE = 8192;
 static constexpr int TIMEOUT_MS = 10'000;
+/// A weigh-in's second packet comes a second after the first: over the same connection it needs no handshake of its own.
+static constexpr uint32_t KEEP_CONNECTED_MS = 5'000;
 static constexpr uint32_t FIRST_WAIT_MS = 1'000;
 static constexpr uint32_t LONGEST_WAIT_MS = 60'000;
 
@@ -64,7 +66,11 @@ void PacketSender::run_() {
   while (true) {
     const auto batch = this->queue_.oldest(MAX_PACKETS);
     if (batch.packets.empty()) {
-      ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+      const bool heard = ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(KEEP_CONNECTED_MS));
+      if (!heard) {
+        this->disconnect_();
+        ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+      }
       continue;
     }
     if (!network::is_connected()) {
@@ -91,33 +97,44 @@ void PacketSender::run_() {
       continue;
     }
     ESP_LOGW(TAG, "Not taken (%d): keeping %zu, again in %" PRIu32 " s", status, batch.packets.size(), wait / 1000);
+    this->disconnect_();
     vTaskDelay(pdMS_TO_TICKS(wait));
     wait = std::min(wait * 2, LONGEST_WAIT_MS);
   }
 }
 
 int PacketSender::post_(const std::vector<Packet> &packets) {
+  if (this->client_ == nullptr) {
+    esp_http_client_config_t config{};
+    config.url = this->url_;
+    config.method = HTTP_METHOD_POST;
+    config.timeout_ms = TIMEOUT_MS;
+    config.crt_bundle_attach = esp_crt_bundle_attach;
+    // The secret goes to the configured address only, and only a plain 200 counts
+    config.disable_auto_redirect = true;
+    config.max_authorization_retries = -1;
+    this->client_ = esp_http_client_init(&config);
+    if (this->client_ == nullptr)
+      return 0;
+    esp_http_client_set_header(this->client_, "Content-Type", "application/json");
+    esp_http_client_set_header(this->client_, "x-board-secret", this->secret_);
+  }
   const std::string body = to_json(packets);
-  esp_http_client_config_t config{};
-  config.url = this->url_;
-  config.method = HTTP_METHOD_POST;
-  config.timeout_ms = TIMEOUT_MS;
-  config.crt_bundle_attach = esp_crt_bundle_attach;
-  // The secret goes to the configured address only, and only a plain 200 counts
-  config.disable_auto_redirect = true;
-  config.max_authorization_retries = -1;
-  auto *client = esp_http_client_init(&config);
-  if (client == nullptr)
-    return 0;
-  esp_http_client_set_header(client, "Content-Type", "application/json");
-  esp_http_client_set_header(client, "x-board-secret", this->secret_);
-  esp_http_client_set_post_field(client, body.data(), body.size());
-  const esp_err_t error = esp_http_client_perform(client);
-  const int status = error == ESP_OK ? esp_http_client_get_status_code(client) : 0;
-  if (error != ESP_OK)
+  esp_http_client_set_post_field(this->client_, body.data(), body.size());
+  // Fails too when the kept connection has died meanwhile: then the next try makes a new one
+  const esp_err_t error = esp_http_client_perform(this->client_);
+  if (error != ESP_OK) {
     ESP_LOGW(TAG, "No answer: %s", esp_err_to_name(error));
-  esp_http_client_cleanup(client);
-  return status;
+    return 0;
+  }
+  return esp_http_client_get_status_code(this->client_);
+}
+
+void PacketSender::disconnect_() {
+  if (this->client_ == nullptr)
+    return;
+  esp_http_client_cleanup(this->client_);
+  this->client_ = nullptr;
 }
 
 }  // namespace esphome::s400_packets

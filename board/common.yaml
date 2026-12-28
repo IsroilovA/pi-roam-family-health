@@ -20,7 +20,8 @@ esp32_ble_tracker:
   scan_parameters:
     # Passive: only listens, never asks the scale for more, which would cost its battery
     active: false
-    # All the time: a weigh-in lasts only seconds. Wi-Fi still gets its share of the one radio
+    # All the time: each packet is on air for only about a second. Wi-Fi still takes its share of the one radio, a few
+    # tenths of a second at most while connected. A shorter interval or more say for Bluetooth changed little
     interval: 320ms
     window: 320ms
 
