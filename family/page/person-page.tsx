@@ -1,8 +1,8 @@
-// A person's page: the hero, what their body is made of, its values, and their weigh-ins, over one range. The same for the
+// A person's page: the weight card, what their body is made of, its values, and their weigh-ins, over one range. The same for the
 // reader themselves and for anyone they open from the family.
 import { type EpochMs, epochPlus } from "@earendil-works/pi-roam/v1";
 import { ErrorLine, NotAvailable, RowHeading, useHeld, useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { barefootHint } from "../../body/barefoot.ts";
 import { MadeOf } from "../../body/page/made-of.tsx";
 import { ValueList } from "../../body/page/value-list.tsx";
@@ -17,8 +17,8 @@ import { Choice } from "../../ui/choice.tsx";
 import { type AskedRange, History } from "../../weigh-ins/history.ts";
 import { WeighInList } from "../../weigh-ins/page/weigh-in-list.tsx";
 import { type WeighIn, weightPoint } from "../../weigh-ins/weigh-in.ts";
-import { Hero } from "./hero.tsx";
 import styles from "./person-page.module.css";
+import { WeightCard } from "./weight-card.tsx";
 
 /** How long the page stays alive after they stepped on. */
 const LIVE_MS = 10 * 60_000;
@@ -34,11 +34,8 @@ type Props = {
 	readonly now: EpochMs;
 	/** It is the reader's own: it may hint. */
 	readonly isMine: boolean;
-	readonly top: ReactNode;
-	/** What has to be said before anything else. */
-	readonly above?: ReactNode;
-	/** What has just happened, under the sentence. */
-	readonly news?: ReactNode;
+	/** `undefined`: the reader may not change them. */
+	readonly onEdit: (() => void) | undefined;
 };
 
 const READ = ["range", "weighIns"] as const;
@@ -75,7 +72,7 @@ type PageProps = Props & {
 	readonly weighIns: readonly WeighIn[];
 };
 
-function Page({ family, person, now, isMine, top, above, news, range, onRange, weighIns }: PageProps) {
+function Page({ family, person, now, isMine, onEdit, range, onRange, weighIns }: PageProps) {
 	const { t } = useMessages(messages);
 	const start = startOf(range, now);
 	const inRange = useMemo(() => weighIns.filter(({ at }) => at >= start), [weighIns, start]);
@@ -93,17 +90,15 @@ function Page({ family, person, now, isMine, top, above, news, range, onRange, w
 	return (
 		<div className={colors} data-health-person-page={person.name}>
 			<div style={colorOf(person.color)}>
-				<Hero
-					above={above}
+				<WeightCard
 					body={isLive && hasLastBody ? body : undefined}
 					hint={hint && t(hint)}
 					isLive={isLive}
-					news={news}
 					now={now}
+					onEdit={onEdit}
 					person={person}
 					points={points}
 					range={range}
-					top={top}
 				/>
 				{last === undefined ? null : (
 					<div className={styles.below}>

@@ -1,13 +1,15 @@
-// The line on top of the family's page: its two tabs, or on a family member's page the way back and whose it is; and the
-// pencil where there is something to change.
-import { ChevronLeftIcon, EditIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+// The line on top of the family's page: the switch between the reader's own page and everyone's, or on a family member's
+// page the way back and whose it is.
+import { ChevronLeftIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { ReactNode } from "react";
 import { messages } from "../../messages.ts";
 import { Face } from "../../people/page/face.tsx";
-import type { Person, PersonId } from "../../people/person.ts";
-import styles from "./family.module.css";
+import type { Family } from "../../people/page/family.ts";
+import type { Person } from "../../people/person.ts";
+import styles from "./top-bar.module.css";
 
-type TabsProps = {
+type SwitchProps = {
+	readonly family: Family;
 	readonly current: "me" | "family";
 	/** A weigh-in waits for an answer. */
 	readonly asks: boolean;
@@ -15,22 +17,23 @@ type TabsProps = {
 	readonly onFamily: () => void;
 };
 
-export function Tabs({ current, asks, onMe, onFamily }: TabsProps) {
+export function Switch({ family: { me, account }, current, asks, onMe, onFamily }: SwitchProps) {
 	const { t } = useMessages(messages);
+	const isCurrent = (one: "me" | "family") => (current === one ? "page" : undefined);
 	return (
-		<nav aria-label={t("tabs")} className={styles.tabs}>
-			<button aria-current={current === "me" ? "page" : undefined} data-health-tab="me" onClick={onMe} type="button">
+		<nav aria-label={t("tabs")} className={styles.switch} data-current={current}>
+			<button aria-current={isCurrent("me")} data-health-tab="me" onClick={onMe} type="button">
+				<Face color={me?.color} name={account.name} size="small" />
 				{t("me")}
 			</button>
 			<button
-				aria-current={current === "family" ? "page" : undefined}
+				aria-current={isCurrent("family")}
 				aria-label={asks ? t("familyAsks") : undefined}
-				data-health-asks={asks ? "" : undefined}
 				data-health-tab="family"
 				onClick={onFamily}
 				type="button"
 			>
-				{t("family")}
+				<span data-health-asks={asks ? "" : undefined}>{t("family")}</span>
 			</button>
 		</nav>
 	);
@@ -49,29 +52,4 @@ export function BackTo({ person, onBack }: { readonly person: Person; readonly o
 	);
 }
 
-type BarProps = {
-	readonly children: ReactNode;
-	/** Whose page it is, and what their pencil does, where the reader has one. */
-	readonly person?: Person;
-	readonly onEdit?: ((person: PersonId) => void) | undefined;
-};
-
-export function TopBar({ children, person, onEdit }: BarProps) {
-	const { t } = useMessages(messages);
-	return (
-		<div className={styles.bar}>
-			{children}
-			{person === undefined || onEdit === undefined ? null : (
-				<button
-					aria-label={t("changePerson", person.name)}
-					className={styles.edit}
-					data-health-edit-person=""
-					onClick={() => onEdit(person.person)}
-					type="button"
-				>
-					<EditIcon />
-				</button>
-			)}
-		</div>
-	);
-}
+export const TopBar = ({ children }: { readonly children: ReactNode }) => <div className={styles.bar}>{children}</div>;

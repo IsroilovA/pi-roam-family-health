@@ -1,4 +1,4 @@
-/* The family's page around its parts: the line on top, the family's cards, and a scale that isn't set up. */
+/* The family's page around its parts: the family's cards, and a scale that isn't set up. */
 
 .view {
 	/* Scrolled to, it is with all that stands above it. */
@@ -10,128 +10,12 @@
 	padding-block-end: 2rem;
 }
 
-/* The line on top */
-.bar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	min-block-size: 3rem;
-}
-
-.tabs {
-	display: flex;
-	margin-inline-start: -0.625rem;
-}
-
-.tabs > button {
-	position: relative;
-	min-block-size: 2.75rem;
-	padding: 0 0.625rem;
-	border: 0;
-	background: none;
-	color: inherit;
-	font: var(--semantic-typography-heading-app-3);
-	letter-spacing: -0.015em;
-	opacity: 0.7;
-	cursor: pointer;
-	transition: opacity 0.2s;
-}
-
-.tabs > button:is([aria-current], :hover) {
-	opacity: 1;
-}
-
-/* Something waits for an answer. */
-.tabs > [data-health-asks]::after {
-	position: absolute;
-	inset-block-start: 0.5rem;
-	inset-inline-end: 0;
-	inline-size: 0.5rem;
-	block-size: 0.5rem;
-	border-radius: 50%;
-	background: currentcolor;
-	content: "";
-}
-
-.whose {
-	display: flex;
-	align-items: center;
-	gap: 0.625rem;
-	min-inline-size: 0;
-}
-
-.whose h1 {
-	margin: 0;
-	min-inline-size: 0;
-	overflow: hidden;
-	font: var(--semantic-typography-heading-app-3);
-	letter-spacing: -0.015em;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
-
-/* On the full color a face stands out the other way round. */
-[data-live] .whose {
-	--face: var(--ink);
-	--face-ink: var(--solid);
-}
-
-.whose > button,
-.edit {
-	display: grid;
-	flex: none;
-	place-items: center;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
-	border: 0;
-	border-radius: 50%;
-	background: none;
-	color: inherit;
-	cursor: pointer;
-}
-
-.whose > button {
-	margin-inline-start: -0.75rem;
-}
-
-.edit {
-	margin-inline-end: -0.625rem;
-}
-
-.edit > svg {
-	inline-size: 1.375rem;
-	block-size: 1.375rem;
-}
-
-.whose > button > svg {
-	inline-size: 1.75rem;
-	block-size: 1.75rem;
-}
-
-:is(.tabs > button, .whose > button, .edit):focus-visible {
-	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
-	outline-offset: 2px;
-	border-radius: 0.75rem;
-}
-
-@media (hover: hover) {
-	:is(.whose > button, .edit):hover {
-		background: color-mix(in oklab, currentcolor 12%, transparent);
-	}
+/* What stands between the line on top and the page keeps its distance itself, so that it goes with it. */
+.between {
+	padding-block-end: 0.75rem;
 }
 
 /* The family */
-.family {
-	display: grid;
-	gap: 1rem;
-	padding-block-start: 1rem;
-}
-
-.family > :empty {
-	display: none;
-}
-
 .cards {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));

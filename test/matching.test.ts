@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { ageAt, bornOnAt, freeColor, isoDay, type PersonId } from "../people/person.ts";
-import { type Known, matched, nearestFirst, possible } from "../weigh-ins/matching.ts";
+import { isNews, type Known, matched, nearestFirst, possible } from "../weigh-ins/matching.ts";
+import type { WeighIn } from "../weigh-ins/weigh-in.ts";
 
 // Casts: made-up ids.
 const NORA = "nora" as PersonId;
@@ -61,6 +62,22 @@ describe("who is asked", () => {
 
 	it("find everyone by how close they are, those never weighed last", () => {
 		assert.deepEqual(names(nearestFirst(family, 635)), [MIA, NORA, THEO, LEO]);
+	});
+});
+
+describe("who has just stepped on", () => {
+	const weighIn = (person: PersonId | null, id = 1) => ({ weighIn: id, person }) as WeighIn;
+
+	it("is told of everybody else, and never of the reader", () => {
+		assert.equal(isNews(weighIn(THEO), NORA, []), true);
+		assert.equal(isNews(weighIn(THEO), undefined, []), true);
+		assert.equal(isNews(weighIn(NORA), NORA, []), false);
+	});
+
+	it("is told of nobody's where the page doesn't ask whose it is", () => {
+		assert.equal(isNews(weighIn(null), NORA, []), true);
+		assert.equal(isNews(weighIn(null), NORA, [weighIn(null, 2)]), true);
+		assert.equal(isNews(weighIn(null), NORA, [weighIn(null, 2), weighIn(null)]), false);
 	});
 });
 

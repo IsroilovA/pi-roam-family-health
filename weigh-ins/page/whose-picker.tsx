@@ -72,11 +72,11 @@ export function WhosePicker({ correct, family, weighIn, onClose, onDone }: Props
 								onChoose={() => setOpen("new")}
 							/>
 							<ActionRow
+								danger
 								data={{ "data-health-delete": "" }}
 								Icon={DeleteIcon}
 								label={t("delete")}
 								onChoose={() => setOpen("delete")}
-								plain
 							/>
 						</RowList>
 						<ErrorLine text={action.error} />

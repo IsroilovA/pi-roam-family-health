@@ -1,8 +1,8 @@
-/* The top of a person's page. Calm: a tint of their color. Live: the color itself, and it moves once. */
+/* The card of a person's weight. Calm: a tint of their color. Live: the color itself, and it moves once. */
 
-.hero {
+.card {
 	--pad: 1.25rem;
-	--pad-block: 0.75rem;
+	--pad-block: 1.25rem;
 	--ink: var(--semantic-color-text-primary);
 	--soft: color-mix(in oklab, var(--person) 60%, var(--semantic-color-text-primary));
 	--trend: var(--person);
@@ -14,7 +14,7 @@
 	display: flex;
 	flex-direction: column;
 	gap: 0.75rem;
-	min-block-size: min(38rem, 82svh);
+	min-block-size: min(35rem, calc(82svh - 4rem));
 	padding: var(--pad-block) var(--pad);
 	overflow: clip;
 	border-radius: 1.75rem;
@@ -28,7 +28,7 @@
 }
 
 /* In the dark the color is deep, not bright: it is seen first thing in the morning. */
-.hero[data-live] {
+.card[data-live] {
 	--solid: light-dark(var(--person), oklch(from var(--person) 0.4 c h));
 	--ink: light-dark(var(--semantic-color-background-canvas), var(--semantic-color-text-primary));
 	--soft: color-mix(in oklab, var(--ink) 80%, var(--person));
@@ -36,7 +36,7 @@
 }
 
 /* The color comes out of the number. */
-.hero[data-live]::before {
+.card[data-live]::before {
 	position: absolute;
 	inset: 0;
 	z-index: -2;
@@ -69,7 +69,7 @@
 	flex: 1;
 	flex-direction: column;
 	gap: 1.25rem;
-	min-block-size: min(27rem, 62svh);
+	min-block-size: min(26rem, calc(66svh - 4rem));
 	/* The picture behind it is what is touched. */
 	pointer-events: none;
 }
@@ -78,7 +78,7 @@
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 0.25rem;
-	padding-block-start: clamp(0.25rem, 3svh, 2rem);
+	padding-block-start: 0.25rem;
 }
 
 .words p {
@@ -115,19 +115,56 @@
 }
 
 .empty {
-	padding-block-start: 1.5rem;
+	padding-block-start: 2.25rem;
 	font: 620 clamp(2.75rem, 12cqi, 5rem) / 1.02 var(--semantic-font-family-ui);
 	letter-spacing: -0.03em;
 	text-wrap: balance;
 }
 
-.spoken {
+/* No weigh-in yet: no picture, so no room for one. */
+.card[data-empty] {
+	min-block-size: 0;
+}
+
+.card[data-empty] .stage {
+	min-block-size: 15rem;
+}
+
+.empty + .hint {
+	padding-block-start: 0.5rem;
+}
+
+.edit {
 	position: absolute;
-	inline-size: 1px;
-	block-size: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	/* Its middle on the first line. */
+	inset-block-start: -0.375rem;
+	inset-inline-end: -0.625rem;
+	display: grid;
+	place-items: center;
+	inline-size: 2.75rem;
+	block-size: 2.75rem;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--soft);
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.edit > svg {
+	inline-size: 1.375rem;
+	block-size: 1.375rem;
+}
+
+.edit:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+@media (hover: hover) {
+	.edit:hover {
+		background: color-mix(in oklab, currentcolor 12%, transparent);
+	}
 }
 
 /* Fat, muscle and water, once they are there. */
@@ -177,7 +214,7 @@
 /* The picture */
 .picture {
 	position: absolute;
-	/* To the hero's edges. */
+	/* To the card's edges. */
 	inset: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad-block));
 	z-index: -1;
 	pointer-events: auto;
@@ -236,10 +273,10 @@
 }
 
 @container (width >= 44rem) {
-	.hero {
+	.card {
 		--pad: 2rem;
-		--pad-block: 1.25rem;
-		min-block-size: min(34rem, 76svh);
+		--pad-block: 1.75rem;
+		min-block-size: min(31rem, calc(78svh - 4rem));
 	}
 
 	.words .weight,
@@ -254,10 +291,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.hero[data-live]::before,
-	.hero .values > div,
-	.hero .ring,
-	.hero [data-draws] .end {
+	.card[data-live]::before,
+	.card .values > div,
+	.card .ring,
+	.card [data-draws] .end {
 		animation: none;
 	}
 }

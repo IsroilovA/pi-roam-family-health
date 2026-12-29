@@ -9,20 +9,23 @@ What people make is a **family**. The scale is one thing it has: a key, a board 
 What I weigh, and which way it is going. So the app opens on the reader's own page, with their last weight as large as the
 screen allows and one short sentence about the trend.
 
-## Two tabs
+## Me and Family
 
 - **Me** is the person connected to the reader's Pi account. The app opens here.
 - **Family** is everyone.
+
+A **switch** on top goes between the two: a pill with the reader's face beside "Me", the chosen side filled, and a dot on
+Family while a weigh-in waits. It is in the same place on both, as is the question below it; only what follows changes. On a
+family member's page the way back stands there, with their face and name.
 
 Whoever has no person yet is asked "Which one is you?" once: one of those without an account, someone new, or nobody here.
 After "nobody here" the app opens on Family. A Viewer can't answer, so has only Family.
 
 ## A person's page
 
-The same page for everyone, on Me and from Family. From Family it has a back arrow, face and name on top, and no question
-or hint.
+The same page for everyone, on Me and from Family. From Family it has no question and no hint.
 
-1. **The hero** fills the top: the person's color, the last weight, when, the sentence, and the trend's line across the whole
+1. **The weight card** fills the top, with nothing in it but the weight: the person's color, the last weight, when, the sentence, and the trend's line across the whole
    width as part of the picture, without axes. The mouse, the arrow keys or a finger moving sideways read one weigh-in off
    it; scrolling reads nothing.
    - *Calm* most of the time: a tint of the color. A weigh-in of weeks ago says so.
@@ -34,7 +37,7 @@ or hint.
    opens on its chart.
 4. **The weigh-ins** in the range, the latest first.
 
-The pencil changes their details and their Pi account, and removes them.
+The pencil, in the weight card, changes their color, their details and their Pi account, and removes them.
 
 **Barefoot** is said only where it helps, and only on Me: before the first weigh-in with body values, and after one in socks.
 
@@ -45,7 +48,7 @@ to Me. The last card has a dashed outline and a round +: "Add someone".
 
 **Adding someone** starts with the faces of those who may open the family and aren't added yet, "Someone without an account"
 last; with nobody left to choose it starts one step further. Then their name if they have no account, sex, birth date and
-height, picked by turning, in their color. It ends on their new page.
+height, picked by turning, and their color: a free one, or any of the eight. It ends on their new page.
 
 ## People and Pi accounts
 
@@ -64,17 +67,20 @@ height, picked by turning, in their color. It ends on their new page.
 - **It could be** whoever last weighed within 3 kg, and whoever has no weigh-in yet, as they could be anyone.
 - **It is given by itself** if that is one person who has weighed before, or the only person the family has. Else it asks: the
   first of someone new could be a guest's.
-- **"Whose is it?"** is asked of those it could be. It is a card above the hero on their Me: "It's me", "It's Leo" for the
-  others likely, "Someone else". Nobody else's Me shows it. Family shows it to everyone, with a dot on the tab.
-- **"Someone else"** opens everyone, nearest weight first, then "Someone new", and Delete last and quiet, asking once. The
+- **"Whose is it?"** is asked of those it could be. It is a card of its own above the weight card on their Me, in no one's
+  color: "It's me", "It's Leo" for the others likely, "Someone else". Nobody else's Me shows it. Family shows it to
+  everyone, in the same place, with a dot on the switch.
+- **"Someone else"** opens everyone, nearest weight first, then "Someone new", and Delete last, in red, asking once. The
   same picker opens from the name in a weigh-in's window. What is opened stays, with what was entered, whatever comes in
   meanwhile.
 - **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
   it. One card at a time, the newest first, with how many follow. After ten minutes it is one slim line that opens on a press.
-- **Someone else steps on** while the reader is on Me: a small banner under the sentence, so the number stays where it is.
+  Answered it folds up, and what is below moves up with it.
+- **Someone else steps on:** for a minute a chip at the right of the switch has their face and weight, and leads to them. Of
+  one that is nobody's and not asked about on the page it has the weight alone, and leads to Family. Nothing else moves.
 
 **A weigh-in's window:** face and color, weight and date. The name changes whose it is. Then the bar, the values it doesn't
-have in two columns, and Delete last and quiet. The weight can't be changed: a wrong one is deleted.
+have in two columns, and Delete last, in red, asking once. The weight can't be changed: a wrong one is deleted.
 
 **A guest's:** pressing the card opens the same window, with weight, pulse and time. "See body values" asks sex, age and
 height and shows them right there, in no one's color; none of that is saved. Then Delete, or "Keep as someone new", which
@@ -104,7 +110,8 @@ takes over what was entered.
 ## Tone
 
 - No green or red: up and down are words. Nobody told the scale what they want.
-- Each person has a color, eight that differ, none of them red. It says who, never how.
+- Each person has a color, one of eight that differ, none of them red. They choose it; two may have the same. It says who,
+  never how.
 - Warm words only where there is a reason: a first weigh-in, coming back.
 - English, Russian and Uzbek in Latin script, as said to family, with вы and siz. The language is Pi's own setting. A sentence
   is written whole in each language, never put together from pieces.

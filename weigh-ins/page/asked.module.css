@@ -1,8 +1,12 @@
-/* A weigh-in that has just come in and is nobody's yet, and the banner of somebody else's. */
+/* A weigh-in that has just come in and is nobody's yet. In no one's color, as it is no one's. */
+
+.card,
+.line {
+	margin-block-end: 0.75rem;
+}
 
 .card {
 	--weight-size: 3.25rem;
-	--weight-unit-color: var(--semantic-color-text-secondary);
 	--weight-unit-font: var(--semantic-typography-heading-app-6);
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -74,7 +78,7 @@
 	white-space: nowrap;
 }
 
-:is(.what, .line, .banner):focus-visible {
+:is(.what, .line):focus-visible {
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 	outline-offset: 2px;
 }
@@ -84,14 +88,9 @@
 	.line:hover {
 		background: var(--semantic-color-background-fill-secondary);
 	}
-
-	.banner:hover {
-		filter: brightness(0.95);
-	}
 }
 
-.line,
-.banner {
+.line {
 	display: flex;
 	align-items: center;
 	gap: 0.625rem;
@@ -102,17 +101,13 @@
 	border-radius: 1.375rem;
 	background: var(--semantic-color-background-canvas);
 	color: var(--semantic-color-text-primary);
+	box-shadow: inset 0 0 0 1px var(--semantic-color-border-secondary);
 	font: var(--semantic-typography-ui-secondary);
 	text-align: start;
 	cursor: pointer;
 }
 
-.line {
-	box-shadow: inset 0 0 0 1px var(--semantic-color-border-secondary);
-}
-
-.line > span,
-.banner > span:last-of-type {
+.line > span {
 	flex: 1;
 	min-inline-size: 0;
 	overflow: hidden;
@@ -120,22 +115,6 @@
 	text-align: end;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-}
-
-.banner {
-	padding-inline-start: 0.75rem;
-	animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* Whole, however long the name is. */
-.banner > span:last-of-type {
-	flex: 1 0 auto;
-}
-
-.banner b {
-	min-inline-size: 0;
-	overflow-wrap: anywhere;
-	text-wrap: balance;
 }
 
 @keyframes arrive {
@@ -146,8 +125,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.card,
-	.banner {
+	.card {
 		animation: none;
 	}
 }

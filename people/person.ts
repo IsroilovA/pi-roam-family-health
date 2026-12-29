@@ -35,6 +35,10 @@ export const HEIGHTS = { min: 50, max: 230 } as const;
 
 const PersonName = str({ pattern: "\\S", max: 100 });
 
+/** The colors there are (`face.module.css`), those furthest apart first. */
+export const COLORS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8];
+export const Color = int({ min: 1, max: COLORS.length });
+
 const DETAILS = {
 	sex: Sex,
 	/** Year, month and day: `1986-04-12`. */
@@ -48,6 +52,8 @@ export const NEW_PERSON = {
 	/** An account, or just a name. */
 	who: union([obj({ kind: lit("account"), account: AccountId }), obj({ kind: lit("name"), name: PersonName })]),
 	...DETAILS,
+	/** `undefined`: a free one. */
+	color: opt(Color),
 };
 const NewPerson = obj(NEW_PERSON);
 export type NewPerson = Static<typeof NewPerson>;
@@ -59,6 +65,7 @@ export const PersonChange = obj({
 	sex: opt(DETAILS.sex),
 	bornOn: opt(DETAILS.bornOn),
 	heightCm: opt(DETAILS.heightCm),
+	color: opt(Color),
 });
 export type PersonChange = Static<typeof PersonChange>;
 
@@ -79,20 +86,15 @@ export const Person = obj({
 	/** Their account's, or where there is none, the one given here. */
 	name: str(),
 	...DETAILS,
-	/** From 1 to `COLORS`. It says who, never how. */
-	color: int(),
+	/** It says who, never how. */
+	color: Color,
 });
 export type Person = Static<typeof Person>;
-
-/** How many colors there are (`people.module.css`), those furthest apart first. */
-const COLORS = 8;
 
 /** A color for one more person: the first nobody of `taken` has, or the one the fewest have. */
 export function freeColor(taken: readonly number[]): number {
 	const count = (color: number) => taken.filter((one) => one === color).length;
-	return Array.from({ length: COLORS }, (_, i) => i + 1).reduce((best, one) =>
-		count(one) < count(best) ? one : best,
-	);
+	return COLORS.reduce((best, one) => (count(one) < count(best) ? one : best));
 }
 
 /** A day as it is saved: `1986-04-12`. The 31st of a shorter month is its last. */

@@ -1,5 +1,6 @@
 // Whose a weigh-in is, and who is asked where that isn't clear. A person's own word stands above both.
 import type { PersonId } from "../people/person.ts";
+import type { WeighIn } from "./weigh-in.ts";
 
 /** In 0.1 kg, as everywhere a weight is saved. Further away it is someone else. */
 const NEAR = 30;
@@ -29,3 +30,7 @@ export function nearestFirst<K extends Known>(family: readonly K[], weight: numb
 	const away = ({ last }: Known) => (last === undefined ? Number.MAX_VALUE : Math.abs(last - weight));
 	return family.toSorted((a, b) => away(a) - away(b));
 }
+
+/** Whether the family's `latest` is told in passing: it isn't the reader's, and they aren't `asked` whose it is. */
+export const isNews = (latest: WeighIn, me: PersonId | undefined, asked: readonly WeighIn[]): boolean =>
+	latest.person === null ? !asked.some(({ weighIn }) => weighIn === latest.weighIn) : latest.person !== me;

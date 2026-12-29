@@ -46,9 +46,19 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 					),
 				asked: () => self.list("asked", [[store.weighIns.asked, { family }]]).value,
 				accounts: (_args, ctx) => accountsOf({ workspace, family }, ctx),
-				addPerson: async ({ who, gets, ...details }, ctx) => {
+				addPerson: async ({ who, color, gets, sex, bornOn, heightCm }, ctx) => {
 					const add = (account: AccountId | null, name: string) =>
-						store.addPerson({ family, account, name, details, ...(gets === undefined ? {} : { gets }) }, ctx);
+						store.addPerson(
+							{
+								family,
+								account,
+								name,
+								details: { sex, bornOn, heightCm },
+								...(color === undefined ? {} : { color }),
+								...(gets === undefined ? {} : { gets }),
+							},
+							ctx,
+						);
 					if (who.kind === "name") return add(null, who.name);
 					await checkMayOpen(who.account, ctx);
 					return add(who.account, (await pisPeople.named({ person: who.account }, ctx))?.name ?? "");

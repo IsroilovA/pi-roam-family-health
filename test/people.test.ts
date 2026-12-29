@@ -73,6 +73,18 @@ describe("a person", () => {
 		assert.notEqual(zoe?.color, theo?.color);
 	});
 
+	it("has the color they chose, which another may have too, and changes it alone", async () => {
+		const zoe = await add({ ...nameless("Zoe"), color: 5 });
+		const theo = await add({ ...nameless("Theo"), color: 5 });
+		assert.deepEqual([(await one(zoe)).color, (await one(theo)).color], [5, 5]);
+		const before = await one(theo);
+		await as(bert, (ref, ctx) => ref.changePerson!({ person: theo, change: { color: 7 } }, ctx));
+		assert.deepEqual(await one(theo), { ...before, color: 7 });
+		assert.equal((await one(await add(nameless("Mia")))).color, 1, "who chose none gets a free one");
+		for (const color of [0, 9, 1.5])
+			await assert.rejects(as(bert, (ref, ctx) => ref.changePerson!({ person: theo, change: { color } }, ctx)));
+	});
+
 	it("keeps what two change at once", async () => {
 		const nora = await add(nameless("Nora"));
 		await Promise.all([

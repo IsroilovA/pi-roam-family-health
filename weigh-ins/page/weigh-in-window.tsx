@@ -1,5 +1,6 @@
 // One weigh-in: whose it is, what it says of the body, and its end. Its weight can't be changed: a wrong one is deleted.
 // Of one that is nobody's yet, a guest can see their body values here; what they enter is kept nowhere.
+import { Button } from "@earendil-works/elanor-react";
 import { ExpandMoreIcon, MonitoringIcon, RowSheet, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { MadeOf } from "../../body/page/made-of.tsx";
@@ -71,9 +72,14 @@ export function WeighInWindow({ family, weighIn, onClose }: Props) {
 						)}
 						{correct === undefined ? null : (
 							<div className={styles.end}>
-								<Pill name="delete" onPress={() => setOpen("delete")} tone="quiet">
+								<Button
+									data-health-delete=""
+									hierarchy="secondary"
+									onClick={() => setOpen("delete")}
+									semantic="negative"
+								>
 									{t("delete")}
-								</Pill>
+								</Button>
 							</div>
 						)}
 					</div>

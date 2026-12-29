@@ -114,12 +114,12 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 				await there(page, "which");
 				await shot("which-is-you");
 				await browser.click("[data-health-i-am=Nora]");
-				await there(page, "hero");
+				await there(page, "weight-card");
 				await browser.wait(`document.querySelectorAll("[data-health-value]").length === 4`);
 				await shot("me");
 				// It is asked once.
 				await page.open(address);
-				await there(page, "hero");
+				await there(page, "weight-card");
 
 				await browser.click("[data-health-range=all]");
 				await shows(page, "14 months");
@@ -187,12 +187,16 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 			const shot = shotsOf(page, name);
 			const { address, secret } = await withFamily(page, "Nora");
 			await page.open(address);
-			await there(page, "hero");
+			await there(page, "weight-card");
 
 			await stepOn(page, secret, { weightKg: 83.8, pulse: 64, ohm: 470 });
-			await there(page, "banner");
+			await there(page, "stepped-on");
 			await shows(page, "Theo just stepped on");
-			await shot("banner");
+			await shot("stepped-on");
+			await browser.click("[data-health-stepped-on=Theo]");
+			await there(page, "person-page=Theo");
+			await browser.back();
+			await there(page, `weight-card=${JSON.stringify(page.as.name)}`);
 
 			// Nora's and Mia's are 3 kg from this one.
 			await stepOn(page, secret, { weightKg: 60.6, pulse: 71, ohm: 562 }, { ohm: 506 });
@@ -203,7 +207,7 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 			await there(page, "weight='60.6'");
 			await there(page, "first-values");
 			await gone(page, "asked");
-			await gone(page, "banner");
+			await gone(page, "stepped-on");
 			await shot("live");
 
 			// The cat, in socks and a while ago: nobody's of the family, so only the Family tab asks. A line until someone
@@ -327,7 +331,7 @@ it(
 			const { browser } = page;
 			const { address, secret } = await withFamily(page, "Nora");
 			await page.open(address);
-			await there(page, "hero");
+			await there(page, "weight-card");
 			await stepOn(page, secret, { weightKg: 62.6, pulse: 66, ohm: 562 }, { ohm: 506 });
 			await there(page, "first-values");
 			await browser.wait(`${LARGE} === "62.6kg"`);
@@ -394,8 +398,8 @@ it(
 			await shows(page, "Step on barefoot");
 			await browser.evaluate(`{
 			window.gone = 0;
-			const hero = document.querySelector("[data-health-hero]");
-			new MutationObserver(() => { if (!hero.textContent.includes("Step on barefoot")) window.gone++; }).observe(hero, { subtree: true, childList: true });
+			const card = document.querySelector("[data-health-weight-card]");
+			new MutationObserver(() => { if (!card.textContent.includes("Step on barefoot")) window.gone++; }).observe(card, { subtree: true, childList: true });
 		}`);
 			await new Promise((resolve) => setTimeout(resolve, 1000));
 			assert.equal(await browser.evaluate(`window.gone`), 0);
@@ -416,8 +420,11 @@ for (const [locale, me, kg] of [
 				source: `Object.defineProperty(navigator, "languages", { get: () => ["${locale}"] })`,
 			});
 			await page.open(address);
-			await there(page, "hero");
-			assert.equal(await browser.evaluate(`document.querySelector("[data-health-tab=me]").textContent`), me);
+			await there(page, "weight-card");
+			assert.equal(
+				await browser.evaluate(`document.querySelector("[data-health-tab=me]").lastChild.textContent`),
+				me,
+			);
 			await shows(page, ` ${kg}`);
 			await stepOn(page, secret, { weightKg: 60.6, pulse: 71, ohm: 562 });
 			await there(page, "asked");
@@ -472,8 +479,98 @@ it("opens each page at its top, and Back where it was left", { skip: BROWSER_SKI
 		await there(page, "family");
 		await isAt(onFamily);
 		await browser.back();
-		await there(page, `hero=${JSON.stringify(page.as.name)}`);
+		await there(page, `weight-card=${JSON.stringify(page.as.name)}`);
 		await isAt(onMe);
+	});
+});
+
+it(
+	"keeps the switch in its place, and what is asked in the same one on Me and Family",
+	{
+		skip: BROWSER_SKIP,
+	},
+	async () => {
+		await onPage({ viewport: { ...PHONE, width: 360 } }, async (page) => {
+			const { browser } = page;
+			const { address, secret } = await withFamily(page, "Nora");
+			await page.open(address);
+			await there(page, "weight-card");
+			const place = (selector: string) =>
+				browser.evaluate<string>(
+					`(({ x, y, width, height }) => [x, y, width, height].map(Math.round).join(" "))(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`,
+				);
+			const SWITCH = "nav:has([data-health-tab])";
+			const before = await place(SWITCH);
+			const card = await place("[data-health-weight-card]");
+
+			// Almost a minute ago: it says who, moves nothing, and goes by itself.
+			await stepOnAt(page, secret, 54_000, { weightKg: 83.8 });
+			await there(page, "stepped-on=Theo");
+			const [x = 0, , width = 0] = (await place(SWITCH)).split(" ").map(Number);
+			const chip = Number((await place("[data-health-stepped-on]")).split(" ")[0]);
+			assert.ok(chip - x - width > 24, "with room for a digit more");
+			await fitsTheWidth(page);
+			assert.deepEqual([await place(SWITCH), await place("[data-health-weight-card]")], [before, card]);
+			await gone(page, "stepped-on");
+			assert.equal(await place("[data-health-weight-card]"), card);
+
+			await stepOn(page, secret, { weightKg: 60.6, pulse: 71, ohm: 562 });
+			await there(page, "asked='60.6'");
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			const asked = await place("[data-health-asked]");
+			assert.equal(await place(SWITCH), before, "also with the dot");
+			await browser.click("[data-health-tab=family]");
+			await there(page, "person");
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			assert.deepEqual([await place(SWITCH), await place("[data-health-asked]")], [before, asked]);
+			await browser.click("[data-health-tab=me]");
+			await there(page, "weight-card");
+
+			// Answered it folds: what is below comes up step by step, to where it was.
+			await browser.evaluate(`{
+			window.tops = new Set();
+			const card = document.querySelector("[data-health-weight-card]");
+			(function look() { window.tops.add(Math.round(card.getBoundingClientRect().y)); requestAnimationFrame(look); })();
+		}`);
+			await browser.click("[data-health-its-me]");
+			await gone(page, "asked");
+			await browser.wait(`document.querySelector("[data-health-weight-card][data-live]") !== null`);
+			assert.equal((await place("[data-health-weight-card]")).split(" ")[1], card.split(" ")[1]);
+			assert.ok((await browser.evaluate<number>(`window.tops.size`)) > 4, "it moves up smoothly");
+		});
+	},
+);
+
+it("lets people choose their color, by keys too", { skip: BROWSER_SKIP }, async () => {
+	await onPage({ viewport: PHONE }, async (page) => {
+		const { browser } = page;
+		const { address } = await withFamily(page, "Nora");
+		await page.open(address);
+		await browser.click("[data-health-edit-person]");
+		await there(page, "color");
+		const color = (n: number) => `document.querySelector("[data-health-color='${n}']")`;
+		assert.equal(await browser.evaluate(`${color(1)}.checked`), true);
+		assert.equal(await browser.evaluate(`${color(2)}.getAttribute("aria-label")`), "Orange, Theo");
+		assert.equal(await browser.evaluate(`${color(5)}.getAttribute("aria-label")`), "Pink");
+		const save = `getComputedStyle(document.querySelector("[data-health-save-person]")).backgroundColor`;
+		const blue = await browser.evaluate<string>(save);
+		await browser.evaluate(`${color(1)}.focus()`);
+		for (const type of ["keyDown", "keyUp"])
+			await browser.call("Input.dispatchKeyEvent", {
+				type,
+				key: "ArrowRight",
+				code: "ArrowRight",
+				windowsVirtualKeyCode: 39,
+			});
+		await browser.wait(`${color(2)}.checked`);
+		await browser.wait(`${save} !== "${blue}"`);
+		await browser.click("[data-health-color='5']");
+		await browser.wait(`${color(5)}.checked`);
+		await browser.click("[data-health-save-person]");
+		await gone(page, "edit");
+		await browser.click("[data-health-edit-person]");
+		await there(page, "color");
+		assert.equal(await browser.evaluate(`${color(5)}.checked`), true, "it is saved");
 	});
 });
 
@@ -482,7 +579,7 @@ it("shows who steps on also while the mouse rests on the trend", { skip: BROWSER
 		const { browser } = page;
 		const { address, secret } = await withFamily(page, "Nora");
 		await page.open(address);
-		await there(page, "hero");
+		await there(page, "weight-card");
 		const before = await weight(page);
 		const at = await browser.evaluate<{ x: number; y: number }>(
 			`(({ left, bottom, width }) => ({ x: left + width / 2, y: bottom - 60 }))(document.querySelector("[data-health-trend=weight]").getBoundingClientRect())`,
@@ -502,7 +599,7 @@ it("opens the family from Pi's home", { skip: BROWSER_SKIP }, async () => {
 		await page.browser.wait(`${tile} !== null`);
 		await page.browser.screenshot(join(SHOTS, "health-home-desktop.png"));
 		await page.browser.evaluate(`${tile}.click()`);
-		await there(page, "hero");
+		await there(page, "weight-card");
 	});
 });
 

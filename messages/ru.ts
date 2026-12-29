@@ -44,6 +44,9 @@ const amount = (value: number, unit: Unit) =>
 		index: tenths(value),
 	})[unit];
 
+/** In the order of `COLORS` in `people/person.ts`. */
+const COLORS = ["Синий", "Оранжевый", "Зелёный", "Фиолетовый", "Розовый", "Бирюзовый", "Оливковый", "Индиго"];
+
 export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? string : (typeof en)[K] } = {
 	familyHealth: "Здоровье семьи",
 	health: "Здоровье",
@@ -147,6 +150,8 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	withoutAccount: "Человек без аккаунта",
 	details: "Данные",
 	name: "Имя",
+	color: "Цвет",
+	colorName: (color: number) => COLORS[color - 1] ?? "",
 	sex: "Пол",
 	female: "Женский",
 	male: "Мужской",

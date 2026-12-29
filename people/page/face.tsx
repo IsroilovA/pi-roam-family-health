@@ -9,7 +9,11 @@ export const colorOf = (color: number | undefined) =>
 		"--person": color === undefined ? "var(--semantic-color-text-secondary)" : `var(--person-${color})`,
 	}) as CSSProperties;
 
-type Props = { readonly name: string; readonly color: number; readonly size?: "small" | "medium" | "large" };
+type Props = {
+	readonly name: string;
+	readonly color: number | undefined;
+	readonly size?: "icon" | "small" | "medium" | "large";
+};
 
 /** Hidden from a screen reader: the name stands beside it. */
 export const Face = ({ name, color, size = "medium" }: Props) => (
@@ -26,7 +30,7 @@ export function useFace(person: Pick<Person, "name" | "color"> | undefined): Com
 	const { name, color } = person ?? {};
 	return useMemo(
 		() =>
-			name === undefined || color === undefined ? undefined : () => <Face color={color} name={name} size="small" />,
+			name === undefined || color === undefined ? undefined : () => <Face color={color} name={name} size="icon" />,
 		[name, color],
 	);
 }
