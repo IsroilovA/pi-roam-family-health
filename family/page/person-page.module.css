@@ -3,9 +3,6 @@
 .below {
 	display: grid;
 	gap: 0.5rem;
-	inline-size: 100%;
-	max-inline-size: 60rem;
-	margin-inline: auto;
 	padding-block-start: 1rem;
 }
 
