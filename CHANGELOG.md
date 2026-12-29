@@ -1,3 +1,9 @@
+## [0.1.4]
+
+### Added
+
+- A logo: a person with their arms up.
+
 ## [0.1.3]
 
 ### Added

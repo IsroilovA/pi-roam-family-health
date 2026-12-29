@@ -7,24 +7,21 @@ import { messages } from "../../messages.ts";
 import { HealthApp } from "../family.ts";
 import { useMyFamily } from "./use-my-family.ts";
 
-/** A trend going up and down above the line of a scale. */
+/** The logo: a person with their arms up. */
 const GLYPH: PixelGlyph = {
 	columns: 7,
 	cells: [
-		[0, 6, "yellow"],
-		[1, 5, "yellow"],
-		[1, 2, "coral"],
-		[2, 1, "coral"],
-		[2, 3, "coral"],
-		[2, 4, "yellow"],
-		[3, 0, "coral"],
-		[4, 0, "blue"],
-		[4, 1, "blue"],
+		[0, 0, "blue"],
+		[0, 3, "coral"],
+		[0, 6, "blue"],
+		[1, 1, "blue"],
+		[1, 5, "blue"],
+		[2, 2, "blue"],
+		[2, 3, "blue"],
+		[2, 4, "blue"],
+		[3, 3, "blue"],
 		[4, 2, "blue"],
-		[4, 3, "blue"],
 		[4, 4, "blue"],
-		[4, 5, "blue"],
-		[4, 6, "blue"],
 	],
 };
 

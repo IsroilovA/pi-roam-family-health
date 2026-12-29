@@ -1,6 +1,6 @@
 // The plugin in Pi's page.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { appView, CheckRow, MonitoringIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { appView, CheckRow, thingPage } from "@earendil-works/pi-roam/v1/web";
 import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
 import { HEALTH_TOOLS, HealthToolsKind } from "./agents/tools-kind.ts";
@@ -13,12 +13,13 @@ import { FamilyRoute } from "./family/page/route.ts";
 import { messages } from "./messages.ts";
 import { healthPlugin } from "./plugin.ts";
 import { ScaleSettings } from "./scale/page/setup.tsx";
+import { HealthLogo } from "./ui/logo.tsx";
 
 export default defineFacet((_host, self) => {
 	self.contribute(Translations, messages.translations);
 	thingPage(self, FamilyKind, {
 		title: messages.message("familyHealth"),
-		icon: MonitoringIcon,
+		icon: HealthLogo,
 		views: [
 			{
 				id: FamilyView,
@@ -34,14 +35,14 @@ export default defineFacet((_host, self) => {
 	appView(self, {
 		id: HealthApp,
 		title: messages.message("health"),
-		icon: MonitoringIcon,
+		icon: HealthLogo,
 		component: HealthAppView,
 		route: AppRoute,
 		settingsPiece: "settings",
 	});
 	switchesPage(self, HealthToolsKind, {
 		title: messages.message("familyHealth"),
-		icon: MonitoringIcon,
+		icon: HealthLogo,
 		makeRow: CheckRow,
 		note: messages.message("agentsNote"),
 		hiddenLine: messages.message("agentsHidden"),
