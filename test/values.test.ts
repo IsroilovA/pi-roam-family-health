@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { epochOf } from "@earendil-works/pi-roam/v1";
 import { barefootHint } from "../body/barefoot.ts";
-import { type Body, bodyOf, buildOf, HERO_VALUES, VALUES } from "../body/values.ts";
+import { type Body, bodyOf, buildOf, VALUES, WEIGHT_CARD_VALUES } from "../body/values.ts";
 import type { Person, PersonId } from "../people/person.ts";
 import type { WeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
 import golden from "./body-golden.json" with { type: "json" };
@@ -58,7 +58,7 @@ describe("the values of a weigh-in", () => {
 
 	it("are fat, muscle and water right after stepping on", () => {
 		assert.deepEqual(
-			HERO_VALUES.map(({ name }) => name),
+			WEIGHT_CARD_VALUES.map(({ name }) => name),
 			["fat", "muscle", "water"],
 		);
 	});

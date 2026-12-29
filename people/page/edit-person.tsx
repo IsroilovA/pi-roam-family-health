@@ -1,8 +1,10 @@
 // Behind the pencil: who someone is, which Pi account is theirs, and their end.
 import {
+	ActionRow,
 	CheckIcon,
 	ChoiceRow,
 	ConfirmSheet,
+	DeleteIcon,
 	EditIcon,
 	ErrorLine,
 	PersonIcon,
@@ -15,7 +17,8 @@ import {
 import { useState } from "react";
 import { messages } from "../../messages.ts";
 import { Pill } from "../../ui/pill.tsx";
-import type { Account, Details, Person, PersonChange } from "../person.ts";
+import type { Account, Person, PersonChange } from "../person.ts";
+import { ColorChoice } from "./color-choice.tsx";
 import { DetailsFields } from "./details-fields.tsx";
 import { colorOf, colors, useFace } from "./face.tsx";
 import type { Correct, Family } from "./family.ts";
@@ -40,6 +43,7 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 				{(sheet) => (
 					<Fields
 						correct={correct}
+						family={family}
 						onAccount={() => setOpen("account")}
 						onRemove={() => setOpen("remove")}
 						onSaved={sheet.close}
@@ -63,30 +67,37 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 	);
 }
 
-type FieldsProps = Pick<Props, "correct" | "person"> & {
+type FieldsProps = Pick<Props, "correct" | "family" | "person"> & {
 	readonly onAccount: () => void;
 	readonly onRemove: () => void;
 	readonly onSaved: () => void;
 };
 
-function Fields({ correct, person, onAccount, onRemove, onSaved }: FieldsProps) {
+function Fields({ correct, family, person, onAccount, onRemove, onSaved }: FieldsProps) {
 	const { t } = useMessages(messages);
 	const action = useAction(correct);
 	/** As they were when it opened: only what differs from that is changed. */
 	const [before] = useState(person);
 	const [name, setName] = useState(person.name);
-	const [details, setDetails] = useState<Details>(person);
+	const [now, setNow] = useState(person);
 	const hasOwnName = person.account === null;
-	const change = differences(before, hasOwnName ? name.trim() : before.name, details);
+	const set = (change: PersonChange) => setNow((before) => ({ ...before, ...change }));
+	const change = differences(before, { ...now, name: hasOwnName ? name.trim() : before.name });
 	const save = () =>
 		void action.run(async (ctx) => {
 			if (Object.keys(change).length > 0) await correct.changePerson({ person: person.person, change }, ctx);
 			onSaved();
 		});
 	return (
-		<div className={`${colors} ${styles.form}`} style={colorOf(person.color)}>
-			<Who accountName={hasOwnName ? undefined : person.name} color={person.color} name={name} onName={setName} />
-			<DetailsFields draft={details} onChange={(change) => setDetails((now) => ({ ...now, ...change }))} />
+		<div className={`${colors} ${styles.form}`} style={colorOf(now.color)}>
+			<Who accountName={hasOwnName ? undefined : person.name} color={now.color} name={name} onName={setName} />
+			<ColorChoice
+				name={hasOwnName ? name.trim() : person.name}
+				onChange={(color) => set({ color })}
+				others={family.people.filter((one) => one.person !== person.person)}
+				value={now.color}
+			/>
+			<DetailsFields draft={now} onChange={set} />
 			<RowList>
 				<ValueRow
 					data={{ "data-health-account-row": "" }}
@@ -94,12 +105,17 @@ function Fields({ correct, person, onAccount, onRemove, onSaved }: FieldsProps) 
 					onChoose={onAccount}
 					value={hasOwnName ? t("noAccount") : person.name}
 				/>
+				<ActionRow
+					danger
+					data={{ "data-health-remove": "" }}
+					Icon={DeleteIcon}
+					label={t("removeStart")}
+					onChoose={onRemove}
+				/>
 			</RowList>
 			<ErrorLine text={action.error} />
 			<div className={styles.buttons}>
-				<Pill name="remove" onPress={onRemove} tone="quiet">
-					{t("removeStart")}
-				</Pill>
+				<span />
 				<Pill
 					name="save-person"
 					disabled={hasOwnName && name.trim() === ""}
@@ -114,12 +130,10 @@ function Fields({ correct, person, onAccount, onRemove, onSaved }: FieldsProps) 
 	);
 }
 
-const differences = (before: Person, name: string, { sex, bornOn, heightCm }: Details): PersonChange => ({
-	...(name === before.name ? {} : { name }),
-	...(sex === before.sex ? {} : { sex }),
-	...(bornOn === before.bornOn ? {} : { bornOn }),
-	...(heightCm === before.heightCm ? {} : { heightCm }),
-});
+const CHANGED = ["name", "sex", "bornOn", "heightCm", "color"] as const;
+
+const differences = (before: Person, now: Person): PersonChange =>
+	Object.fromEntries(CHANGED.filter((one) => now[one] !== before[one]).map((one) => [one, now[one]]));
 
 /** Which account they are. One that is someone else here moves, after asking. */
 function AccountPicker({ correct, family, person, onClose }: Props) {

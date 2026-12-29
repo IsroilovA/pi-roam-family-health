@@ -24,6 +24,7 @@ import { messages } from "../messages.ts";
 import {
 	type AccountId,
 	AccountOrNone,
+	Color,
 	Connection,
 	Details,
 	freeColor,
@@ -64,6 +65,7 @@ export const FamilyStore = healthPlugin.local("store", {
 				account: AccountOrNone,
 				name: str(),
 				details: Details,
+				color: opt(Color),
 				gets: opt(SeenWeighIn),
 			}),
 			PersonId,
@@ -149,13 +151,19 @@ export function serveFamilyStore(host: FacetHost<PiRoamPrincipal>): void {
 					return null;
 				}, ctx),
 
-			addPerson: ({ family, account, name, details, gets }, ctx) =>
+			addPerson: ({ family, account, name, details, color, gets }, ctx) =>
 				self.tx(async (tx) => {
 					const all = await allPeople(tx, family);
 					if (account !== null && all.some((one) => one.account === account)) throw refusal("accountTaken");
 					const person = uuidv7() as PersonId;
-					const color = freeColor(all.map((one) => one.color));
-					tx.put(people, { family, person, account: account ?? "", name: name.trim(), ...details, color });
+					tx.put(people, {
+						family,
+						person,
+						account: account ?? "",
+						name: name.trim(),
+						...details,
+						color: color ?? freeColor(all.map((one) => one.color)),
+					});
 					if (gets !== undefined) {
 						await checkStill(tx, family, gets);
 						tx.update(weighIns, { family, weighIn: gets.weighIn }, { owner: person });

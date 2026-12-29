@@ -47,6 +47,52 @@
 	border-block-end-color: var(--person);
 }
 
+/* The colors, in one row on a phone too. */
+.dots {
+	display: grid;
+	grid-template-columns: repeat(8, minmax(0, 1fr));
+	max-inline-size: 26rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.dots > label {
+	display: grid;
+	place-items: center;
+	min-block-size: 2.75rem;
+	cursor: pointer;
+}
+
+.dots > label > * {
+	grid-area: 1 / 1;
+}
+
+.dots input {
+	margin: 0;
+	opacity: 0;
+}
+
+.dots span {
+	inline-size: 1.875rem;
+	block-size: 1.875rem;
+	font: var(--semantic-typography-ui-label);
+	line-height: 1;
+	pointer-events: none;
+	transition: box-shadow 0.15s;
+}
+
+.dots input:checked + span {
+	box-shadow:
+		0 0 0 2px var(--semantic-color-background-canvas),
+		0 0 0 4.5px var(--person);
+}
+
+.dots input:focus-visible + span {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: 5px;
+}
+
 /* The accounts to choose among */
 .faces {
 	display: grid;

@@ -1,6 +1,6 @@
 // The family's page: the reader's own, the family, or one of them. It opens on the reader's.
 import { Notice } from "@earendil-works/elanor-react";
-import { bool } from "@earendil-works/pi-roam/v1";
+import { bool, epochPlus } from "@earendil-works/pi-roam/v1";
 import {
 	plugin,
 	type ThingViewProps,
@@ -17,16 +17,20 @@ import type { Family } from "../../people/page/family.ts";
 import { WhichIsYou } from "../../people/page/which-is-you.tsx";
 import type { Account, PersonId } from "../../people/person.ts";
 import { healthPlugin } from "../../plugin.ts";
-import { useNow } from "../../trend/page/use-now.ts";
+import { useHasPassed, useNow } from "../../trend/page/use-now.ts";
 import { Pill } from "../../ui/pill.tsx";
+import { isNews, possible } from "../../weigh-ins/matching.ts";
+import { Asked } from "../../weigh-ins/page/asked.tsx";
+import { SteppedOnChip } from "../../weigh-ins/page/stepped-on-chip.tsx";
+import { useKnown } from "../../weigh-ins/page/use-weights.ts";
+import type { WeighIn } from "../../weigh-ins/weigh-in.ts";
 import type { FamilyKind } from "../family.ts";
 import styles from "./family.module.css";
 import { FamilyTab } from "./family-tab.tsx";
-import { AskedOfMe, SomeoneElse } from "./for-me.tsx";
 import { pageOf } from "./page-of.ts";
 import { PersonPage } from "./person-page.tsx";
 import { FAMILY, type Spot, START } from "./route.ts";
-import { BackTo, Tabs, TopBar } from "./top-bar.tsx";
+import { BackTo, Switch, TopBar } from "./top-bar.tsx";
 
 export const FAMILY_READ = ["people", "latest", "asked", "isSetUp"] as const;
 
@@ -58,18 +62,11 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 	}, [workspace, thing, people, account, correct]);
 	const { me } = family;
 	const canAnswer = correct !== undefined;
+	const { t } = useMessages(messages);
 
 	const toFamily = () => route.go(FAMILY);
 	const toPerson = (person: PersonId) => route.go(person === me?.person ? START : { at: "person", person });
 	const toSettings = () => links.open({ kind: "thing", workspace, thing }, { kind: "settings" });
-	const onEdit = canAnswer ? setEditing : undefined;
-	const setup = <SetupNotice held={held} isSetUp={isSetUp} onSettings={toSettings} />;
-	const tabs = (current: "me" | "family") =>
-		me === undefined && !canAnswer ? (
-			<span />
-		) : (
-			<Tabs asks={asked.rows.length > 0} current={current} onFamily={toFamily} onMe={() => route.go({ at: "me" })} />
-		);
 
 	const page = pageOf(route.value, { people, me, isSetUp, canAnswer, isNotHere });
 	const view = useRef<HTMLDivElement>(null);
@@ -80,77 +77,85 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 		view.current?.scrollIntoView();
 	}, [pageKey]);
 
+	const known = useKnown(family);
+	const askedHere =
+		page.at === "family"
+			? asked.rows
+			: page.at === "me"
+				? asked.rows.filter(({ weight }) =>
+						possible(known ?? [], weight).some(({ person }) => person === me?.person),
+					)
+				: [];
+
 	const shown = () => {
 		switch (page.at) {
 			case "notSetUp":
 				return <NotSetUp onStart={held.can.setUp && toSettings} />;
 			case "me":
-				return (
-					<PersonPage
-						above={
-							<>
-								{setup}
-								<AskedOfMe asked={asked.rows} family={family} now={now} />
-							</>
-						}
-						family={family}
-						isMine
-						key={page.person.person}
-						news={<SomeoneElse family={family} latest={latest} onFamily={toFamily} onPerson={toPerson} />}
-						now={now}
-						person={page.person}
-						top={
-							<TopBar onEdit={onEdit} person={page.person}>
-								{tabs("me")}
-							</TopBar>
-						}
-					/>
-				);
-			case "person":
+			case "person": {
+				const { person } = page.person;
 				return (
 					<PersonPage
 						family={family}
-						isMine={false}
-						key={page.person.person}
+						isMine={page.at === "me"}
+						key={person}
 						now={now}
+						onEdit={canAnswer ? () => setEditing(person) : undefined}
 						person={page.person}
-						top={
-							<TopBar onEdit={onEdit} person={page.person}>
-								<BackTo onBack={toFamily} person={page.person} />
-							</TopBar>
-						}
 					/>
 				);
+			}
 			case "whichIsYou":
-				return (
-					<>
-						<TopBar>{tabs("me")}</TopBar>
-						{setup}
-						{correct === undefined ? null : (
-							<WhichIsYou
-								correct={correct}
-								family={family}
-								onNotHere={() => {
-									setNotHere(true);
-									toFamily();
-								}}
-							/>
-						)}
-					</>
+				return correct === undefined ? null : (
+					<WhichIsYou
+						correct={correct}
+						family={family}
+						onNotHere={() => {
+							setNotHere(true);
+							toFamily();
+						}}
+					/>
 				);
 			case "family":
-				return (
-					<>
-						<TopBar>{tabs("family")}</TopBar>
-						{setup}
-						<FamilyTab asked={asked.rows} family={family} now={now} onPerson={toPerson} />
-					</>
-				);
+				return <FamilyTab family={family} now={now} onPerson={toPerson} />;
 		}
 	};
 	const edited = people.find(({ person }) => person === editing);
 	return (
 		<div className={styles.view} ref={view}>
+			{page.at === "notSetUp" ? null : page.at === "person" ? (
+				<TopBar>
+					<BackTo onBack={toFamily} person={page.person} />
+				</TopBar>
+			) : (
+				<>
+					<TopBar>
+						{me === undefined && !canAnswer ? (
+							<h1>{t("family")}</h1>
+						) : (
+							<Switch
+								asks={asked.rows.length > 0}
+								current={page.at === "family" ? "family" : "me"}
+								family={family}
+								onFamily={toFamily}
+								onMe={() => route.go({ at: "me" })}
+							/>
+						)}
+						<SteppedOn
+							isKnown={known !== undefined && page.at !== "whichIsYou"}
+							asked={askedHere}
+							family={family}
+							latest={latest}
+							onFamily={toFamily}
+							onPerson={toPerson}
+						/>
+					</TopBar>
+					<SetupNotice held={held} isSetUp={isSetUp} onSettings={toSettings} />
+					<div aria-live="polite">
+						<Asked asked={askedHere} family={family} key={page.at} known={known} now={now} />
+					</div>
+				</>
+			)}
 			{shown()}
 			{edited !== undefined && correct !== undefined ? (
 				<EditPerson
@@ -159,6 +164,39 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 					key={edited.person}
 					onClose={() => setEditing(undefined)}
 					person={edited}
+				/>
+			) : null}
+		</div>
+	);
+}
+
+/** How long it is said that somebody has stepped on. */
+const NEWS_MS = 60_000;
+
+type SteppedOnProps = {
+	readonly family: Family;
+	readonly latest: WeighIn | null;
+	/** What this page asks the person of. */
+	readonly asked: readonly WeighIn[];
+	/** Who could be asked is known. */
+	readonly isKnown: boolean;
+	readonly onPerson: (person: PersonId) => void;
+	readonly onFamily: () => void;
+};
+
+/** Who else has just stepped on. */
+function SteppedOn({ family: { people, me }, latest, asked, isKnown, onPerson, onFamily }: SteppedOnProps) {
+	const isOver = useHasPassed(latest === null ? undefined : epochPlus(latest.at, NEWS_MS));
+	const owner = people.find(({ person }) => person === latest?.person);
+	return (
+		// There before anyone steps on, so a screen reader says who does.
+		<div aria-live="polite">
+			{latest !== null && isKnown && !isOver && isNews(latest, me?.person, asked) ? (
+				<SteppedOnChip
+					key={latest.weighIn}
+					onOpen={() => (owner === undefined ? onFamily() : onPerson(owner.person))}
+					person={owner}
+					weighIn={latest}
 				/>
 			) : null}
 		</div>
@@ -190,12 +228,14 @@ function SetupNotice({ held, isSetUp, onSettings }: NoticeProps) {
 	const problem = useWatch(setUp?.keyProblem);
 	if (setUp === undefined || (isSetUp && !problem)) return null;
 	return (
-		<Notice.Root data-health-problem={problem ?? "not-set-up"} live={false} semantic="warning">
-			<Notice.Icon />
-			<Notice.Title>{t(problem ? `${problem}Problem` : "setUp")}</Notice.Title>
-			<Notice.Actions>
-				<Notice.Action onClick={onSettings}>{t("settings")}</Notice.Action>
-			</Notice.Actions>
-		</Notice.Root>
+		<div className={styles.between}>
+			<Notice.Root data-health-problem={problem ?? "not-set-up"} live={false} semantic="warning">
+				<Notice.Icon />
+				<Notice.Title>{t(problem ? `${problem}Problem` : "setUp")}</Notice.Title>
+				<Notice.Actions>
+					<Notice.Action onClick={onSettings}>{t("settings")}</Notice.Action>
+				</Notice.Actions>
+			</Notice.Root>
+		</div>
 	);
 }

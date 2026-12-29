@@ -1,10 +1,11 @@
 // Says that somebody else has just stepped on, and leads there.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages } from "../../messages.ts";
-import { colors, Face } from "../../people/page/face.tsx";
+import { Face } from "../../people/page/face.tsx";
 import type { Person } from "../../people/person.ts";
+import { Spoken } from "../../ui/spoken.tsx";
 import type { WeighIn } from "../weigh-in.ts";
-import styles from "./asked.module.css";
+import styles from "./stepped-on-chip.module.css";
 
 type Props = {
 	/** `undefined`: nobody knows yet. */
@@ -13,13 +14,13 @@ type Props = {
 	readonly onOpen: () => void;
 };
 
-export function SteppedOnBanner({ person, weighIn, onOpen }: Props) {
+export function SteppedOnChip({ person, weighIn, onOpen }: Props) {
 	const { t } = useMessages(messages);
 	return (
-		<button className={`${colors} ${styles.banner}`} data-health-banner="" onClick={onOpen} type="button">
+		<button className={styles.chip} data-health-stepped-on={person?.name ?? ""} onClick={onOpen} type="button">
+			<Spoken>{person === undefined ? t("someoneSteppedOn") : t("steppedOn", person.name)}. </Spoken>
 			{person === undefined ? null : <Face color={person.color} name={person.name} size="small" />}
-			<b>{person === undefined ? t("someoneSteppedOn") : t("steppedOn", person.name)}</b>
-			<span>{t("kg", weighIn.weight / 10)}</span>
+			{t("kg", weighIn.weight / 10)}
 		</button>
 	);
 }

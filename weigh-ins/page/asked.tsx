@@ -3,9 +3,10 @@ import { type EpochMs, epochPlus } from "@earendil-works/pi-roam/v1";
 import { ChevronRightIcon, ErrorLine, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { messages } from "../../messages.ts";
-import { colorOf, colors, Face } from "../../people/page/face.tsx";
+import { Face } from "../../people/page/face.tsx";
 import type { Correct, Family } from "../../people/page/family.ts";
 import { useHasPassed } from "../../trend/page/use-now.ts";
+import { Folding } from "../../ui/folding.tsx";
 import { Pill } from "../../ui/pill.tsx";
 import { possible } from "../matching.ts";
 import type { WeighIn } from "../weigh-in.ts";
@@ -40,17 +41,19 @@ export function Asked({ family, known, asked, now }: Props) {
 	const close = () => setOpened(undefined);
 	return (
 		<>
-			{first === undefined || known === undefined ? null : (
-				<Card
-					family={family}
-					key={first.weighIn}
-					known={known}
-					more={asked.length - 1}
-					now={now}
-					onOpen={(sheet) => setOpened({ sheet, weighIn: first })}
-					weighIn={first}
-				/>
-			)}
+			<Folding>
+				{first === undefined || known === undefined ? undefined : (
+					<Card
+						family={family}
+						key={first.weighIn}
+						known={known}
+						more={asked.length - 1}
+						now={now}
+						onOpen={(sheet) => setOpened({ sheet, weighIn: first })}
+						weighIn={first}
+					/>
+				)}
+			</Folding>
 			{weighIn !== undefined && opened?.sheet === "window" ? (
 				<WeighInWindow family={family} onClose={close} weighIn={weighIn} />
 			) : null}
@@ -86,7 +89,7 @@ function Card({ family, known, weighIn, more, now, onOpen }: CardProps) {
 			</button>
 		);
 	return (
-		<section aria-label={t("whose")} className={`${colors} ${styles.card}`} data-health-asked={kg}>
+		<section aria-label={t("whose")} className={styles.card} data-health-asked={kg}>
 			<button
 				aria-label={t("openWeighIn", kg)}
 				className={styles.what}
@@ -131,11 +134,9 @@ function Answers({ correct, family, known, weighIn, onElse }: AnswersProps) {
 		<>
 			<div className={styles.answers}>
 				{likely.filter(isMe).map((me) => (
-					<span key={me.person} style={colorOf(me.color)}>
-						<Pill disabled={action.pending} name="its-me" onPress={() => give(me)} tone="color">
-							{t("itsMe")}
-						</Pill>
-					</span>
+					<Pill disabled={action.pending} key={me.person} name="its-me" onPress={() => give(me)} tone="color">
+						{t("itsMe")}
+					</Pill>
 				))}
 				{likely
 					.filter((one) => !isMe(one))

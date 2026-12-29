@@ -114,5 +114,5 @@ export const VALUES: readonly Value[] = [
 	},
 ];
 
-/** Those shown right after stepping on: fat, muscle and water. */
-export const HERO_VALUES = VALUES.slice(0, 3);
+/** Those the weight card shows right after stepping on: fat, muscle and water. */
+export const WEIGHT_CARD_VALUES = VALUES.slice(0, 3);

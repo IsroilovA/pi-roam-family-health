@@ -5,6 +5,7 @@ import { useState } from "react";
 import { messages } from "../../messages.ts";
 import { Pill } from "../../ui/pill.tsx";
 import { type Account, type Details, freeColor, type NewPerson, type PersonId } from "../person.ts";
+import { ColorChoice } from "./color-choice.tsx";
 import { DetailsFields, type Draft, isWhole } from "./details-fields.tsx";
 import { colorOf, colors, Face } from "./face.tsx";
 import type { Correct, Family } from "./family.ts";
@@ -50,9 +51,9 @@ export function AddPerson({ correct, family, account, details, onAdd, onAdded, o
 				) : (
 					<About
 						account={who === NOBODY ? undefined : who}
-						color={nextColor(family)}
 						correct={correct}
 						details={details ?? {}}
+						family={family}
 						onAdd={onAdd}
 						onAdded={(person) => {
 							onAdded?.(person);
@@ -95,22 +96,24 @@ function Accounts({ accounts, color, onChoose }: AccountsProps) {
 	);
 }
 
-type AboutProps = Pick<Props, "correct" | "onAdd"> & {
+type AboutProps = Pick<Props, "correct" | "family" | "onAdd"> & {
 	readonly account: Account | undefined;
-	readonly color: number;
 	readonly details: Draft;
 	readonly onAdded: (person: PersonId) => void;
 };
 
-function About({ correct, account, color, details, onAdd, onAdded }: AboutProps) {
+function About({ correct, family, account, details, onAdd, onAdded }: AboutProps) {
 	const { t } = useMessages(messages);
 	const action = useAction(correct);
 	const [name, setName] = useState("");
 	const [draft, setDraft] = useState(details);
-	const person = newPersonOf(account, name.trim(), draft);
+	const [chosen, setChosen] = useState<number>();
+	const color = chosen ?? nextColor(family);
+	const person = newPersonOf(account, name.trim(), draft, chosen);
 	return (
 		<div className={`${colors} ${styles.form}`} style={colorOf(color)}>
 			<Who accountName={account?.name} color={color} name={name} onName={setName} />
+			<ColorChoice name={account?.name ?? name.trim()} onChange={setChosen} others={family.people} value={color} />
 			<DetailsFields draft={draft} onChange={(change) => setDraft((before) => ({ ...before, ...change }))} />
 			<ErrorLine text={action.error} />
 			<div className={styles.buttons}>
@@ -130,12 +133,12 @@ function About({ correct, account, color, details, onAdd, onAdded }: AboutProps)
 }
 
 /** `undefined` until all of it is there. */
-function newPersonOf(account: Account | undefined, name: string, draft: Draft): NewPerson | undefined {
+function newPersonOf(account: Account | undefined, name: string, draft: Draft, color?: number): NewPerson | undefined {
 	if (!isWhole(draft) || (account === undefined && name === "")) return undefined;
 	const { sex, bornOn, heightCm } = draft;
 	const who =
 		account === undefined
 			? ({ kind: "name", name } as const)
 			: ({ kind: "account", account: account.account } as const);
-	return { who, sex, bornOn, heightCm };
+	return { who, sex, bornOn, heightCm, ...(color === undefined ? {} : { color }) };
 }

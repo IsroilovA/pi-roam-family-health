@@ -21,19 +21,26 @@
 	inline-size: 2.5rem;
 	block-size: 2.5rem;
 	border-radius: 50%;
-	background: var(--face, var(--person));
-	color: var(--face-ink, var(--semantic-color-background-canvas));
+	background: var(--person);
+	color: var(--semantic-color-background-canvas);
 	font: var(--semantic-typography-heading-app-6);
 	line-height: 1;
 }
 
-.face[data-size="small"] {
+.face:is([data-size="small"], [data-size="icon"]) {
 	inline-size: 1.75rem;
 	block-size: 1.75rem;
-	/* Over the square a row's sheet draws behind its icon. */
-	margin: -0.25rem;
 	font: var(--semantic-typography-ui-label);
 	line-height: 1;
+}
+
+/* As much room as an icon takes. A sheet draws a square behind it, which a face doesn't need. */
+.face[data-size="icon"] {
+	margin: -0.25rem;
+}
+
+:has(> .face[data-size="icon"]) {
+	background: none;
 }
 
 .face[data-size="large"] {

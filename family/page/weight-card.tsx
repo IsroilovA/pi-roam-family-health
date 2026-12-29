@@ -1,10 +1,10 @@
-// The top of a person's page: their last weight, as large as it can be, over the picture of where it is going. Calm most of
-// the time, and alive while they have just stepped on.
+// The card of a person's weight: the last one, as large as it can be, over the picture of where it is going. Calm most of the
+// time, and alive while they have just stepped on.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type ReactNode, useMemo, useState } from "react";
+import { EditIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useMemo, useState } from "react";
 import { useValueText } from "../../body/page/use-value-text.ts";
-import { type Body, HERO_VALUES } from "../../body/values.ts";
+import { type Body, WEIGHT_CARD_VALUES } from "../../body/values.ts";
 import { messages } from "../../messages.ts";
 import type { Person } from "../../people/person.ts";
 import { drawingOf } from "../../trend/drawing.ts";
@@ -14,10 +14,11 @@ import { useBox } from "../../trend/page/use-box.ts";
 import { useSentence } from "../../trend/page/use-sentence.ts";
 import { sentenceOf } from "../../trend/sentence.ts";
 import type { Point, Range } from "../../trend/trend.ts";
+import { Spoken } from "../../ui/spoken.tsx";
 import { useCountUp } from "../../ui/use-count-up.ts";
 import { Weight } from "../../weigh-ins/page/weight.tsx";
 import { WEIGHT_LEAST, WEIGHT_STEADY } from "../../weigh-ins/weigh-in.ts";
-import styles from "./hero.module.css";
+import styles from "./weight-card.module.css";
 
 type Props = {
 	readonly person: Person;
@@ -31,15 +32,11 @@ type Props = {
 	readonly body: Body | undefined;
 	/** Said under the sentence, where it helps. */
 	readonly hint: string | undefined;
-	/** The line on top: the tabs, or whose page it is. */
-	readonly top: ReactNode;
-	/** What has to be said before anything else. */
-	readonly above: ReactNode;
-	/** What has just happened, under the sentence. */
-	readonly news: ReactNode;
+	/** `undefined`: the reader may not change them. */
+	readonly onEdit: (() => void) | undefined;
 };
 
-export function Hero({ person, points, range, now, isLive, body, hint, top, above, news }: Props) {
+export function WeightCard({ person, points, range, now, isLive, body, hint, onEdit }: Props) {
 	const { t } = useMessages(messages);
 	const sentence = useSentence();
 	const [asked, setRead] = useState<Point>();
@@ -49,9 +46,12 @@ export function Hero({ person, points, range, now, isLive, body, hint, top, abov
 	const [wordsBox, words] = useBox();
 	const said = sentence(sentenceOf(points, range, WEIGHT_STEADY, now), "kg");
 	return (
-		<section className={styles.hero} data-live={isLive ? "" : undefined} data-health-hero={person.name}>
-			{top}
-			{above}
+		<section
+			className={styles.card}
+			data-empty={last === undefined ? "" : undefined}
+			data-live={isLive ? "" : undefined}
+			data-health-weight-card={person.name}
+		>
 			<div className={styles.stage}>
 				<Picture
 					below={words.height}
@@ -83,9 +83,19 @@ export function Hero({ person, points, range, now, isLive, body, hint, top, abov
 						</>
 					)}
 					{hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
-					{news}
 				</div>
 				{body === undefined ? null : <FirstValues body={body} />}
+				{onEdit === undefined ? null : (
+					<button
+						aria-label={t("changePerson", person.name)}
+						className={styles.edit}
+						data-health-edit-person=""
+						onClick={onEdit}
+						type="button"
+					>
+						<EditIcon />
+					</button>
+				)}
 			</div>
 		</section>
 	);
@@ -108,7 +118,7 @@ function LastWeight({ last, before, isLive, read }: WeightProps) {
 			<span aria-hidden>
 				<Weight kg={read ?? run} />
 			</span>
-			<span className={styles.spoken}>{t("kg", kg)}</span>
+			<Spoken>{t("kg", kg)}</Spoken>
 		</p>
 	);
 }
@@ -118,7 +128,7 @@ function FirstValues({ body }: { readonly body: Body }) {
 	const text = useValueText();
 	return (
 		<dl className={styles.values} data-health-first-values="">
-			{HERO_VALUES.map((value) => (
+			{WEIGHT_CARD_VALUES.map((value) => (
 				<div key={value.name}>
 					<dt>{t(value.name)}</dt>
 					<dd>{text.plain(value, value.of(body) ?? 0)}</dd>

@@ -30,6 +30,9 @@ const amount = (value: number, unit: Unit) =>
 		index: tenths(value),
 	})[unit];
 
+/** In the order of `COLORS` in `people/person.ts`. */
+const COLORS = ["Blue", "Orange", "Green", "Purple", "Pink", "Teal", "Olive", "Indigo"];
+
 export const en = {
 	familyHealth: "Family Health",
 	health: "Health",
@@ -141,6 +144,8 @@ export const en = {
 	withoutAccount: "Someone without an account",
 	details: "Details",
 	name: "Name",
+	color: "Color",
+	colorName: (color: number) => COLORS[color - 1] ?? "",
 	sex: "Sex",
 	female: "Female",
 	male: "Male",
