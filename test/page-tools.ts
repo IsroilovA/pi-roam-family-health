@@ -28,7 +28,7 @@ export function openHealth(as?: Parameters<typeof openPage>[0]["as"]): Promise<O
 		const copy = mkdtempSync(join(tmpdir(), "pi-roam-health-plugin-"));
 		// Without its development packages: a Pi refuses a plugin folder that holds a Pi itself.
 		const from = fileURLToPath(new URL("../", import.meta.url));
-		const leftOut = ["node_modules", "board", ".git"].map((name) => join(from, name));
+		const leftOut = ["node_modules", "board", ".git", ".design"].map((name) => join(from, name));
 		cpSync(from, copy, { recursive: true, filter: (path) => !leftOut.includes(path) });
 		process.on("exit", () => rmSync(copy, { recursive: true, force: true }));
 		plugin = copy;
