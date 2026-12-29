@@ -3,7 +3,7 @@
 import { type EpochMs, epochPlus } from "@earendil-works/pi-roam/v1";
 import { DAY_MS, type Point, type Range, startOf, stretchesOf, trendAt } from "./trend.ts";
 
-export type Frame = {
+type Frame = {
 	readonly width: number;
 	readonly height: number;
 	/** What of it is kept free around the lines. */

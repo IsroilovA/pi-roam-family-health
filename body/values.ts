@@ -9,7 +9,7 @@ import { type BodyValues, xiaomiBody } from "./xiaomi.ts";
 export type Body = { readonly at: EpochMs; readonly values: BodyValues; readonly pulse: number | null };
 
 /** Who the formulas are asked about: a person on a day, or a guest. */
-export type Build = { readonly sex: Sex; readonly heightCm: number; readonly age: number };
+type Build = { readonly sex: Sex; readonly heightCm: number; readonly age: number };
 
 /** `undefined` where the scale measured only the weight. */
 export function bodyOf({ sex, heightCm, age }: Build, weighIn: WeighIn): Body | undefined {
