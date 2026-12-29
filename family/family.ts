@@ -67,17 +67,15 @@ export const FamilyKind = healthPlugin.thing("family", {
 		correct: {
 			label: messages.message("tickCorrect"),
 			for: "people",
-			gives: [
-				"read",
-				"accounts",
-				"addPerson",
-				"changePerson",
-				"connectPerson",
-				"removePerson",
-				"giveWeighIn",
-				"deleteWeighIn",
-			],
+			gives: ["read", "accounts", "addPerson", "changePerson", "connectPerson", "giveWeighIn", "deleteWeighIn"],
 			atLeast: participant,
+		},
+		/** For Admins alone: all of a person's weigh-ins go with them, for good. */
+		remove: {
+			label: messages.message("tickRemove"),
+			for: "people",
+			gives: ["read", "removePerson"],
+			atLeast: admin,
 		},
 		/** For Admins alone: the key, the board's secret and everything the board hears. */
 		setUp: {

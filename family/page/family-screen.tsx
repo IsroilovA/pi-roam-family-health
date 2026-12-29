@@ -50,15 +50,15 @@ export function FamilyScreen(props: Props) {
 
 function Screen({ workspace, thing, held, route, account }: Props & { readonly account: Account }) {
 	const { people, latest, asked, isSetUp } = held.data;
-	const { correct } = held.can;
+	const { correct, remove } = held.can;
 	const now = useNow();
 	const links = useLinks();
 	const [isNotHere, setNotHere] = usePageSlot(NotHere, thing);
 	const [editing, setEditing] = useState<PersonId>();
 	const family = useMemo((): Family => {
 		const me = people.find((person) => person.account === account.account);
-		return { workspace, id: thing, people, me, account, correct };
-	}, [workspace, thing, people, account, correct]);
+		return { workspace, id: thing, people, me, account, correct, remove };
+	}, [workspace, thing, people, account, correct, remove]);
 	const { me } = family;
 	const canAnswer = correct !== undefined;
 	const { t } = useMessages(messages);

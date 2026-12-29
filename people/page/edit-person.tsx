@@ -35,6 +35,7 @@ type Props = {
 
 export function EditPerson({ correct, family, person, onClose }: Props) {
 	const { t } = useMessages(messages);
+	const { remove } = family;
 	const [open, setOpen] = useState<"account" | "remove">();
 	const close = () => setOpen(undefined);
 	return (
@@ -45,7 +46,7 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 						correct={correct}
 						family={family}
 						onAccount={() => setOpen("account")}
-						onRemove={() => setOpen("remove")}
+						onRemove={remove && (() => setOpen("remove"))}
 						onSaved={sheet.close}
 						person={person}
 					/>
@@ -54,11 +55,11 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 			{open === "account" ? (
 				<AccountPicker correct={correct} family={family} onClose={close} person={person} />
 			) : null}
-			{open === "remove" ? (
+			{open === "remove" && remove !== undefined ? (
 				<ConfirmSheet
 					act={t("remove")}
 					onClose={close}
-					onConfirm={(ctx) => correct.removePerson({ person: person.person }, ctx)}
+					onConfirm={(ctx) => remove.removePerson({ person: person.person }, ctx)}
 					text={t("removePersonText", person.name)}
 					title={t("removePerson", person.name)}
 				/>
@@ -69,7 +70,8 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 
 type FieldsProps = Pick<Props, "correct" | "family" | "person"> & {
 	readonly onAccount: () => void;
-	readonly onRemove: () => void;
+	/** `undefined`: they may not. */
+	readonly onRemove: (() => void) | undefined;
 	readonly onSaved: () => void;
 };
 
@@ -105,13 +107,15 @@ function Fields({ correct, family, person, onAccount, onRemove, onSaved }: Field
 					onChoose={onAccount}
 					value={hasOwnName ? t("noAccount") : person.name}
 				/>
-				<ActionRow
-					danger
-					data={{ "data-health-remove": "" }}
-					Icon={DeleteIcon}
-					label={t("removeStart")}
-					onChoose={onRemove}
-				/>
+				{onRemove === undefined ? null : (
+					<ActionRow
+						danger
+						data={{ "data-health-remove": "" }}
+						Icon={DeleteIcon}
+						label={t("removeStart")}
+						onChoose={onRemove}
+					/>
+				)}
 			</RowList>
 			<ErrorLine text={action.error} />
 			<div className={styles.buttons}>

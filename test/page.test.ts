@@ -771,6 +771,20 @@ it("shows a Viewer everything, and no way to change it", { skip: BROWSER_SKIP },
 	});
 });
 
+it("lets a Participant change a person, but not remove them", { skip: BROWSER_SKIP }, async () => {
+	await onPage({ viewport: PHONE, as: as("participant") }, async (page) => {
+		const { browser } = page;
+		const { address } = await withFamily(page, "Nora");
+		await page.open(address);
+		await browser.click("[data-health-edit-person]");
+		await there(page, "account-row");
+		await gone(page, "remove");
+		await browser.click("[data-health-color='5']");
+		await browser.click("[data-health-save-person]");
+		await gone(page, "edit");
+	});
+});
+
 it("leaves the key and the board to Admins", { skip: BROWSER_SKIP }, async () => {
 	await onPage({ viewport: PHONE, as: as("participant") }, async (page) => {
 		const { address } = await newFamily(page);

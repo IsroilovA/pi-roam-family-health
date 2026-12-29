@@ -37,7 +37,8 @@ The same page for everyone, on Me and from Family. From Family it has no questio
    opens on its chart.
 4. **The weigh-ins** in the range, the latest first.
 
-The pencil, in the weight card, changes their color, their details and their Pi account, and removes them.
+The pencil, in the weight card, changes their color, their details and their Pi account. An Admin can also remove them
+there.
 
 **Barefoot** is said only where it helps, and only on Me: before the first weigh-in with body values, and after one in socks.
 
@@ -119,8 +120,8 @@ takes over what was entered.
 
 ## Who may do what
 
-A Viewer sees everyone. A Participant also corrects weigh-ins and people. An Admin also sets up the scale. The ticks in
-`family/family.ts` say it exactly.
+A Viewer sees everyone. A Participant also corrects weigh-ins and people. An Admin also sets up the scale, and
+removes a person, as all their weigh-ins go with them for good. The ticks in `family/family.ts` say it exactly.
 
 The server gives the key's and the board's state and the packets to nobody but Admins. Whoever else opens a family without a
 scale reads that an Admin can set it up.

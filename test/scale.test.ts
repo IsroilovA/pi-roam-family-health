@@ -203,21 +203,28 @@ describe("who may do what", () => {
 		"addPerson",
 		"changePerson",
 		"connectPerson",
-		"removePerson",
 		"giveWeighIn",
 		"deleteWeighIn",
 	] as const;
-	const SETTING_UP = ["hasKey", "hasBoardSecret", "keyProblem", "packets", "setKey", "makeBoardSecret"] as const;
+	const ADMINS = [
+		"removePerson",
+		"hasKey",
+		"hasBoardSecret",
+		"keyProblem",
+		"packets",
+		"setKey",
+		"makeBoardSecret",
+	] as const;
 
-	it("gives a Viewer the family, a Participant what corrects it, and an Admin alone the key and the board", async () => {
+	it("gives a Viewer the family, a Participant what corrects it, and an Admin alone the key, the board and the end of a person", async () => {
 		const members = async (role: Role) =>
 			s.holding(await s.someone(role, role), family, async (ref) =>
-				[...FAMILY, ...CORRECTING, ...SETTING_UP].filter((member) => ref[member] !== undefined),
+				[...FAMILY, ...CORRECTING, ...ADMINS].filter((member) => ref[member] !== undefined),
 			);
 		assert.deepEqual(await members("viewer"), [...FAMILY]);
 		assert.deepEqual(await members("participant"), [...FAMILY, ...CORRECTING]);
 		assert.deepEqual(await members("editor"), [...FAMILY, ...CORRECTING]);
-		assert.deepEqual(await members("admin"), [...FAMILY, ...CORRECTING, ...SETTING_UP]);
+		assert.deepEqual(await members("admin"), [...FAMILY, ...CORRECTING, ...ADMINS]);
 		const stranger = await person(s.t, { name: "Stranger" }, context);
 		await assert.rejects(s.holding(stranger, family, async () => undefined));
 	});

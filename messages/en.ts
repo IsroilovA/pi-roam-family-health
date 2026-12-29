@@ -39,6 +39,7 @@ export const en = {
 	health: "Health",
 	tickRead: "See everyone's weigh-ins",
 	tickCorrect: "Change people and weigh-ins",
+	tickRemove: "Remove people with all their weigh-ins",
 	tickSetUp: "Set up the scale's key and the board",
 
 	// Values with their units.

@@ -42,6 +42,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	health: "Salomatlik",
 	tickRead: "Hammaning vaznini koʻrish",
 	tickCorrect: "Odamlar va oʻlchovlarni oʻzgartirish",
+	tickRemove: "Odamlarni barcha oʻlchovlari bilan oʻchirish",
 	tickSetUp: "Tarozi kaliti va platani sozlash",
 
 	kg: (value) => `${tenths(value)} kg`,

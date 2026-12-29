@@ -53,6 +53,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	health: "Здоровье",
 	tickRead: "Видеть все взвешивания",
 	tickCorrect: "Менять людей и взвешивания",
+	tickRemove: "Удалять людей вместе с их взвешиваниями",
 	tickSetUp: "Настраивать ключ весов и плату",
 
 	kg: (value) => `${tenths(value)} кг`,
