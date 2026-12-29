@@ -1,7 +1,7 @@
 // Who a weigh-in is given to by itself, and who a person is.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ageAt, bornOnAt, freeColor, isoDay, type PersonId } from "../people/person.ts";
+import { ageOn, bornOnAt, dayHere, freeColor, isoDay, type PersonId } from "../people/person.ts";
 import { isNews, type Known, matched, nearestFirst, possible } from "../weigh-ins/matching.ts";
 import type { WeighIn } from "../weigh-ins/weigh-in.ts";
 
@@ -83,16 +83,14 @@ describe("who has just stepped on", () => {
 
 describe("a person", () => {
 	it("is as old as on that day", () => {
-		const on = (year: number, month: number, day: number) =>
-			ageAt("1986-04-12", new Date(year, month - 1, day, 7).getTime());
-		assert.deepEqual([on(2026, 4, 11), on(2026, 4, 12), on(2026, 12, 1), on(1980, 1, 1)], [39, 40, 40, 0]);
-		assert.equal(ageAt("2024-02-29", new Date(2025, 1, 28).getTime()), 0);
-		assert.equal(ageAt("2024-02-29", new Date(2025, 2, 1).getTime()), 1);
+		const on = (day: string) => ageOn("1986-04-12", day);
+		assert.deepEqual([on("2026-04-11"), on("2026-04-12"), on("2026-12-01"), on("1980-01-01")], [39, 40, 40, 0]);
+		assert.deepEqual([ageOn("2024-02-29", "2025-02-28"), ageOn("2024-02-29", "2025-03-01")], [0, 1]);
 	});
 
 	it("is born where a guest's age says", () => {
 		for (const at of [new Date(2026, 11, 28), new Date(2024, 1, 29)])
-			for (const age of [1, 35, 100]) assert.equal(ageAt(bornOnAt(age, at.getTime()), at.getTime()), age);
+			for (const age of [1, 35, 100]) assert.equal(ageOn(bornOnAt(age, at.getTime()), dayHere(at.getTime())), age);
 	});
 
 	it("can't be born on a day there isn't", () => {

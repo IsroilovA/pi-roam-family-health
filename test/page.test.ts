@@ -45,6 +45,7 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 		await onPage(shown, async (page) => {
 			const { browser } = page;
 			const shot = shotsOf(page, name);
+			await browser.call("Emulation.setTimezoneOverride", { timezoneId: "Asia/Tashkent" });
 			const { address } = await newFamily(page);
 			await page.open(address);
 			await there(page, "not-set-up");
@@ -80,6 +81,15 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 			await there(page, "packet");
 			await fitsTheWidth(page);
 			await shot("setup-ready");
+			// The browser's, until it is changed.
+			await there(page, "time-zone='Asia/Tashkent'");
+			await browser.click("[data-health-time-zone]");
+			await browser.wait(`document.querySelector("[data-health-zone]")?.dataset.healthZone === "Asia/Tashkent"`);
+			await browser.type("[data-health-city]", "buenos");
+			await shot("time-zone");
+			await browser.click("[data-health-zone$='Buenos_Aires']");
+			await gone(page, "zone");
+			await shows(page, "Buenos Aires");
 
 			await browser.click("[data-health-to-family]");
 			await there(page, "which");
@@ -851,7 +861,7 @@ async function withFamily(
 	const secret = await page.server.host.root(
 		async (ctx) => {
 			const ref = await ctx.get(FamilyKind.contract, { workspace, thing: family });
-			await ref.setKey!({ key: ANNES.key }, ctx);
+			await ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx);
 			return ref.makeBoardSecret!({}, ctx);
 		},
 		context,

@@ -12,7 +12,7 @@ import { HeightWheel } from "../../people/page/details-fields.tsx";
 import { colorOf, colors, useFace } from "../../people/page/face.tsx";
 import type { Family } from "../../people/page/family.ts";
 import { SexChoice } from "../../people/page/sex-choice.tsx";
-import { bornOnAt, type Details, type Sex } from "../../people/person.ts";
+import { bornOnAt, type Details, dayHere, type Sex } from "../../people/person.ts";
 import { Pill } from "../../ui/pill.tsx";
 import { Wheel } from "../../ui/wheel.tsx";
 import type { WeighIn } from "../weigh-in.ts";
@@ -34,7 +34,7 @@ export function WeighInWindow({ family, weighIn, onClose }: Props) {
 	const { correct } = family;
 	const close = () => setOpen(undefined);
 	const name = owner?.name ?? t("nobodys");
-	const body = owner && bodyOf(buildOf(owner, weighIn.at), weighIn);
+	const body = owner && bodyOf(buildOf(owner, dayHere(weighIn.at)), weighIn);
 	return (
 		<>
 			<RowSheet

@@ -31,7 +31,7 @@ after(() => s?.t.close(context));
 beforeEach(async () => {
 	family = await s.newFamily();
 	secret = await byAnne((ref, ctx) => ref.makeBoardSecret!({}, ctx));
-	await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key }, ctx));
+	await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx));
 });
 
 const byAnne = <T>(fn: Parameters<typeof s.holding<T>>[2], who: PagePerson = s.anne) => s.holding(who, family, fn);
@@ -106,7 +106,7 @@ describe("what is saved", () => {
 		const [first] = await saved();
 		family = await s.newFamily();
 		secret = await byAnne((ref, ctx) => ref.makeBoardSecret!({}, ctx));
-		await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key }, ctx));
+		await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx));
 		await post(heard(0, measured));
 		const [second, ...others] = await saved();
 		assert.equal(others.length, 0);
@@ -150,7 +150,7 @@ describe("what is saved", () => {
 		try {
 			const bathroom = await other.newFamily();
 			const key = await other.holding(other.anne, bathroom, async (ref, ctx) => {
-				await ref.setKey!({ key: ANNES.key }, ctx);
+				await ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx);
 				return ref.makeBoardSecret!({}, ctx);
 			});
 			const both = [heard(1000, { time: 100, weightKg: 62.2, ohm: 500 }), heard(0, { time: 100, ohm: 450 })];
@@ -312,7 +312,7 @@ describe("a deleted weigh-in", () => {
 		const { weighIn } = (await saved())[0]!;
 		await remove(weighIn, null);
 		await post(both[1]!);
-		await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key }, ctx));
+		await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx));
 		assert.deepEqual(await saved(), []);
 		await refused(remove(weighIn, null), "invalid", "weighInGone");
 	});

@@ -8,9 +8,12 @@ import { overviewOf } from "../agents/overview.ts";
 import { momentOf } from "../agents/time.ts";
 import { bodyOf, buildOf, VALUES } from "../body/values.ts";
 import { en } from "../messages/en.ts";
-import type { AccountId, Person, PersonId } from "../people/person.ts";
+import { type AccountId, dayHere, type Person, type PersonId } from "../people/person.ts";
 import type { SayTrend } from "../trend/in-words.ts";
 import type { WeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
+
+/** As a rented server is: nothing may go by its own time zone. */
+process.env.TZ = "UTC";
 
 const TASHKENT = "Asia/Tashkent";
 const BERLIN = "Europe/Berlin";
@@ -73,7 +76,7 @@ describe("a week and a month", () => {
 		assert.deepEqual(period("2026-12-31", "month"), ["2026-12-01", "2026-12-31"]);
 	});
 
-	it("are of the days where the Pi is", () => {
+	it("are of the days where the scale is", () => {
 		// Sunday evening in Berlin, Monday morning in Tashkent.
 		const late = [weighed("2026-07-12T20:30Z", 62)];
 		assert.deepEqual(periods(late, { by: "week" }, TASHKENT), [["2026-07-13", "2026-07-15", 1]]);
@@ -101,6 +104,22 @@ describe("a week and a month", () => {
 	});
 });
 
+describe("half past midnight on a birthday", () => {
+	it("is that day where the scale stands, and they are a year older", () => {
+		// Still the day before in UTC. A year moves this weight's values by a tenth.
+		const born = barefoot("2026-04-12T00:30+05:00", 60.1);
+		const one = ask([born], { by: "weigh-in", from: "2026-04-12", to: "2026-04-12" });
+		assert.ok(one.by === "weigh-in");
+		assert.equal(one.rows[0]?.at, "2026-04-12T00:30+05:00");
+		const at = (day: string) => bodyValues([bodyOf(buildOf(NORA, day), born)!]);
+		assert.deepEqual(one.rows[0]?.body, at("2026-04-12"));
+		assert.notDeepEqual(at("2026-04-12"), at("2026-04-11"), "the age counts");
+		assert.deepEqual(periods([weighed("2026-04-01T00:30+05:00", 62)], { by: "month", to: "2026-04-30" }), [
+			["2026-04-01", "2026-04-30", 1],
+		]);
+	});
+});
+
 describe("a history", () => {
 	const july = [
 		barefoot("2026-07-01T07:00+05:00", 63),
@@ -115,7 +134,7 @@ describe("a history", () => {
 		const [first] = rows;
 		assert.ok(first !== undefined && "from" in first);
 		assert.deepEqual([first.weightKg, first.weighIns, first.barefoot], [64, 3, 2]);
-		const [a, b] = [july[0]!, july[2]!].map((one) => bodyOf(buildOf(NORA, one.at), one)!);
+		const [a, b] = [july[0]!, july[2]!].map((one) => bodyOf(buildOf(NORA, dayHere(one.at)), one)!);
 		assert.equal(first.body?.fatPercent, Math.round(5 * (a!.values.fatPercent + b!.values.fatPercent)) / 10);
 	});
 
@@ -167,7 +186,7 @@ describe("a history", () => {
 describe("the body values", () => {
 	it("are every one the page has, and no impedance", () => {
 		const one = barefoot("2026-07-14T07:00+05:00", 62.4);
-		const values = bodyValues([bodyOf(buildOf(NORA, one.at), one)!])!;
+		const values = bodyValues([bodyOf(buildOf(NORA, dayHere(one.at)), one)!])!;
 		for (const { name } of VALUES)
 			assert.ok(
 				Object.keys(values).some((field) => field.startsWith(name)),

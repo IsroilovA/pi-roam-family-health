@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { epochOf } from "@earendil-works/pi-roam/v1";
 import { barefootHint } from "../body/barefoot.ts";
 import { type Body, bodyOf, buildOf, VALUES, WEIGHT_CARD_VALUES } from "../body/values.ts";
-import type { Person, PersonId } from "../people/person.ts";
+import { dayHere, type Person, type PersonId } from "../people/person.ts";
 import type { WeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
 import golden from "./body-golden.json" with { type: "json" };
 
@@ -30,7 +30,7 @@ const WEIGH_IN: WeighIn = {
 	z50: Math.round(input.z50 * 10),
 	z250: Math.round(input.z250 * 10),
 };
-const body = (weighIn: Partial<WeighIn> = {}) => bodyOf(buildOf(PERSON, at), { ...WEIGH_IN, ...weighIn });
+const body = (weighIn: Partial<WeighIn> = {}) => bodyOf(buildOf(PERSON, dayHere(at)), { ...WEIGH_IN, ...weighIn });
 
 describe("the values of a weigh-in", () => {
 	it("are the scale's own, each under its name", () => {

@@ -21,6 +21,7 @@ import type { FamilyKind } from "../../family/family.ts";
 import { messages } from "../../messages.ts";
 import { PacketList } from "./packet-list.tsx";
 import styles from "./setup.module.css";
+import { browsersTimeZone, TimeZone } from "./time-zone.tsx";
 
 const BOARD_GUIDE = "https://github.com/IsroilovA/pi-roam-family-health/tree/main/board";
 const KEY_TOOL = "https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor";
@@ -100,6 +101,7 @@ function Steps({ setUp, onOpen }: { readonly setUp: SetUp; readonly onOpen: () =
 					</Button>
 				</div>
 			) : null}
+			{hasKey === true ? <TimeZone setUp={setUp} /> : null}
 		</div>
 	);
 }
@@ -130,7 +132,7 @@ function Key({ setUp, hasKey }: { readonly setUp: SetUp; readonly hasKey: boolea
 	const [key, setKey] = useState("");
 	const save = () =>
 		void action.run(async (ctx) => {
-			await setUp.setKey({ key }, ctx);
+			await setUp.setKey({ key, timeZone: browsersTimeZone() }, ctx);
 			setKey("");
 		});
 	return (

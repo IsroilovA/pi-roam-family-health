@@ -12,6 +12,7 @@ import { readPackets } from "../scale/read-packets.ts";
 import { RecentPackets, serveRecentPackets } from "../scale/recent-packets.ts";
 import { servePacketsRoute } from "../scale/route.ts";
 import { ScaleSettings, serveScaleSettings } from "../scale/settings.ts";
+import { NO_TIME_ZONE } from "../scale/time-zone.ts";
 import { serveHistory } from "../weigh-ins/serve-history.ts";
 import { Families, FamilyKind } from "./family.ts";
 import { mayOpen } from "./may.ts";
@@ -79,13 +80,15 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 				hasBoardSecret: () => self.derive([settings], ([{ boardSecretHash }]) => boardSecretHash !== ""),
 				packets: () => self.derive([recent], ([{ packets }]) => packets),
 				keyProblem: () => self.derive([recent], ([{ packets }]) => keyProblemOf(packets)),
-				setKey: async ({ key }, ctx) => {
+				timeZone: () => self.derive([settings], ([{ timeZone }]) => timeZone || NO_TIME_ZONE),
+				setTimeZone: (args, ctx) => scale.setTimeZone({ family, ...args }, ctx),
+				setKey: async ({ key, timeZone }, ctx) => {
 					const digits = key.trim();
 					// The refusal leaves out what was entered: it may be the key but for one digit.
 					if (!/^[0-9a-fA-F]{32}$/.test(digits))
 						throw invalid("args", "health: no bind key", { message: messages.message("notAKey") });
 					const token = await secrets.put({ thing: family, value: Buffer.from(digits, "hex") }, ctx);
-					const before = await scale.setKeyToken({ family, token }, ctx);
+					const before = await scale.setKeyToken({ family, token, timeZone }, ctx);
 					if (before !== "") await secrets.remove({ thing: family, token: before }, ctx);
 					// To show whether it fits. Nothing of them is saved: some may have been deleted.
 					const packets = await readPackets(

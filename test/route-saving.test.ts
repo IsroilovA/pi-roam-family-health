@@ -50,7 +50,7 @@ beforeEach(async () => {
 	beforeSaving = async () => {};
 	family = await s.newFamily();
 	secret = await s.holding(s.anne, family, async (ref, ctx) => {
-		await ref.setKey!({ key: ANNES.key }, ctx);
+		await ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx);
 		return ref.makeBoardSecret!({}, ctx);
 	});
 });

@@ -27,7 +27,8 @@ beforeEach(async () => {
 
 const post = (...args: Parameters<FamilyServer["post"]>) => s.post(...args);
 const newSecret = (thing = family) => s.holding(s.anne, thing, (ref, ctx) => ref.makeBoardSecret!({}, ctx));
-const setKey = (key: string, thing = family) => s.holding(s.anne, thing, (ref, ctx) => ref.setKey!({ key }, ctx));
+const setKey = (key: string, thing = family) =>
+	s.holding(s.anne, thing, (ref, ctx) => ref.setKey!({ key, timeZone: "Asia/Tashkent" }, ctx));
 
 /** What the settings show of the packets once it is `wanted`, the latest first. */
 const shown = (wanted: (packets: readonly ReadPacket[]) => boolean = () => true, thing = family) =>
@@ -196,6 +197,32 @@ describe("the key", () => {
 	});
 });
 
+describe("the time zone", () => {
+	const timeZone = (wanted: string) =>
+		s.holding(s.anne, family, async (ref, ctx) => {
+			await until(ref.timeZone!, (now) => now === wanted, within(wanted, ctx));
+		});
+	const set = (name: string) => s.holding(s.anne, family, (ref, ctx) => ref.setTimeZone!({ timeZone: name }, ctx));
+	const keyFrom = (name: string) =>
+		s.holding(s.anne, family, (ref, ctx) => ref.setKey!({ key: ANNES.key, timeZone: name }, ctx));
+
+	it("comes with the first key, and stays when it is replaced from elsewhere", async () => {
+		await timeZone("UTC");
+		await keyFrom("Nowhere/Land");
+		await timeZone("UTC");
+		await keyFrom("Asia/Tashkent");
+		await timeZone("Asia/Tashkent");
+		await keyFrom("Europe/Berlin");
+		await timeZone("Asia/Tashkent");
+	});
+
+	it("changes to any there is", async () => {
+		await set("Europe/Berlin");
+		await timeZone("Europe/Berlin");
+		for (const name of ["", "Nowhere/Land", "+05:00", "2026-01-01T00:00Z"]) await refused(set(name), "invalid");
+	});
+});
+
 describe("who may do what", () => {
 	const FAMILY = ["people", "latest", "asked", "isSetUp"] as const;
 	const CORRECTING = [
@@ -212,7 +239,9 @@ describe("who may do what", () => {
 		"hasBoardSecret",
 		"keyProblem",
 		"packets",
+		"timeZone",
 		"setKey",
+		"setTimeZone",
 		"makeBoardSecret",
 	] as const;
 

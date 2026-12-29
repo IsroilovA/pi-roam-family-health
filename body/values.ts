@@ -1,7 +1,7 @@
 // The values people see of a body, in the order they are shown. A share and its mass are one value said twice, so they
 // are one here. All of it is worked out when it is read, with the age on that day: a corrected height corrects the past.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import { ageAt, type Person, type Sex } from "../people/person.ts";
+import { ageOn, type Person, type Sex } from "../people/person.ts";
 import type { Unit } from "../trend/trend.ts";
 import type { WeighIn } from "../weigh-ins/weigh-in.ts";
 import { type BodyValues, xiaomiBody } from "./xiaomi.ts";
@@ -19,11 +19,11 @@ export function bodyOf({ sex, heightCm, age }: Build, weighIn: WeighIn): Body | 
 	return { at, values, pulse };
 }
 
-/** `person` as they were at `at`. */
-export const buildOf = ({ sex, bornOn, heightCm }: Person, at: EpochMs): Build => ({
+/** `person` as they were on `day`: `2026-07-14`. */
+export const buildOf = ({ sex, bornOn, heightCm }: Person, day: string): Build => ({
 	sex,
 	heightCm,
-	age: ageAt(bornOn, at),
+	age: ageOn(bornOn, day),
 });
 
 type Name =

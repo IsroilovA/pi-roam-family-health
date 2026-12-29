@@ -106,14 +106,18 @@ export const daysIn = (year: number, month: number) => new Date(year, month, 0).
 
 /** A birth date that makes someone `age` on the day of `at`: near enough to start from. */
 export function bornOnAt(age: number, at: number): string {
-	const day = new Date(at);
-	return isoDay(day.getFullYear() - age, day.getMonth() + 1, day.getDate());
+	const [year = 0, month = 0, day = 0] = dayHere(at).split("-").map(Number);
+	return isoDay(year - age, month, day);
 }
 
-/** How old someone born on `bornOn` is on the day of `at`, in whole years, where the reader is. */
-export function ageAt(bornOn: string, at: number): number {
-	const [year = 0, month = 0, day = 0] = bornOn.split("-").map(Number);
-	const then = new Date(at);
-	const hadBirthday = then.getMonth() + 1 > month || (then.getMonth() + 1 === month && then.getDate() >= day);
-	return Math.max(0, then.getFullYear() - year - (hadBirthday ? 0 : 1));
+/** The day of `at` where the reader is. */
+export function dayHere(at: number): string {
+	const day = new Date(at);
+	return isoDay(day.getFullYear(), day.getMonth() + 1, day.getDate());
+}
+
+/** How old someone born on `bornOn` is on `day`, in whole years. */
+export function ageOn(bornOn: string, day: string): number {
+	const years = Number(day.slice(0, 4)) - Number(bornOn.slice(0, 4));
+	return Math.max(0, day.slice(5) < bornOn.slice(5) ? years - 1 : years);
 }

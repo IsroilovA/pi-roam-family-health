@@ -44,9 +44,9 @@ export const en = {
 	tickUse: "Read weigh-ins and say whose one is",
 
 	// What agents may, in Pi's settings.
-	agentsNote: "Where a family is, Pi's agents can help with its weigh-ins. What they read goes to the model you use.",
+	agentsNote: "Only in a family's project.",
 	agentsHidden: "Disabled here: agents here and below can't see the family's weigh-ins.",
-	agentsFamily: "See everyone and their latest weigh-ins",
+	agentsFamily: "See everyone's latest weigh-ins",
 	agentsHistory: "See a person's weigh-ins over time",
 	agentsGive: "Say whose a weigh-in is",
 
@@ -256,6 +256,8 @@ export const en = {
 	noKeyProblem: "The scale is heard. Now enter its key.",
 	notOpenedProblem: "The key doesn't fit the scale. Weigh-ins aren't saved.",
 	settings: "Settings",
+	timeZone: "Time zone",
+	city: "City",
 
 	// What the board heard.
 	packets: "Latest packets",
