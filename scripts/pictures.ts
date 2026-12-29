@@ -143,6 +143,9 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await click(page, "all-values");
 	await browser.evaluate(`${element(at("value=water"))}.scrollIntoView({ block: "start" })`);
 	await shot("values");
+	await browser.click(`${at("value=bmi")} button`);
+	await browser.evaluate(`${element(at("value=bmi"))}.scrollIntoView({ block: "center" })`);
+	await shot("bmi");
 	await click(page, "edit-person");
 	await there(page, "edit");
 	await shot("edit");
@@ -181,6 +184,18 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await click(page, "its-me");
 	await there(page, "first-values");
 	await shot("live");
+	await browser.evaluate(`${element(at("trend=weight"))}.focus({ preventScroll: true })`);
+	await browser.call("Input.dispatchKeyEvent", { type: "keyDown", key: "Home", code: "Home" });
+	await shot("read");
+	await stepOn(page, family.secret, { weightKg: 60.2 });
+	await click(page, "its-me");
+	await there(page, "value=bmi");
+	await shot("socks");
+	await click(page, "row");
+	await there(page, "weigh-in");
+	await shot("weigh-in-in-socks");
+	await browser.back();
+	await gone(page, "weigh-in");
 	await stepOn(page, family.secret, { weightKg: 95.3, pulse: 70, ohm: 480 }, { ohm: 430 });
 	await click(page, "tab=family");
 	await click(page, "open-asked");

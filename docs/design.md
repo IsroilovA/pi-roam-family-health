@@ -25,16 +25,20 @@ After "nobody here" the app opens on Family. A Viewer can't answer, so has only 
 
 The same page for everyone, on Me and from Family. From Family it has no question and no hint.
 
-1. **The weight card** fills the top, with nothing in it but the weight: the person's color, the last weight, when, the sentence, and the trend's line across the whole
-   width as part of the picture, without axes. The mouse, the arrow keys or a finger moving sideways read one weigh-in off
-   it; scrolling reads nothing.
+1. **The weight card** fills the top, with nothing in it but the weight: the person's color, the last weight, when, the
+   sentence, the BMI, and the trend's line across the whole width as part of the picture, without axes. The mouse, the arrow
+   keys or a finger moving sideways read one weigh-in off the line; scrolling reads nothing, nor does the rest of the card.
+   - *The BMI is a ruler:* its four ranges, a dot, and what they weigh at this height, as kg say more than an index. It
+     moves with the weight. The whole family sees it, so it has the person's color alone and names no range: the names are
+     under Body values, behind a press. The ranges are the WHO's, for everyone.
    - *Calm* most of the time: a tint of the color. A weigh-in of weeks ago says so.
-   - *Alive* for ten minutes after they step on: the full color. The number counts up from the weight before, the line draws
+   - *Alive* for ten minutes after they step on: the full color. The number counts up from the weight before, the dot with it, the line draws
      itself to today, then fat, muscle and water appear. The weight is readable from the first moment, and with reduced
      motion nothing moves.
 2. **One range for the whole page:** month, three months, year, all.
 3. **The body values:** one bar of muscle, fat and bone, then four values and the rest folded. Each has a small trend and
-   opens on its chart.
+   opens on its chart. The BMI needs no bare feet: after a weigh-in in socks it stands above the values of the last barefoot
+   one, or alone.
 4. **The weigh-ins** in the range, the latest first.
 
 The pencil, in the weight card, changes their color, their details and their Pi account. An Admin can also remove them

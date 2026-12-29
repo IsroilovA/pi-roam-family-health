@@ -10,6 +10,9 @@ The board on USB, one person, barefoot:
   in a row always have different ones isn't confirmed.
 - The body values were close to Mi Home's: [body/README.md](../body/README.md).
 
+On December 29, on the family's Pi on a server, through Gangway, the board on Wi-Fi: weigh-ins barefoot and in socks arrive
+and show as they should. The agents' tools worked with a real model.
+
 ## With made-up packets
 
 The board on Wi-Fi:
@@ -23,10 +26,7 @@ The agents' tools: in sessions of a throwaway Pi, with a scripted model.
 
 ## Not yet
 
-- The agents' tools with a real model: whether it finds who asks, and never guesses whose a weigh-in is.
-- Socks on a real scale. So how long to wait before "Weight only" is a guess: `family/page/person-page.tsx`.
-- A real weigh-in over Wi-Fi.
+- An update of the plugin over a store with data.
 - A real family, over time.
 - Safari, or a real phone.
-- A Pi on a server.
 - New batteries. Others report that the scale's clock has to be set again then, by opening Xiaomi Home near it.

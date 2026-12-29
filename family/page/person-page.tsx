@@ -5,8 +5,9 @@ import { ErrorLine, NotAvailable, RowHeading, useHeld, useMessages } from "@eare
 import { useMemo, useState } from "react";
 import { barefootHint } from "../../body/barefoot.ts";
 import { MadeOf } from "../../body/page/made-of.tsx";
-import { ValueList } from "../../body/page/value-list.tsx";
+import { BmiAlone, ValueList } from "../../body/page/value-list.tsx";
 import { bodyOf, buildOf } from "../../body/values.ts";
+import { bmiOf } from "../../body/xiaomi.ts";
 import { messages } from "../../messages.ts";
 import { colorOf, colors } from "../../people/page/face.tsx";
 import type { Family } from "../../people/page/family.ts";
@@ -24,8 +25,8 @@ import { WeightCard } from "./weight-card.tsx";
 /** How long the page stays alive after they stepped on. */
 const LIVE_MS = 10 * 60_000;
 /**
- * How long the second impedance may still come before a weigh-in counts as weight only. A guess: on the one real scale it
- * came about a second after the weight, and a board on a slow connection takes a little longer. Socks were never tried.
+ * How long the second impedance may still come before a weigh-in counts as weight only: on the real scale it came about a
+ * second after the weight, and a board on a slow connection takes a little longer.
  */
 const SECOND_IMPEDANCE_WAIT_MS = 6000;
 
@@ -81,11 +82,17 @@ function Page({ family, person, now, isMine, onEdit, range, onRange, weighIns }:
 		() => weighIns.flatMap((weighIn) => bodyOf(buildOf(person, dayHere(weighIn.at)), weighIn) ?? []),
 		[weighIns, person],
 	);
+	const bmis = useMemo(
+		() => points.map(({ at, value }) => ({ at, value: bmiOf(value, person.heightCm) })),
+		[points, person.heightCm],
+	);
 	const last = weighIns.at(-1)?.at;
 	const body = bodies.at(-1);
 	const hasLastBody = body !== undefined && body.at === last;
 	const isLive = !useHasPassed(last && epochPlus(last, LIVE_MS));
 	const isMeasured = useHasPassed(last && epochPlus(last, SECOND_IMPEDANCE_WAIT_MS));
+	const isInSocks = isMeasured && !hasLastBody;
+	const { heightCm } = person;
 	const hint = isMine && isMeasured ? barefootHint(bodies, last) : undefined;
 	return (
 		<div className={colors} data-health-person-page={person.name}>
@@ -119,11 +126,28 @@ function Page({ family, person, now, isMine, onEdit, range, onRange, weighIns }:
 							</div>
 						)}
 						<div className={styles.columns}>
-							{body === undefined ? null : (
+							{body === undefined && !isInSocks ? null : (
 								<section>
-									<RowHeading>{hasLastBody ? t("bodyValues") : t("bodyValuesThen", body.at)}</RowHeading>
-									<MadeOf body={body} />
-									<ValueList bodies={bodies} now={now} range={range} />
+									{isInSocks ? (
+										<>
+											<RowHeading>{t("bodyValues")}</RowHeading>
+											<BmiAlone bmis={bmis} heightCm={heightCm} now={now} range={range} />
+										</>
+									) : null}
+									{body === undefined ? null : (
+										<>
+											<RowHeading>{hasLastBody ? t("bodyValues") : t("bodyValuesThen", body.at)}</RowHeading>
+											<MadeOf body={body} />
+											<ValueList
+												bmis={bmis}
+												bodies={bodies}
+												heightCm={heightCm}
+												isWithoutBmi={isInSocks}
+												now={now}
+												range={range}
+											/>
+										</>
+									)}
 								</section>
 							)}
 							<section>

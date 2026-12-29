@@ -9,36 +9,52 @@ import { useSentence } from "../../trend/page/use-sentence.ts";
 import { sentenceOf } from "../../trend/sentence.ts";
 import type { Point, Range } from "../../trend/trend.ts";
 import { Pill } from "../../ui/pill.tsx";
-import { type Body, VALUES, type Value } from "../values.ts";
+import { BMI, type Body, VALUES, type Value } from "../values.ts";
+import { BmiRanges } from "./bmi-ranges.tsx";
 import styles from "./body.module.css";
 import { useValueText } from "./use-value-text.ts";
 
 /** What a chart's height shows at least, in moves that count. */
 const LEAST_IN_STEADY = 6;
 
-type Shown = { readonly bodies: readonly Body[]; readonly range: Range; readonly now: EpochMs };
+type Shown = {
+	/** The oldest first, at least one. */
+	readonly bodies: readonly Body[];
+	/** The BMI of each weigh-in, also of those in socks. */
+	readonly bmis: readonly Point[];
+	readonly heightCm: number;
+	readonly range: Range;
+	readonly now: EpochMs;
+};
 
-/** `bodies`: the oldest first, at least one. */
-export function ValueList(shown: Shown) {
+type ListProps = Shown & {
+	/** The BMI stands above, by itself. */
+	readonly isWithoutBmi: boolean;
+};
+
+export function ValueList({ isWithoutBmi, ...shown }: ListProps) {
 	const { t } = useMessages(messages);
 	const [open, setOpen] = useState<Value["name"]>();
 	const [all, setAll] = useState(false);
+	const values = isWithoutBmi ? VALUES.filter((value) => value !== BMI) : VALUES;
 	return (
 		<>
 			<RowList>
-				{VALUES.filter(({ first }) => first || all).map((value) => (
-					<ValueRow
-						key={value.name}
-						{...shown}
-						isOpen={open === value.name}
-						onPress={() => setOpen(open === value.name ? undefined : value.name)}
-						value={value}
-					/>
-				))}
+				{values
+					.filter(({ first }) => first || all)
+					.map((value) => (
+						<ValueRow
+							key={value.name}
+							{...shown}
+							isOpen={open === value.name}
+							onPress={() => setOpen(open === value.name ? undefined : value.name)}
+							value={value}
+						/>
+					))}
 			</RowList>
 			<div className={styles.foot}>
 				<Pill isOpen={all} name="all-values" onPress={() => setAll(!all)} tone="soft">
-					{all ? t("fewerValues") : t("allValues", VALUES.length)}
+					{all ? t("fewerValues") : t("allValues", values.length)}
 				</Pill>
 			</div>
 			{all ? <RowNote>{t("estimates")}</RowNote> : null}
@@ -46,20 +62,33 @@ export function ValueList(shown: Shown) {
 	);
 }
 
+/** What is there of a body without bare feet. */
+export function BmiAlone(shown: Omit<Shown, "bodies">) {
+	const [isOpen, setOpen] = useState(false);
+	return (
+		<RowList>
+			<ValueRow {...shown} bodies={[]} isOpen={isOpen} onPress={() => setOpen(!isOpen)} value={BMI} />
+		</RowList>
+	);
+}
+
 type RowProps = Shown & { readonly value: Value; readonly isOpen: boolean; readonly onPress: () => void };
 
-function ValueRow({ value, bodies, range, now, isOpen, onPress }: RowProps) {
+function ValueRow({ value, bodies, bmis, heightCm, range, now, isOpen, onPress }: RowProps) {
 	const { t } = useMessages(messages);
 	const text = useValueText();
+	const [read, setRead] = useState<Point>();
 	const points = useMemo(
 		() =>
-			bodies.flatMap((body): Point[] => {
-				const number = value.of(body);
-				return number === null ? [] : [{ at: body.at, value: number }];
-			}),
-		[bodies, value],
+			value === BMI
+				? bmis
+				: bodies.flatMap((body): Point[] => {
+						const number = value.of(body);
+						return number === null ? [] : [{ at: body.at, value: number }];
+					}),
+		[bodies, bmis, value],
 	);
-	const last = bodies.findLast((body) => value.of(body) !== null);
+	const last = points.at(-1);
 	if (last === undefined) return null;
 	const hasTrend = value.trendless !== true && points.length > 1;
 	const { note } = value;
@@ -79,26 +108,36 @@ function ValueRow({ value, bodies, range, now, isOpen, onPress }: RowProps) {
 						/>
 					) : null}
 				</span>
-				<span className={styles.said}>{text.whole(value, last)}</span>
+				<span className={styles.said}>
+					{value.mass === undefined ? text.plain(value, last.value) : text.whole(value, bodies.at(-1)!)}
+				</span>
 				{!opens ? null : isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
 			</button>
 			{isOpen && opens ? (
 				<div className={styles.opened}>
-					{hasTrend ? <ValueChart now={now} points={points} range={range} value={value} /> : null}
+					{hasTrend ? (
+						<ValueChart now={now} onRead={setRead} points={points} range={range} read={read} value={value} />
+					) : null}
 					{note === undefined ? null : <p className={styles.quiet}>{t(note)}</p>}
+					{value === BMI ? <BmiRanges bmi={(read ?? last).value} heightCm={heightCm} /> : null}
 				</div>
 			) : null}
 		</li>
 	);
 }
 
-type ChartProps = Omit<Shown, "bodies"> & { readonly value: Value; readonly points: readonly Point[] };
+type ChartProps = Pick<Shown, "range" | "now"> & {
+	readonly value: Value;
+	readonly points: readonly Point[];
+	/** The one being read. */
+	readonly read: Point | undefined;
+	readonly onRead: (point: Point | undefined) => void;
+};
 
-function ValueChart({ value, points, range, now }: ChartProps) {
+function ValueChart({ value, points, range, now, read, onRead }: ChartProps) {
 	const { t } = useMessages(messages);
 	const text = useValueText();
 	const sentence = useSentence();
-	const [read, setRead] = useState<Point>();
 	const unit = (number: number) => text.plain(value, number);
 	const said = sentence(sentenceOf(points, range, value.steady, now), value.unit);
 	return (
@@ -117,7 +156,7 @@ function ValueChart({ value, points, range, now }: ChartProps) {
 				label={t("valueChart", t(value.name), said)}
 				least={value.steady * LEAST_IN_STEADY}
 				now={now}
-				onRead={setRead}
+				onRead={onRead}
 				points={points}
 				range={range}
 				read={read}

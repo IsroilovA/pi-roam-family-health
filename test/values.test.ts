@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { epochOf } from "@earendil-works/pi-roam/v1";
 import { barefootHint } from "../body/barefoot.ts";
+import { bmiRangeOf, placeOnRuler, weightAt } from "../body/bmi.ts";
 import { type Body, bodyOf, buildOf, VALUES } from "../body/values.ts";
+import { bmiOf } from "../body/xiaomi.ts";
 import { dayHere, type Person, type PersonId } from "../people/person.ts";
 import type { WeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
 import golden from "./body-golden.json" with { type: "json" };
@@ -60,6 +62,25 @@ describe("the values of a weigh-in", () => {
 	it("need both impedances", () => {
 		assert.equal(body({ z50: null }), undefined);
 		assert.equal(body({ z250: null }), undefined);
+	});
+});
+
+describe("the BMI", () => {
+	it("is in the range it is shown in, whose end is the next one's start", () => {
+		const names = [18.4, 18.5, 24.9, 25, 30, 60].map((bmi) => bmiRangeOf(bmi).name);
+		assert.deepEqual(names, ["underweight", "healthyWeight", "healthyWeight", "overweight", "obese", "obese"]);
+		assert.equal(bmiRangeOf(bmiOf(79.1, 178)).name, "overweight", "24.96 is shown as 25.0");
+	});
+
+	it("stays on the ruler", () => {
+		assert.deepEqual([9, 15, 25.5, 36, 60].map(placeOnRuler), [0, 0, 0.5, 1, 1]);
+	});
+
+	it("is a weight at someone's height", () => {
+		assert.deepEqual(
+			[18.5, 25, 30].map((bmi) => Math.round(weightAt(bmi, 178))),
+			[59, 79, 95],
+		);
 	});
 });
 

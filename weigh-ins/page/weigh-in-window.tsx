@@ -4,8 +4,9 @@ import { Button } from "@earendil-works/elanor-react";
 import { ExpandMoreIcon, MonitoringIcon, RowSheet, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { MadeOf } from "../../body/page/made-of.tsx";
-import { ValueGrid } from "../../body/page/value-grid.tsx";
+import { BmiGrid, ValueGrid } from "../../body/page/value-grid.tsx";
 import { type Body, bodyOf, buildOf } from "../../body/values.ts";
+import { bmiOf } from "../../body/xiaomi.ts";
 import { messages } from "../../messages.ts";
 import { AddPerson } from "../../people/page/add-person.tsx";
 import { HeightWheel } from "../../people/page/details-fields.tsx";
@@ -66,7 +67,10 @@ export function WeighInWindow({ family, weighIn, onClose }: Props) {
 						{owner === undefined ? (
 							<Guest onKeep={correct && setKeeping} weighIn={weighIn} />
 						) : body === undefined ? (
-							<p>{t("onlyWeight")}</p>
+							<>
+								<p>{t("onlyWeight")}</p>
+								<BmiGrid bmi={bmiOf(weighIn.weight / 10, owner.heightCm)} />
+							</>
 						) : (
 							<BodyValues body={body} />
 						)}

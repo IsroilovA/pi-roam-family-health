@@ -14,6 +14,7 @@ import {
 	type Viewport,
 } from "@earendil-works/pi-roam/v1/testing";
 import { bodyOf, buildOf } from "../body/values.ts";
+import { bmiOf } from "../body/xiaomi.ts";
 import { dayHere } from "../people/person.ts";
 import { healthPlugin } from "../plugin.ts";
 import { piOf } from "./family-server.ts";
@@ -40,6 +41,7 @@ import {
 } from "./page-tools.ts";
 import { ANNES, BAREFOOT, BAREFOOT_SECOND, BENS } from "./real-packets.ts";
 
+const NORAS_HEIGHT = 168;
 const NARROW: Viewport = { ...PHONE, width: 360 };
 
 let page: OpenedPage;
@@ -379,42 +381,77 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 			assert.deepEqual(await seen(), [true]);
 		});
 
-		it("is the weigh-in under a finger that moves sideways, and nothing for one that scrolls", async () => {
+		it("is the weigh-in under a finger that moves sideways along the trend, its BMI too, and nothing elsewhere", async () => {
 			const { browser } = page;
 			await asNora();
-			const large = `${element("[data-health-weight] > [aria-hidden]")}.textContent`;
+			const large = `${element("[data-health-weight] > [aria-hidden]")}.textContent + " " + ${bmi}`;
 			const touch = (type: string, x?: number, y?: number) =>
 				browser.call("Input.dispatchTouchEvent", { type, touchPoints: x === undefined ? [] : [{ x, y }] });
 			await watch(large);
-			await touch("touchStart", 200, 420);
-			for (const y of [410, 390, 360, 330]) await touch("touchMove", 202, y);
+			for (const name of ["weight", "bmi"]) {
+				const { x, y } = await placeOf(at(name));
+				await touch("touchStart", x, y);
+				// To the right would open Pi's menu.
+				for (const by of [15, 30, 60]) await touch("touchMove", x - by, y);
+				await touch("touchEnd");
+				await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+			}
 			assert.equal((await seen()).length, 1);
-			await touch("touchEnd");
-			await browser.evaluate("window.scrollTo(0, 0)");
 
+			const { y: line } = await placeOf(at("trend=weight"));
 			await watch(large);
-			await touch("touchStart", 330, 420);
-			for (const x of [315, 300, 290, 280, 270]) await touch("touchMove", x, 421);
+			await touch("touchStart", 330, line);
+			for (const x of [315, 300, 290, 280, 270]) await touch("touchMove", x, line + 1);
 			const read = await seen();
 			assert.ok(read.length > 2);
 			await touch("touchEnd");
+			await watch(large);
+			await touch("touchStart", 200, line);
+			for (const up of [10, 30, 60, 90]) await touch("touchMove", 202, line - up);
+			await touch("touchEnd");
+			assert.deepEqual(await seen(), [read[0]], "back to the latest, which scrolling leaves");
 			await click(page, "older");
-			const weighed = (await all("row")).map((kg): unknown => `${Number(kg).toFixed(1)}kg`);
+			const weighed = (await all("row")).map(
+				(kg): unknown => `${Number(kg).toFixed(1)}kg ${bmiOf(Number(kg), NORAS_HEIGHT)}`,
+			);
 			assert.deepEqual(
 				read.filter((one) => !weighed.includes(one)),
 				[],
 			);
 		});
 
-		it("is who steps on, also while an older one is read, here by the keys", async () => {
+		it("is who steps on, also while an older one is read, here by the keys, and the BMI runs there", async () => {
 			const { browser } = page;
 			const { secret } = await asNora();
 			const before = await weight();
 			await browser.evaluate(`${element(at("trend=weight"))}.focus()`);
 			await browser.call("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft" });
 			await browser.wait(`${element(at("weight"))}.dataset.healthWeight !== "${before}"`);
-			await stepOn(page, secret, { weightKg: 62.1 });
-			await there(page, "weight='62.1'");
+			await watch(bmi);
+			await stepOn(page, secret, { weightKg: 60.1 });
+			await click(page, "its-me");
+			await there(page, "weight='60.1'");
+			await browser.wait(`${bmi} === "${bmiOf(60.1, NORAS_HEIGHT)}"`);
+			assert.ok((await seen()).length > 4);
+		});
+
+		it("has the BMI in socks too, with its ranges", async () => {
+			const { browser } = page;
+			const socks = { sex: "female", bornOn: "2016-06-21", heightCm: 140, name: "Zoe", weightKg: 30 } as const;
+			const { weightKg, name, ...details } = socks;
+			const family = await withFamily(page, undefined, []);
+			await elsewhere(page, (store, ctx) =>
+				store.addPerson({ family: family.family, account: page.as.person, name, details, color: 5 }, ctx),
+			);
+			await page.open(family.address);
+			await there(page, "weight-card");
+			await stepOn(page, family.secret, { weightKg });
+			await browser.wait(`${bmi} === "15.3"`);
+			await browser.click(`${at("value=bmi")} button`);
+			await there(page, "bmi-range=underweight][aria-current");
+			await click(page, "row");
+			await there(page, "weigh-in] [data-health-values");
+			assert.deepEqual(await texts("[data-health-weigh-in] [data-health-values] dd"), ["15.3"]);
 		});
 
 		it("fits a narrow phone in Uzbek, the widest", async () => {
@@ -690,6 +727,7 @@ const all = (name: string) =>
 	page.browser.evaluate<string[]>(
 		`[...document.querySelectorAll("${at(name)}")].map((one) => one.getAttribute("data-health-${name}"))`,
 	);
+const bmi = `${element(at("bmi"))}?.dataset.healthBmi`;
 /** The large one, in kg. */
 const weight = () => page.browser.evaluate<string>(`${element(at("weight"))}.dataset.healthWeight`);
 

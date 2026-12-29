@@ -1,3 +1,16 @@
+## [0.1.1]
+
+### Added
+
+- The BMI on everyone's weight card: a ruler of its four ranges, with what they weigh at the person's height. It moves with
+  the trend and when they step on.
+- The four ranges by name, under BMI in the body values.
+- The BMI after a weigh-in in socks.
+
+### Changed
+
+- Only the trend's line is read by touch or mouse, no longer the whole card.
+
 ## [0.1.0]
 
 ### Added
