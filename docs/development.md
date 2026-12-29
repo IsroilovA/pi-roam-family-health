@@ -6,6 +6,7 @@ npm run format
 npm run check
 npm test
 npm run test:page   # in a real browser; CHROMIUM_BIN names one it doesn't find
+npm run pictures    # of every screen, to look at; `-- uz 360` for some of them
 ```
 
 What it does and why: [design.md](design.md). What the board and the plugin say to each other:
@@ -26,6 +27,15 @@ One a feature, its screens in its `page/`:
 | `ui/` | What a page is made of, where Pi has none |
 | `messages/` | The texts, in each language |
 | `board/` | The board's program |
+
+## Tests
+
+A rule is tested once, where it is cheapest: as a function (`body`, `drawing`, `matching`, `messages`, `page-of`, `reading`,
+`trend`, `values`), or on a real Pi without a page (`people`, `route-saving`, `scale`, `weigh-ins`). `page.test.ts` has only
+what needs the page: a press, what moves, empties or fits, and the way from page to page. Each case starts from a made-up
+family (`page-tools.ts`), and waits for what it needs, never for a time.
+
+Whether a text is missing in a language, the types say: `npm run check`.
 
 ## Without a scale
 
