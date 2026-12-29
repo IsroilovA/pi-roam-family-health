@@ -6,6 +6,10 @@
 		"pi-roam-plugin"
 	],
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/IsroilovA/pi-roam-family-health.git"
+	},
 	"type": "module",
 	"engines": {
 		"node": ">=26.15.1"

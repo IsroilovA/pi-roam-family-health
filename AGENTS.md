@@ -9,9 +9,8 @@ Build it the way Pi's own plugins are built: when unsure, see how a built-in one
   change it with the code.
 - **Texts are short and natural, as said to family.** Explain nothing obvious. No subtitle that adds nothing new and useful
   to its title. When in doubt, leave it out.
-- **Nothing is released yet:** what is saved and every contract change freely, under version 1 and without a migration. From
-  the first release on, the owner's family has its weigh-ins here, and they must survive every change (Pi's docs: `pi:data`).
-  Then change this line.
+- **It is released, and the owner's family has its weigh-ins here:** they must survive every change. Whatever is saved changes
+  only by a new version with a migration and a test that opens the old store (Pi's docs: `pi:data`).
 - **`docs/board-packets.md` is the contract with the board.** Change it first, then `scale/` and `board/`.
 - **No real key, secret, address or measurement** in git, tests, logs, pictures or a report. Test packets come from
   xiaomi-ble or are made.
