@@ -232,9 +232,9 @@ describe("the overview", () => {
 		assert.deepEqual(of([]).people[0]?.trend, { kind: "never", words: en.never });
 	});
 
-	it("says whose an unanswered one could be, the nearest first", () => {
+	it("says whose an unassigned one could be, the nearest first", () => {
 		const asked = [weighed("2026-07-15T07:00+05:00", 62.9, { person: null })];
-		const couldBe = (nora: readonly WeighIn[]) => of(nora, asked).unanswered[0]?.couldBe.map(({ name }) => name);
+		const couldBe = (nora: readonly WeighIn[]) => of(nora, asked).unassigned[0]?.couldBe.map(({ name }) => name);
 		assert.deepEqual(couldBe([weighed("2026-07-14T07:00+05:00", 62.4)]), ["Nora"]);
 		assert.deepEqual(couldBe([weighed("2026-07-14T07:00+05:00", 70)]), []);
 		assert.deepEqual(couldBe([]), ["Nora"], "who never weighed could be anyone");

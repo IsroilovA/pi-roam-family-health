@@ -1,5 +1,5 @@
 // The page's body values (`body/values.ts`) as agents get them: a field each, with its unit in its name.
-import { num, obj, opt, type Static } from "@earendil-works/pi-roam/v1";
+import { described, num, obj, opt, type Static } from "@earendil-works/pi-roam/v1";
 import { type Body, VALUES } from "../body/values.ts";
 import type { Unit } from "../trend/trend.ts";
 
@@ -18,8 +18,13 @@ const FIELDS = VALUES.flatMap(({ name, unit, of, mass }) => [
 	...(mass === undefined ? [] : [{ field: `${name}Kg`, unit: "kg" as const, of: mass }]),
 ]);
 
+/** What a name doesn't say. */
+const NOTES: Readonly<Record<string, string>> = { visceralFatLevel: "1 to 59", idealWeightKg: "From height alone" };
+
 /** One that wasn't measured, such as a pulse, isn't there. */
-export const BODY_VALUES = Object.fromEntries(FIELDS.map(({ field }) => [field, opt(num())])) as unknown as Record<
+export const BODY_VALUES = Object.fromEntries(
+	FIELDS.map(({ field }) => [field, opt(NOTES[field] === undefined ? num() : described(num(), NOTES[field]))]),
+) as unknown as Record<
 	string,
 	// Cast: a field that is left out is no value of undefined, as TypeScript has it for fields known by no name.
 	ReturnType<typeof num>

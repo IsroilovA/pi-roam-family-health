@@ -50,12 +50,7 @@ export function familyTools(host: FacetHost<PiRoamPrincipal>, self: FacetSelf): 
 		});
 	});
 	switchesTools(self, HealthToolsKind, {
-		description:
-			"Family Health: what everyone in this family weighs, their body values and trends, and whose a weigh-in is.",
-		instructions:
-			"Body values are Xiaomi's estimates: give no medical advice. Speak of weight kindly and without judging: " +
-			"nobody has said what they want to weigh. `visceralFatLevel` goes from 1 to 59; `idealWeightKg` is Xiaomi's, " +
-			"from height alone.",
+		description: "Family Health: everyone's weigh-ins, body values and trends.",
 		names: HEALTH_TOOLS,
 		seed: "Family Health",
 	});

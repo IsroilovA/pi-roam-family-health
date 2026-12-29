@@ -31,8 +31,8 @@ const Trend = obj({
 	over: opt(obj({ count: int(), unit: oneOf("day", "week", "month", "year") })),
 });
 
-/** How many of the unanswered are told. */
-export const MOST_UNANSWERED = 20;
+/** How many of the unassigned are told. */
+export const MOST_UNASSIGNED = 20;
 
 export const Overview = obj({
 	now: str(),
@@ -50,7 +50,7 @@ export const Overview = obj({
 			trend: Trend,
 		}),
 	),
-	unanswered: described(
+	unassigned: described(
 		arr(
 			obj({
 				weighIn: WeighInId,
@@ -59,7 +59,7 @@ export const Overview = obj({
 				couldBe: described(arr(obj({ person: PersonId, name: str() })), "By weight, the likeliest first"),
 			}),
 		),
-		`Nobody has said yet whose these are. The latest first, at most ${MOST_UNANSWERED}`,
+		`The latest first, at most ${MOST_UNASSIGNED}`,
 	),
 });
 export type Overview = Static<typeof Overview>;
@@ -101,7 +101,7 @@ export function overviewOf({ people, asked, now, timeZone, say }: Seen): Overvie
 				trend: trendOf(weighIns, now, say),
 			};
 		}),
-		unanswered: asked.map((weighIn) => ({
+		unassigned: asked.map((weighIn) => ({
 			...weighed(weighIn, timeZone),
 			couldBe: nearestFirst(possible(known, weighIn.weight), weighIn.weight).map(({ person, name }) => ({
 				person,

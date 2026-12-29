@@ -27,8 +27,8 @@ export const MOST_ROWS = 100;
 
 export const ASKED_HISTORY = {
 	person: described(PersonId, "From `family`"),
-	from: opt(described(Day, "The first day, as 2026-07-14. Left out: from the first weigh-in")),
-	to: opt(described(Day, "The last day, included. Left out: today")),
+	from: opt(described(Day, "First day, like 2026-07-14. Default: the first weigh-in")),
+	to: opt(described(Day, "Last day. Default: today")),
 	by: oneOf("weigh-in", "week", "month"),
 };
 const AskedHistory = obj(ASKED_HISTORY);

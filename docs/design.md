@@ -143,7 +143,7 @@ family are who asks them.
 - **Switched off** in Pi's own "Agent tools", one switch a tool, for all of Pi or a place. The app has no setting for it. They
   are on from the start, as help that must be looked for first is none.
 - **Days and times** are in the family's time zone, which each answer names, and so is someone's age on a day.
-- **Kindly:** the agents are told that the values are Xiaomi's estimates, to give no medical advice, and not to judge.
+- **Told only what they can't know:** no rules of conduct, as a good model needs none.
 
 The server decides at each call, by the tick `use` in `family/family.ts`.
 

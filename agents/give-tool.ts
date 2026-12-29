@@ -8,13 +8,11 @@ import { type AtFamily, nameOf } from "./at-family.ts";
 export const giveTool = (atFamily: AtFamily) =>
 	defineTool({
 		name: nameOf("give"),
-		description:
-			"Says whose a weigh-in is, or moves it to someone else, only once a person has told you so: never by your own " +
-			"guess, however likely. If they could mean more than one weigh-in, ask which.",
+		description: "Sets whose a weigh-in is. Only when a person says so; if it's unclear which one, ask.",
 		parameters: obj({
 			weighIn: described(WeighInId, "From `family` or `history`"),
-			was: described(Whose, "Whose it was when you read it: a `person`, or null for an unanswered one"),
-			person: described(PersonId, "Whose it is, from `family`"),
+			was: described(Whose, "Whose it is now, or null"),
+			person: described(PersonId, "From `family`"),
 		}),
 		structuredOutputSchema: obj({}),
 		execute: async (given, _api, context) => {

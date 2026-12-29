@@ -8,8 +8,8 @@ export const familyTool = (atFamily: AtFamily) =>
 	defineTool({
 		name: nameOf("family"),
 		description:
-			"Everyone in the family with their latest weigh-in, body values and trend, and the weigh-ins still unanswered. " +
-			"Who asks you is the one whose `account` is the `person` in their <sender>; if nobody is, ask who they are.",
+			"Everyone's latest weigh-in, body values and trend, and weigh-ins nobody has claimed. The asker is the one whose " +
+			"`account` is their <sender>'s `person`.",
 		parameters: obj({}),
 		structuredOutputSchema: Overview,
 		replay: "safe",

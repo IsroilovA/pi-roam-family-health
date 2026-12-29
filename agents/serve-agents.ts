@@ -16,7 +16,7 @@ import { peopleNow } from "../people/serve-people.ts";
 import { ScaleSettings } from "../scale/settings.ts";
 import type { WeighIn } from "../weigh-ins/weigh-in.ts";
 import { type AskedHistory, type HistoryAnswer, historyOf } from "./history.ts";
-import { MOST_UNANSWERED, type Overview, overviewOf } from "./overview.ts";
+import { MOST_UNASSIGNED, type Overview, overviewOf } from "./overview.ts";
 
 const NO_TRANSLATIONS: TranslationIndex = { catalogs: new Map(), own: new Map(), locales: [] };
 /** Agents read English and answer in the person's language. */
@@ -31,7 +31,7 @@ export async function overview(family: FamilyId, ctx: Ctx<PiRoamPrincipal>): Pro
 		people: await Promise.all(
 			people.map(async (person) => ({ person, weighIns: await allOf(family, person.person, ctx) })),
 		),
-		asked: (await weighIns.asked.page({ family }, MOST_UNANSWERED, ctx)).items,
+		asked: (await weighIns.asked.page({ family }, MOST_UNASSIGNED, ctx)).items,
 		now: epochNow(),
 		timeZone: await timeZoneOf(family, ctx),
 		say: inEnglish,

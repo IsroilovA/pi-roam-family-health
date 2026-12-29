@@ -7,9 +7,7 @@ import { ASKED_HISTORY, HistoryAnswer, MOST_ROWS } from "./history.ts";
 export const historyTool = (atFamily: AtFamily) =>
 	defineTool({
 		name: nameOf("history"),
-		description:
-			"One person's weigh-ins, the oldest first: each, or the averages of weeks or months. At most " +
-			`${MOST_ROWS} rows. A weight moves by a kilo from day to day: compare weeks or months, not two days.`,
+		description: `One person's weigh-ins, or their weekly or monthly averages. At most ${MOST_ROWS} rows.`,
 		parameters: obj(ASKED_HISTORY),
 		structuredOutputSchema: HistoryAnswer,
 		replay: "safe",

@@ -115,13 +115,13 @@ const OWN = ["make", "config", "switch"];
 const ALL = ["family", "history", "give", ...OWN];
 
 /** A weigh-in of `kg` nobody could be told of. */
-const unanswered = async (kg: number) => {
+const unassigned = async (kg: number) => {
 	const at = epochOf(epochNow() - 60_000);
 	const measurement = { kind: "weight", scaleTime: at, slot: 1, weight: kg * 10, pulse: null, z50: null } as const;
 	await asServer(async (ctx) =>
 		(await ctx.get(FamilyStore, {})).take({ family, heard: [{ heardAt: at, measurement }] }, ctx),
 	);
-	return (await overview()).unanswered[0]!;
+	return (await overview()).unassigned[0]!;
 };
 const ownerOf = (weighIn: string) =>
 	asServer(async (ctx) => {
@@ -139,8 +139,7 @@ describe("the tools", () => {
 	it("are documented whole in one look", async () => {
 		const text = await reads(`return await api("${SPACE}__tools")`);
 		assert.ok(!text.includes("…"), "past Pi's limit it shows first sentences alone");
-		assert.match(text, /never by your own guess/);
-		assert.match(text, /no medical advice/);
+		assert.match(text, /Only when a person says so/);
 	});
 
 	it("tell of everyone, and which one asks", async () => {
@@ -188,7 +187,7 @@ describe("the tools", () => {
 	});
 
 	it("give a weigh-in to whom a person said, and move it", async () => {
-		const { weighIn, couldBe } = await unanswered(60.5);
+		const { weighIn, couldBe } = await unassigned(60.5);
 		assert.deepEqual(couldBe.map(({ name }) => name).toSorted(), ["Mia", "Nora"]);
 		const [nora, mia] = [people.get("Nora")!, people.get("Mia")!];
 		await run(`return await ${TOOLS}give({ weighIn: "${weighIn}", was: null, person: "${mia}" })`);
@@ -198,7 +197,7 @@ describe("the tools", () => {
 	});
 
 	it("take the first of two answers at once, and tell the other", async () => {
-		const { weighIn } = await unanswered(60.5);
+		const { weighIn } = await unassigned(60.5);
 		const give = (name: string) =>
 			`${TOOLS}give({ weighIn: "${weighIn}", was: null, person: "${people.get(name)}" })`;
 		const said = await run<{ status: string; reason?: string }[]>(
