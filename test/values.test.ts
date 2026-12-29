@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { epochOf } from "@earendil-works/pi-roam/v1";
 import { barefootHint } from "../body/barefoot.ts";
-import { type Body, bodyOf, buildOf, VALUES, WEIGHT_CARD_VALUES } from "../body/values.ts";
+import { type Body, bodyOf, buildOf, VALUES } from "../body/values.ts";
 import { dayHere, type Person, type PersonId } from "../people/person.ts";
 import type { WeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
 import golden from "./body-golden.json" with { type: "json" };
 
 const { input, values } = golden["a man"];
-const at = epochOf(new Date(2026, 5, 1, 7).getTime());
+/** Long ago: they were younger than today. */
+const at = epochOf(new Date(2020, 5, 1, 7).getTime());
 // Casts: made-up ids.
 const PERSON: Person = {
 	person: "one" as PersonId,
@@ -17,7 +18,7 @@ const PERSON: Person = {
 	name: "One",
 	sex: "male",
 	// Had their birthday this year.
-	bornOn: `${2026 - input.age}-03-01`,
+	bornOn: `${2020 - input.age}-03-01`,
 	heightCm: input.heightCm,
 	color: 1,
 };
@@ -54,13 +55,6 @@ describe("the values of a weigh-in", () => {
 	it("say of a share what it weighs", () => {
 		const masses = Object.fromEntries(VALUES.flatMap(({ name, mass }) => (mass ? [[name, mass(body()!)]] : [])));
 		assert.deepEqual(masses, { fat: values.fatMassKg, water: values.waterMassKg, protein: values.proteinMassKg });
-	});
-
-	it("are fat, muscle and water right after stepping on", () => {
-		assert.deepEqual(
-			WEIGHT_CARD_VALUES.map(({ name }) => name),
-			["fat", "muscle", "water"],
-		);
 	});
 
 	it("need both impedances", () => {

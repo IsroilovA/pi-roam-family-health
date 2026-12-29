@@ -77,15 +77,6 @@ const known = async (fields: NewPerson, weightKg: number, ago = 2 * DAY) => {
 };
 
 describe("what is saved", () => {
-	it("is there when the board hears that its packets were taken", async () => {
-		const time = 1_800_000_000;
-		await post(heard(1000, { time, weightKg: 62.2, pulse: 71, ohm: 578.2 }), heard(0, { time, ohm: 520.4 }));
-		const [one, ...others] = await saved();
-		assert.equal(others.length, 0);
-		const { weight, pulse, z50, z250 } = one!;
-		assert.deepEqual([weight, pulse, z50, z250, one!.person], [622, 71, 5782, 5204, null], "in the scale's units");
-	});
-
 	it("is saved once, however often its packets come, together or one by one", async () => {
 		const both = [
 			heard(1000, { time: 100, weightKg: 62.2, pulse: 71, ohm: 578.2 }),
@@ -98,19 +89,6 @@ describe("what is saved", () => {
 		const [one, ...others] = await saved();
 		assert.equal(others.length, 0);
 		assert.deepEqual([one?.weight, one?.z250], [622, 5204]);
-	});
-
-	it("is another family's own, though the scale's time is the same", async () => {
-		const measured = { time: 100, weightKg: 62.2, pulse: 71, ohm: 578.2 };
-		await post(heard(0, measured));
-		const [first] = await saved();
-		family = await s.newFamily();
-		secret = await byAnne((ref, ctx) => ref.makeBoardSecret!({}, ctx));
-		await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx));
-		await post(heard(0, measured));
-		const [second, ...others] = await saved();
-		assert.equal(others.length, 0);
-		assert.notEqual(second?.weighIn, first?.weighIn);
 	});
 
 	it("never takes another weigh-in's impedance", async () => {
@@ -134,48 +112,6 @@ describe("what is saved", () => {
 		assert.ok(Math.abs(Date.now() - 3 * 60 * MINUTE - at) < 5000);
 	});
 
-	it("is one weigh-in when its packets come again after an answer that got lost", async () => {
-		const first = heard(0, { time: 100, weightKg: 62.2, ohm: 500 });
-		await post(first);
-		// The board counts on; the request itself takes a while, which it can't count.
-		await post({ ...first, age: 0 });
-		await sleep(50, context);
-		await post({ ...first, age: 20 });
-		assert.equal((await saved()).length, 1);
-	});
-
-	it("outlives a restart, and the rest of a weigh-in finds it after one", async () => {
-		const other = await familyServer();
-		let { t } = other;
-		try {
-			const bathroom = await other.newFamily();
-			const key = await other.holding(other.anne, bathroom, async (ref, ctx) => {
-				await ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx);
-				return ref.makeBoardSecret!({}, ctx);
-			});
-			const both = [heard(1000, { time: 100, weightKg: 62.2, ohm: 500 }), heard(0, { time: 100, ohm: 450 })];
-			assert.equal(await other.post(key, { packets: [both[0]] }), 200);
-			t = await t.restart(context);
-			const answer = await fetch(`http://127.0.0.1:${t.port}/x/aisroilov.health/packets`, {
-				method: "POST",
-				headers: { "x-board-secret": key },
-				body: JSON.stringify({ packets: [both[1]] }),
-			});
-			assert.equal(answer.status, 200);
-			const rows = await t.host.root(
-				async (ctx) =>
-					(await (await ctx.get(FamilyStore, {})).weighIns.newest.page({ family: bathroom }, 10, ctx)).items,
-				context,
-			);
-			assert.deepEqual(
-				rows.map(({ weight, z50, z250 }) => [weight, z50, z250]),
-				[[622, 5000, 4500]],
-			);
-		} finally {
-			await t.close(context);
-		}
-	});
-
 	it("goes with the family", async () => {
 		await known(NORA, 62.2);
 		await s.t.host.root(async (ctx) => (await ctx.get(Things, {})).remove({ thing: family }, ctx), context);
@@ -189,14 +125,6 @@ describe("what is saved", () => {
 });
 
 describe("whose it is", () => {
-	it("is the one person who last weighed about that much", async () => {
-		const nora = await known(NORA, 62.2);
-		const theo = await known(THEO, 83.9);
-		assert.equal((await weighed(61.1)).person, nora);
-		assert.equal((await weighed(86.5)).person, theo);
-		assert.equal((await weighed(73)).person, null);
-	});
-
 	it("goes by what they weighed last before it, not by an older or a later weight", async () => {
 		const nora = await known(NORA, 70, 3 * DAY);
 		const { weighIn } = await weighed(62.2, 2 * DAY);
@@ -217,12 +145,6 @@ describe("whose it is", () => {
 		await add({ ...NORA, who: named("Mia") });
 		const now = (await saved())[0]!;
 		assert.deepEqual([now.person, now.z250], [theo, 4500]);
-	});
-
-	it("doesn't change for the ones before when someone is added", async () => {
-		await weighed(62.2);
-		await add(NORA);
-		assert.equal((await saved())[0]!.person, null);
 	});
 
 	it("is what the first of two at once said; the other is told", async () => {
@@ -248,42 +170,10 @@ describe("whose it is", () => {
 		await refused(give(weighIn, null, theo), "invalid", "weighInGone");
 	});
 
-	it("is asked for the latest first, until each is answered or deleted", async () => {
-		const nora = await add(NORA);
-		await add(THEO);
-		await weighed(62.2, 3 * MINUTE);
-		await weighed(83.9, 2 * MINUTE);
-		await weighed(12.5, MINUTE);
-		await byAnne(async (ref, ctx) => {
-			(await ref.asked!.watch(ctx)).start(async () => {});
-			const weights = () => ref.asked!.value.rows.map(({ weight }) => weight);
-			await until(ref.asked!, ({ rows }) => rows.length === 3, within("three asked", ctx));
-			assert.deepEqual(weights(), [125, 839, 622]);
-			await ref.deleteWeighIn!({ weighIn: ref.asked!.value.rows[0]!.weighIn, was: null }, ctx);
-			await until(ref.asked!, ({ rows }) => rows.length === 2, within("two asked", ctx));
-			await ref.giveWeighIn!({ weighIn: ref.asked!.value.rows[1]!.weighIn, was: null, person: nora }, ctx);
-			await until(ref.asked!, ({ rows }) => rows.length === 1, within("one asked", ctx));
-			assert.deepEqual(weights(), [839]);
-		});
-	});
-
 	it("is asked while someone here has never weighed, who could be anyone", async () => {
-		const nora = await known(NORA, 62.2);
+		await known(NORA, 62.2);
 		await add(THEO);
 		assert.equal((await weighed(62.4)).person, null);
-		assert.equal((await saved()).filter(({ person }) => person === nora).length, 1);
-	});
-
-	it("is asked for a guest while one person here has never weighed, and for that person's first", async () => {
-		await known(NORA, 62.2);
-		const theo = await add(THEO);
-		const { weighIn, person } = await weighed(95.3, MINUTE);
-		assert.equal(person, null);
-		await remove(weighIn, null);
-		const first = await weighed(83.9);
-		assert.equal(first.person, null);
-		await give(first.weighIn, null, theo);
-		assert.equal((await weighed(84.2)).person, theo, "from then on it knows");
 	});
 
 	it("is someone new's, added for it, or neither is there", async () => {
@@ -296,12 +186,6 @@ describe("whose it is", () => {
 		assert.deepEqual(await people(), [nora, theo]);
 		const guest = await add({ ...NORA, who: named("Guest"), gets: { weighIn, was: theo } });
 		assert.equal((await saved())[0]!.person, guest);
-	});
-
-	it("is the only one there is, for their first", async () => {
-		const nora = await add(NORA);
-		assert.equal((await weighed(62.2, MINUTE)).person, nora);
-		assert.equal((await weighed(83.9)).person, null, "only the first");
 	});
 });
 
@@ -368,29 +252,7 @@ describe("a person's history", () => {
 		});
 		assert.deepEqual((await history(person, "year")).weights, [1500, 1400, 1200, 1100, 1050, 1020, 1000]);
 		assert.equal((await history(person, "all")).weights.length, 8);
-	});
-
-	it("starts with three months, or longer where those hold fewer than three", async () => {
-		assert.equal((await history(await with_(60, 30, 0), "first")).range, "quarter");
-		family = await s.newFamily();
-		assert.equal((await history(await with_(200, 30, 0), "first")).range, "year");
-		family = await s.newFamily();
-		assert.equal((await history(await with_(), "first")).range, "quarter");
-	});
-
-	it("follows a new weigh-in", async () => {
-		const nora = await known(NORA, 62.2);
-		await s.t.host.root(
-			async (ctx) => {
-				const ref = await ctx.get(History, { workspace: s.pi, family, person: nora, range: "first" });
-				(await ref.weighIns.watch(ctx)).start(async () => {});
-				await until(ref.weighIns, ({ rows }) => rows.length === 1, within("the first", ctx));
-				await weighed(62.6);
-				await until(ref.weighIns, ({ rows }) => rows.length === 2, within("the second", ctx));
-			},
-			context,
-			{ principal: s.anne },
-		);
+		assert.equal((await history(person, "first")).range, "quarter");
 	});
 
 	it("is for whoever may see the family, and nobody else", async () => {

@@ -1,11 +1,8 @@
 // The family's tools as a session's agents have them: through a real worker, a script a case. Where they are, who may
 // what, and that nothing else of a family can be reached from there.
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { after, afterEach, before, beforeEach, describe, it } from "node:test";
-import { fileURLToPath } from "node:url";
 import {
 	type Contract,
 	type Ctx,
@@ -41,11 +38,9 @@ import { FamilyStore } from "../family/store.ts";
 import type { PersonId } from "../people/person.ts";
 import { History } from "../weigh-ins/history.ts";
 import { addMade, FAMILY } from "./made-family.ts";
-import { copyPlugin } from "./plugin-copy.ts";
+import { pluginCopy } from "./plugin-copy.ts";
 
-const PLUGIN = mkdtempSync(join(tmpdir(), "pi-roam-health-plugin-"));
-copyPlugin(fileURLToPath(new URL("../", import.meta.url)), PLUGIN);
-process.on("exit", () => rmSync(PLUGIN, { recursive: true, force: true }));
+const PLUGIN = pluginCopy();
 
 /** As a rented server is: nothing may go by its own time zone. */
 process.env.TZ = "UTC";

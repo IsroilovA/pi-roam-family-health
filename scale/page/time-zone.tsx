@@ -11,6 +11,7 @@ import {
 	SheetFrame,
 	useAction,
 	useMessages,
+	useSheet,
 	useWatch,
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
@@ -21,12 +22,14 @@ import { cityOf } from "../time-zone.ts";
 
 type Props = { readonly setUp: Access<typeof FamilyKind.contract, "setUp"> };
 
+const SHEET = "time-zone";
+
 export const browsersTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 export function TimeZone({ setUp }: Props) {
 	const { t } = useMessages(messages);
 	const timeZone = useWatch(setUp.timeZone);
-	const [isOpen, setOpen] = useState(false);
+	const sheet = useSheet();
 	if (timeZone === undefined) return null;
 	return (
 		<>
@@ -34,11 +37,11 @@ export function TimeZone({ setUp }: Props) {
 				<ValueRow
 					data={{ "data-health-time-zone": timeZone }}
 					label={t("timeZone")}
-					onChoose={() => setOpen(true)}
+					onChoose={() => sheet.open(SHEET)}
 					value={cityOf(timeZone)}
 				/>
 			</RowList>
-			{isOpen ? <Picker current={timeZone} onClose={() => setOpen(false)} setUp={setUp} /> : null}
+			{sheet.isOpen(SHEET) ? <Picker current={timeZone} onClose={sheet.close} setUp={setUp} /> : null}
 		</>
 	);
 }

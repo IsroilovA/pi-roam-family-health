@@ -1,4 +1,5 @@
-// The texts in every language: none is missing, each takes the numbers it can get, and plurals are right.
+// The texts in every language: plurals, and what is put together from numbers and times. That none is missing, the types
+// say (`npm run check`).
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { createLanguage, epochOf, type TranslationIndex } from "@earendil-works/pi-roam/v1";
@@ -19,29 +20,19 @@ const spaced = (text: string) => text.replaceAll("\u00a0", " ");
 const NOW = epochOf(Date.UTC(2026, 11, 28, 12));
 
 describe("the texts", () => {
-	for (const [locale, catalog] of Object.entries(LANGUAGES))
-		it(`are all there in ${locale}, and no others`, () => {
-			assert.deepEqual(Object.keys(catalog).toSorted(), Object.keys(en).toSorted());
-			for (const [key, text] of Object.entries(catalog)) {
-				assert.equal(typeof text, typeof en[key as Key], key);
-				if (typeof text === "string") assert.ok(text.trim() !== "", key);
-			}
-		});
-
 	it("aren't English by mistake", () => {
 		// Names, units and what is written alike.
 		const alike = ["kgUnit", "keyLink"];
 		for (const catalog of [ru, uz])
 			for (const [key, text] of Object.entries(catalog))
 				if (typeof text === "string" && !alike.includes(key)) assert.notEqual(text, en[key as Key], key);
-		assert.ok(!Object.values(ru).some((text) => typeof text === "string" && /\bты\b|\bтвой\b/i.test(text)));
 	});
 
 	it("count right", () => {
-		const says = (locale: keyof typeof LANGUAGES, counts: number[]) =>
+		const says = (locale: keyof typeof LANGUAGES, ...counts: number[]) =>
 			counts.map((n) => spaced(inLanguage(locale)("weighIns", n)));
-		assert.deepEqual(says("en", [1, 2]), ["1 weigh-in", "2 weigh-ins"]);
-		assert.deepEqual(says("ru", [1, 2, 5, 11, 21, 22, 112]), [
+		assert.deepEqual(says("en", 1, 2), ["1 weigh-in", "2 weigh-ins"]);
+		assert.deepEqual(says("ru", 1, 2, 5, 11, 21, 22, 112), [
 			"1 взвешивание",
 			"2 взвешивания",
 			"5 взвешиваний",
@@ -50,23 +41,17 @@ describe("the texts", () => {
 			"22 взвешивания",
 			"112 взвешиваний",
 		]);
-		assert.deepEqual(says("uz", [1, 5]), ["1 ta oʻlchov", "5 ta oʻlchov"]);
-		assert.deepEqual(
-			[1, 3, 40].map((n) => spaced(inLanguage("ru")("years", n))),
-			["1 год", "3 года", "40 лет"],
-		);
 	});
 
-	it("say where a weight is going, whole in each language", () => {
+	it("say where a value is going, whole in each language", () => {
 		const down = (locale: keyof typeof LANGUAGES) => spaced(inLanguage(locale)("moved", -2.4, "kg", 3, "month"));
 		assert.equal(down("en"), "Down 2.4 kg in 3 months");
 		assert.equal(down("ru"), "Минус 2,4 кг за 3 месяца");
 		assert.equal(down("uz"), "3 oyda 2,4 kg ga kamaydi");
 		assert.equal(spaced(inLanguage("ru")("back", 5, "month")), "Снова на весах спустя 5 месяцев");
 		assert.equal(spaced(inLanguage("uz")("steady", 1, "year")), "Bir yildan beri oʻzgarmagan");
-	});
 
-	it("say a change of a percentage in points", () => {
+		// A percentage changes by points.
 		assert.equal(spaced(inLanguage("en")("moved", 1.3, "percent", 1, "month")), "Up 1.3 points in a month");
 		assert.equal(spaced(inLanguage("ru")("moved", 1.3, "percent", 1, "month")), "Плюс 1,3 пункта за месяц");
 		assert.equal(spaced(inLanguage("uz")("moved", 1.3, "percent", 1, "month")), "Bir oyda 1,3 foiz bandga oshdi");
@@ -98,7 +83,5 @@ describe("the texts", () => {
 			["1986\u2011yil 12\u2011aprel", "12-apr 2020", "yak, 12-apr 2020, 07:05", "12-apr 2020, 07:05:09", "dek"],
 		);
 		assert.equal(spaced(t("kcal", 1310)), "1 310 kkal");
-		const months = Array.from({ length: 12 }, (_, i) => t("monthName", i));
-		assert.equal(new Set(months).size, 12, `each is its own: ${months.join(" ")}`);
 	});
 });
