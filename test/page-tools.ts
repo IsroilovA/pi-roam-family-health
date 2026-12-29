@@ -1,9 +1,5 @@
-// The family's page in a real browser, as its tests and `scripts/pictures.ts` open it: the plugin copied for a Pi, made-up
-// families, someone stepping on, and what a hand does on the page.
-import { cpSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
+// The family's page in a real browser, as its tests and `scripts/pictures.ts` open it: made-up families, someone stepping
+// on, and what a hand does on the page.
 import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
@@ -18,22 +14,12 @@ import type { PersonId } from "../people/person.ts";
 import { packet, piOf } from "./family-server.ts";
 import { addMade, FAMILY } from "./made-family.ts";
 import { type Measured, packetData } from "./made-packets.ts";
+import { pluginCopy } from "./plugin-copy.ts";
 import { ANNES } from "./real-packets.ts";
-
-let plugin: string | undefined;
 
 /** A Pi with the plugin, and its page at a phone's size, for its owner or for `as`. */
 export function openHealth(as?: Parameters<typeof openPage>[0]["as"]): Promise<OpenedPage> {
-	if (plugin === undefined) {
-		const copy = mkdtempSync(join(tmpdir(), "pi-roam-health-plugin-"));
-		// Without its development packages: a Pi refuses a plugin folder that holds a Pi itself.
-		const from = fileURLToPath(new URL("../", import.meta.url));
-		const leftOut = ["node_modules", "board", ".git", ".design"].map((name) => join(from, name));
-		cpSync(from, copy, { recursive: true, filter: (path) => !leftOut.includes(path) });
-		process.on("exit", () => rmSync(copy, { recursive: true, force: true }));
-		plugin = copy;
-	}
-	return openPage({ plugins: [plugin], as: as ?? owner, viewport: PHONE }, context);
+	return openPage({ plugins: [pluginCopy()], as: as ?? owner, viewport: PHONE }, context);
 }
 
 export type MadeFamily = {
