@@ -74,8 +74,8 @@ height, picked by turning, and their color: a free one, or any of the eight. It 
   same picker opens from the name in a weigh-in's window. What is opened stays, with what was entered, whatever comes in
   meanwhile.
 - **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
-  it. One card at a time, the newest first, with how many follow. It is always the same: the weight, the question, the answers
-  and when, which leads to its window. Answered it folds up, and what is below moves up with it.
+  it. One card at a time, the newest first, with how many follow. It is always the same: the weight and when, the question,
+  and the answers. A press anywhere else on it opens its window. Answered it folds up, and what is below moves up with it.
 - **Someone else steps on:** for a minute a chip at the right of the switch has their face and weight, and leads to them. Of
   one that is nobody's and not asked about on the page it has the weight alone, and leads to Family. Nothing else moves.
 

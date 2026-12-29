@@ -78,10 +78,20 @@ function Card({ family, known, weighIn, more, now, onOpen }: CardProps) {
 		<section aria-label={t("whose")} className={styles.card} data-health-asked={kg}>
 			<div className={styles.what}>
 				<Weight kg={kg} />
-				<div>
-					<h2>{t("whose")}</h2>
-					{more === 0 ? null : <p>{t("moreAsked", more)}</p>}
-				</div>
+				<button
+					aria-label={`${t("openWeighIn", kg)}, ${t("timeOrDay", weighIn.at, now)}`}
+					className={styles.open}
+					data-health-open-asked=""
+					onClick={() => onOpen("window")}
+					type="button"
+				>
+					{t("timeOrDay", weighIn.at, now)}
+					<ChevronRightIcon />
+				</button>
+			</div>
+			<div className={styles.question}>
+				<h2>{t("whose")}</h2>
+				{more === 0 ? null : <p>{t("moreAsked", more)}</p>}
 			</div>
 			{family.correct === undefined ? null : (
 				<Answers
@@ -92,16 +102,6 @@ function Card({ family, known, weighIn, more, now, onOpen }: CardProps) {
 					weighIn={weighIn}
 				/>
 			)}
-			<button
-				aria-label={`${t("openWeighIn", kg)}, ${t("timeOrDay", weighIn.at, now)}`}
-				className={styles.when}
-				data-health-open-asked=""
-				onClick={() => onOpen("window")}
-				type="button"
-			>
-				{t("timeOrDay", weighIn.at, now)}
-				<ChevronRightIcon />
-			</button>
 		</section>
 	);
 }
