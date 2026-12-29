@@ -13,6 +13,10 @@ The board on USB, one person, barefoot:
 On December 29, on the family's Pi on a server, through Gangway, the board on Wi-Fi: weigh-ins barefoot and in socks arrive
 and show as they should. The agents' tools worked with a real model.
 
+The Android app on a Redmi Note 11 (Android 13, HyperOS 1), its screen off: one weigh-in. The Pi was offline, so it waited on
+the phone for some minutes and then came with the right time. The app heard one packet of it, not two: whether the chip kept
+the second back isn't known. It starts by itself after a restart of the phone.
+
 ## With made-up packets
 
 The board on Wi-Fi:
@@ -34,7 +38,7 @@ The agents' tools: in sessions of a throwaway Pi, with a scripted model.
 
 ## Not yet
 
-- The Android app on a real phone, with a real scale, and what it takes of the battery.
+- The Android app: what it takes of the battery, days in a row, and phones other than the one above.
 - An update of the plugin over a store with data.
 - A real family, over time.
 - Safari, or a real phone.

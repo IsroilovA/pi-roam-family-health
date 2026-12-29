@@ -38,8 +38,8 @@ android {
         applicationId = "aisroilov.health.phone"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1"
+        versionCode = 4
+        versionName = "4"
         val pi = piAddress()
         buildConfigField("String", "PI_ADDRESS", quoted(pi))
         buildConfigField("String", "BOARD_SECRET", quoted(secret("board_secret")))

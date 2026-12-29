@@ -44,6 +44,9 @@ nothing starts until you open the app.
 From Android 13 on it listens a quarter of the time, before that all the time: there the phone is better on a charger. The
 Bluetooth chip looks for the scale by itself, so the phone sleeps until someone steps on, if its chip can do that.
 
+Xiaomi's Android 13 and newer stops every app's scan while the screen is off. There the Bluetooth chip collects by itself, and
+the app asks it every 5 seconds, so a weigh-in comes a few seconds later.
+
 ## Log
 
 `adb logcat -s ScaleService PacketSender`. It never shows an address, a packet or the secret.
