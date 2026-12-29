@@ -13,9 +13,12 @@ The board on USB, one person, barefoot:
 On December 29, on the family's Pi on a server, through Gangway, the board on Wi-Fi: weigh-ins barefoot and in socks arrive
 and show as they should. The agents' tools worked with a real model.
 
-The Android app on a Redmi Note 11 (Android 13, HyperOS 1), its screen off: one weigh-in. The Pi was offline, so it waited on
-the phone for some minutes and then came with the right time. The app heard one packet of it, not two: whether the chip kept
-the second back isn't known. It starts by itself after a restart of the phone.
+The Android app on a Redmi Note 11 (Android 13, HyperOS 1), its screen off, two weigh-ins barefoot:
+
+- The first came with one packet of two, as the chip listened only every 3 seconds. The Pi was offline, so it waited on the
+  phone for some minutes and then came with the right time.
+- After that was changed, both packets of the second came, 1.5 seconds apart, and were taken at once.
+- The app starts by itself after a restart of the phone.
 
 ## With made-up packets
 

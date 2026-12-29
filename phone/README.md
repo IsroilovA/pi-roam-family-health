@@ -45,7 +45,7 @@ From Android 13 on it listens a quarter of the time, before that all the time: t
 Bluetooth chip looks for the scale by itself, so the phone sleeps until someone steps on, if its chip can do that.
 
 Xiaomi's Android 13 and newer stops every app's scan while the screen is off. There the Bluetooth chip collects by itself, and
-the app asks it every 5 seconds, so a weigh-in comes a few seconds later.
+the app asks it twice a second. That keeps the phone awake, so it belongs on a charger.
 
 ## Log
 

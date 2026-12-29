@@ -1,7 +1,6 @@
 package aisroilov.health.phone
 
 import android.annotation.SuppressLint
-import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -24,7 +23,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelUuid
 import android.os.PowerManager
-import android.os.SystemClock
 import android.util.Log
 import java.util.UUID
 
@@ -40,10 +38,11 @@ private val XIAOMI = ParcelUuid(UUID.fromString("0000fe95-0000-1000-8000-00805f9
 private const val RENEW_MS = 4 * 60_000L
 private const val AFTER_FAILURE_MS = 60_000L
 
-/** How often the chip is asked for what it collected, the shortest Android allows. */
-private const val COLLECT_MS = 5_000L
-/** Time enough for its answer. */
-private const val ANSWER_MS = 1_000L
+/**
+ * How often the chip is asked for what it collected. It keeps only one packet of a sender until then, and a weigh-in's
+ * second follows the first at once. It listens for 183 ms of every 730, so this parts any two times it listens.
+ */
+private const val COLLECT_MS = 500L
 private const val RENEW_COLLECTING_MS = 60 * 60_000L
 
 /** Xiaomi's own error, when it lets no scan begin in the background, such as while the phone starts. */
@@ -76,12 +75,11 @@ class ScaleService : Service() {
     }
 
     private val listen = Runnable { listen() }
-    private val collect = AlarmManager.OnAlarmListener { collect() }
-    private val alarms by lazy { getSystemService(AlarmManager::class.java) }
+    private val collect = Runnable { collect() }
 
     /**
      * Xiaomi stops every scan while the screen is off, and slows it down after 100 s. But it leaves alone what the chip
-     * collects by itself. It only hands that over minutes late, as it puts off alarms. Not exact ones, so with one we ask for it.
+     * collects by itself. It only hands that over minutes late, so we ask for it, which takes a phone that stays awake.
      */
     private fun collects(): Boolean = SDK_INT >= 33 && MANUFACTURER.equals("Xiaomi", ignoreCase = true) &&
         getSystemService(BluetoothManager::class.java).adapter?.isOffloadedScanBatchingSupported == true
@@ -116,7 +114,7 @@ class ScaleService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        alarms.cancel(collect)
+        awake.release()
         Status.unwatch(watcher)
         Status.listening = false
         unregisterReceiver(somethingTurned)
@@ -137,19 +135,21 @@ class ScaleService : Service() {
             scanner.startScan(filters, if (collects) collecting else settings, callback)
             listenIn(if (collects) RENEW_COLLECTING_MS else RENEW_MS)
         }
-        if (collects) collectSoon() else alarms.cancel(collect)
+        handler.removeCallbacks(collect)
+        if (collects) {
+            awake.acquire()
+            handler.postDelayed(collect, COLLECT_MS)
+        } else {
+            awake.release()
+        }
         listening(hears)
     }
 
     @SuppressLint("MissingPermission")
     private fun collect() {
-        awake.acquire(ANSWER_MS)
         getSystemService(BluetoothManager::class.java).adapter?.bluetoothLeScanner?.flushPendingScanResults(callback)
-        collectSoon()
+        handler.postDelayed(collect, COLLECT_MS)
     }
-
-    private fun collectSoon() =
-        alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + COLLECT_MS, TAG, collect, handler)
 
     private fun listenIn(ms: Long) {
         handler.removeCallbacks(listen)
@@ -203,9 +203,11 @@ class ScaleService : Service() {
             .setScanMode(if (SDK_INT >= 33) ScanSettings.SCAN_MODE_BALANCED else ScanSettings.SCAN_MODE_LOW_LATENCY)
             .build()
 
+        /** Where the chip collects, "low latency" has the windows of "balanced", and "balanced" only those of "low power". */
         private val collecting = ScanSettings.Builder()
-            .setScanMode(ScanSettings.SCAN_MODE_BALANCED)
-            .setReportDelay(COLLECT_MS)
+            .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+            // The shortest Android takes. We ask sooner
+            .setReportDelay(5_000)
             .build()
 
         /** Starts it, unless it would hear nothing. */
