@@ -242,6 +242,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	replace: "Заменить",
 	heardStep: "Первый сигнал",
 	heardText: "Включите плату и встаньте на весы.",
+	newBatteries: "Меняли в весах батарейки? Откройте один раз Xiaomi Home рядом с ними.",
 	heardNever: "Ждём плату…",
 	heardLast: (at) => `Последний сигнал: ${toTheSecond(at)}`,
 	ready: "Весы готовы.",

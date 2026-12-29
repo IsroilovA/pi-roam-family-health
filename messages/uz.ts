@@ -232,6 +232,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	replace: "Almashtirish",
 	heardStep: "Birinchi signal",
 	heardText: "Platani yoqing va taroziga chiqing.",
+	newBatteries: "Tarozi batareykasini almashtirdingizmi? Uning yonida Xiaomi Home ilovasini bir marta oching.",
 	heardNever: "Platani kutyapmiz…",
 	heardLast: (at) => `Oxirgi signal: ${toTheSecond(at)}`,
 	ready: "Tarozi tayyor.",

@@ -239,6 +239,8 @@ export const en = {
 	replace: "Replace",
 	heardStep: "First signal",
 	heardText: "Power the board and step on the scale.",
+	/** Others say so: its clock is set again then. */
+	newBatteries: "New batteries in the scale? Open the Xiaomi Home app near it once.",
 	heardNever: "Waiting for the board…",
 	heardLast: (at: EpochMs) => `Last heard ${toTheSecond(at)}`,
 	ready: "The scale is ready.",

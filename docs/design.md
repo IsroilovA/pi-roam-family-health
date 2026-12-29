@@ -133,6 +133,9 @@ from, the secret and where to put it, and whether the board is heard. A step tha
 is ready once it was heard and the key fits; from there it goes back to the family. The app has no other way to the settings:
 Pi's sidebar has them.
 
+After new batteries the scale's clock has to be set again, by opening Xiaomi Home near it: until then its weigh-ins may not
+arrive. Others report that; it isn't tried. The last step says so while nothing is heard.
+
 A key stops fitting when the scale is added to Mi Home anew. Its Admins are told at the first packet it doesn't open. A scale
 next door is no reason to warn while the key opens the latest packet of one's own.
 

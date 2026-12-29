@@ -84,6 +84,7 @@ function Steps({ setUp, onOpen }: { readonly setUp: SetUp; readonly onOpen: () =
 							<p className={styles.waiting} data-health-waiting="">
 								{t("heardNever")}
 							</p>
+							<p>{t("newBatteries")}</p>
 						</>
 					) : (
 						<p>{t("heardLast", heardAt)}</p>
