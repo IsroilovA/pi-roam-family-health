@@ -55,6 +55,7 @@ const COLORS = ["Синий", "Оранжевый", "Зелёный", "Фиол�
 
 export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? string : (typeof en)[K] } = {
 	familyHealth: "Здоровье семьи",
+	noFamily: "Здесь пока нет семьи.",
 	health: "Здоровье",
 	tickRead: "Видеть все взвешивания",
 	tickCorrect: "Менять людей и взвешивания",

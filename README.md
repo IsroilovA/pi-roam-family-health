@@ -55,7 +55,8 @@ others and haven't tried it.
 
 ## Who sees and does what
 
-Everyone you let in on the family sees everyone's weigh-ins.
+Everyone you let in on the family sees everyone's weigh-ins. It is on their Pi's home as **Health**, also if they may open
+nothing else.
 
 - A **Viewer** only looks.
 - A **Participant** also says whose a weigh-in is, deletes one, and adds and changes people.

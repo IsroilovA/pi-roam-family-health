@@ -41,6 +41,7 @@ const COLORS = ["Blue", "Orange", "Green", "Purple", "Pink", "Teal", "Olive", "I
 
 export const en = {
 	familyHealth: "Family Health",
+	noFamily: "There's no family here yet.",
 	health: "Health",
 	tickRead: "See everyone's weigh-ins",
 	tickCorrect: "Change people and weigh-ins",

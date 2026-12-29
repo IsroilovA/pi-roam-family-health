@@ -1,3 +1,14 @@
+## [0.1.3]
+
+### Added
+
+- Health is an app of Pi, with nothing around the family's page. It is on the home of someone who has a role on the family
+  alone too.
+
+### Changed
+
+- The tile on Pi's home opens that app.
+
 ## [0.1.2]
 
 ### Added

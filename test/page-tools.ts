@@ -7,10 +7,11 @@ import {
 	type Reference,
 } from "@earendil-works/pi-roam/v1";
 import { makeThing, Things } from "@earendil-works/pi-roam/v1/server";
-import { type OpenedPage, openPage, owner, PHONE } from "@earendil-works/pi-roam/v1/testing";
+import { type OpenedPage, openPage, owner, PHONE, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { type FamilyId, FamilyKind } from "../family/family.ts";
 import { FamilyStore } from "../family/store.ts";
 import type { PersonId } from "../people/person.ts";
+import { healthPlugin } from "../plugin.ts";
 import { packet, piOf } from "./family-server.ts";
 import { addMade, FAMILY } from "./made-family.ts";
 import { type Measured, packetData } from "./made-packets.ts";
@@ -61,6 +62,15 @@ export async function withFamily(page: OpenedPage, reader?: string, made = FAMIL
 		made.map((one) => (one.name === reader ? { ...one, account } : one)),
 	);
 	return { family, address, secret, people };
+}
+
+/** The reader gets a role on `family` alone, as by its own Share. */
+export async function letIn({ server, as }: OpenedPage, family: FamilyId): Promise<void> {
+	const things = await thingsStore(server.host, context);
+	const party = { kind: "person", person: as.person } as const;
+	const by = { kind: "plugin", plugin: healthPlugin.name } as const;
+	const place = { workspace: await piOf(server), thing: family };
+	await things.setRole({ ...place, party, role: "participant", source: { kind: "manual" }, by }, context);
 }
 
 /** Something happens to a family elsewhere, as on someone else's page. */

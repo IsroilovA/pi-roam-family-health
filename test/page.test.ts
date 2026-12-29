@@ -15,6 +15,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { bodyOf, buildOf } from "../body/values.ts";
 import { bmiOf } from "../body/xiaomi.ts";
+import { HealthApp } from "../family/family.ts";
 import { dayHere } from "../people/person.ts";
 import { healthPlugin } from "../plugin.ts";
 import { piOf } from "./family-server.ts";
@@ -26,6 +27,7 @@ import {
 	element,
 	elsewhere,
 	gone,
+	letIn,
 	type MadeFamily,
 	newFamily,
 	openHealth,
@@ -209,13 +211,24 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 			await there(page, "tab=me][aria-current=page");
 		});
 
-		it("Pi's home leads to it", async () => {
+		it("Pi's home has it once and leads to its app, which its settings stay in", async () => {
+			const { browser } = page;
 			await withFamily(page, "Nora");
 			await page.open("/");
-			const tile = element("[data-app-tile='aisroilov.health.tile']");
-			await page.browser.wait(`${tile} !== null`);
-			await page.browser.evaluate(`${tile}.click()`);
+			const tiles = `[...document.querySelectorAll("[data-app-tile^='aisroilov.health']")]`;
+			await browser.wait(`${tiles}.length > 0`);
+			assert.equal(await browser.evaluate(`${tiles}.length`), 1);
+			await browser.evaluate(`${tiles}[0].click()`);
 			await there(page, "tab");
+			await isInApp();
+
+			const { address } = await newFamily(page);
+			await page.open(`${address}?app=${HealthApp}`);
+			await click(page, "start");
+			await there(page, "settings");
+			await isInApp();
+			await browser.back();
+			await there(page, "start");
 		});
 	});
 
@@ -678,6 +691,34 @@ describe("the page of someone who may not do everything", { skip: BROWSER_SKIP }
 	});
 });
 
+describe("the page of someone who has only the family", { skip: BROWSER_SKIP }, () => {
+	shareAPage((server) => person(server, { name: "Rosa" }, context));
+
+	it("is on their home once they are let in, and is where a reload and Back find it", async () => {
+		const { browser } = page;
+		const { family } = await withFamily(page, "Nora");
+		await page.open(`/?app=${HealthApp}`);
+		await there(page, "no-family");
+		await letIn(page, family);
+
+		await page.open("/");
+		await browser.click(`[data-app-tile="${HealthApp}"]`);
+		await there(page, "weight-card");
+		await click(page, "tab=family");
+		await click(page, "person=Leo");
+		await there(page, "person-page=Leo");
+		await browser.reload();
+		await there(page, "person-page=Leo");
+		await isInApp();
+		await browser.back();
+		await wholeFamily(page);
+		await browser.back();
+		await there(page, "weight-card");
+		await browser.back();
+		await browser.wait(`${element("[data-home-guest]")} !== null`);
+	});
+});
+
 /** The made-up family with the reader as Nora, on her page. */
 async function asNora(): Promise<MadeFamily> {
 	const family = await withFamily(page, "Nora");
@@ -716,6 +757,8 @@ async function ownerOf(family: MadeFamily, kg: number): Promise<string | null | 
 // What the page shows.
 
 const beforeLoad = async (source: string) => void ends.push(await beforeEachLoad(page, source));
+/** With nothing of another app around it. */
+const isInApp = () => page.browser.wait(`new URL(location.href).searchParams.get("app") === "${HealthApp}"`);
 const isThere = (name: string) => page.browser.evaluate<boolean>(`${element(at(name))} !== null`);
 const count = (name: string) => `document.querySelectorAll(${JSON.stringify(at(name))}).length`;
 const text = () => page.browser.evaluate<string>("document.body.textContent");
