@@ -1,4 +1,5 @@
-// The family's page in a real browser, as its tests and `scripts/pictures.ts` open it: made-up families, someone stepping on, and what a hand does on the page.
+// The family's page in a real browser, as its tests and `scripts/pictures.ts` open it: made-up families, someone stepping
+// on, and what a hand does on the page.
 import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
