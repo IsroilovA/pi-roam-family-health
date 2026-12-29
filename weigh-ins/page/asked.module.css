@@ -1,81 +1,106 @@
 /* A weigh-in that is nobody's yet. In no one's color, as it is no one's. */
 
 .card {
-	--weight-size: 2.5rem;
-	display: grid;
-	grid-template: "what when" "answers answers" / minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 1rem 0.25rem;
+	--weight-size: 2.625rem;
+	--weight-unit-font: var(--semantic-typography-heading-app-6);
+	position: relative;
+	max-inline-size: 30rem;
 	margin-block-end: 0.75rem;
-	padding: 1rem 1.25rem 1.25rem;
+	padding: 1.25rem;
 	border-radius: 1.25rem;
 	background: var(--semantic-color-background-canvas);
 	box-shadow: inset 0 0 0 1px var(--semantic-color-border-secondary);
 	color: var(--semantic-color-text-primary);
 	animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+	transition:
+		background 0.15s,
+		box-shadow 0.15s;
 }
 
-.what {
-	grid-area: what;
+.what,
+.question {
 	display: flex;
-	align-items: center;
-	gap: 0.625rem;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
 }
 
-.what h2 {
+.question {
+	padding-block: 0.75rem 0.875rem;
+}
+
+.question h2 {
 	margin: 0;
-	font: var(--semantic-typography-heading-app-6);
-	text-wrap: balance;
+	font: var(--semantic-typography-heading-app-5);
 }
 
-.what p {
+.question p,
+.open {
 	margin: 0;
 	color: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-secondary);
-	white-space: nowrap;
 }
 
-/* Its press reaches to the card's edge. */
-.when {
-	grid-area: when;
+.open {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.125rem;
-	min-block-size: 2.75rem;
-	margin-inline-end: -0.875rem;
-	padding-inline: 0.5rem 0.25rem;
+	padding: 0;
 	border: 0;
-	border-radius: 999px;
 	background: none;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-	text-align: end;
-	text-wrap: balance;
 	cursor: pointer;
 }
 
-.when svg {
+.open svg {
 	flex: none;
 	inline-size: 1.125rem;
 	block-size: 1.125rem;
+	transition: translate 0.15s;
 }
 
-.when:focus-visible {
+/* The whole card is this button, but for the answers, which lie on it. */
+.open::after {
+	position: absolute;
+	inset: 0;
+	border-radius: 1.25rem;
+	content: "";
+}
+
+.open:focus-visible {
+	outline: none;
+}
+
+.open:focus-visible::after {
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+/* Neither is the answers' own gray, so they stay to be seen. */
+.card:has(.open:active) {
+	background: color-mix(in oklab, var(--semantic-color-text-primary) 13%, var(--semantic-color-background-canvas));
 }
 
 @media (hover: hover) {
-	.when:hover {
-		background: var(--semantic-color-background-fill-secondary);
+	.card:has(.open:hover:not(:active)) {
+		background: color-mix(in oklab, var(--semantic-color-text-primary) 2.5%, var(--semantic-color-background-canvas));
+		box-shadow: inset 0 0 0 1px var(--semantic-color-border-primary);
+	}
+
+	.open:hover svg {
+		translate: 0.125rem;
 	}
 }
 
 .answers {
-	grid-area: answers;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
+}
+
+.answers > * {
+	position: relative;
+	z-index: 1;
 }
 
 /* A long name is cut before it leaves the card. */
@@ -90,22 +115,9 @@
 	white-space: nowrap;
 }
 
-/* A yesterday goes over two lines, beside the question. */
-@container (width < 44rem) {
-	.when {
-		max-inline-size: 6rem;
-	}
-}
-
 @container (width >= 44rem) {
 	.card {
-		grid-template: "what answers when" / auto minmax(0, 1fr) auto;
-		column-gap: 1.5rem;
-		padding-block: 1rem;
-	}
-
-	.what h2 {
-		font: var(--semantic-typography-heading-app-5);
+		padding: 1.375rem 1.5rem;
 	}
 }
 

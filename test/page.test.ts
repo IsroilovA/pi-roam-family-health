@@ -218,7 +218,8 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 			// However long it waits, its answers are there.
 			await browser.wait(`document.querySelector("[data-health-asked='12.5'] [data-health-someone-else]") !== null`);
 			await shot("asked-later");
-			await browser.click("[data-health-open-asked]");
+			// A press anywhere on the card but its answers opens it: on the question here.
+			await press(page, "[data-health-asked] h2");
 			await shows(page, "Body values need bare feet");
 			await browser.click("[data-health-weigh-in] [data-health-delete]");
 			await shot("delete");
@@ -723,6 +724,15 @@ async function turn({ browser }: OpenedPage, field: string, wheel: string, digit
 	await browser.wait(
 		`document.querySelector("[data-health-wheel=${wheel}]").getAttribute("aria-valuenow") === "${digits}"`,
 	);
+}
+
+/** At the middle of it, whatever lies there. */
+async function press({ browser }: OpenedPage, selector: string): Promise<void> {
+	const at = await browser.evaluate<{ x: number; y: number }>(
+		`(({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 }))(document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect())`,
+	);
+	for (const type of ["mousePressed", "mouseReleased"])
+		await browser.call("Input.dispatchMouseEvent", { type, ...at, button: "left", clickCount: 1 });
 }
 
 const there = ({ browser }: OpenedPage, name: string) =>
