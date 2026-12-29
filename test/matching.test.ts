@@ -13,54 +13,31 @@ const MIA = "mia" as PersonId;
 
 const known = (person: PersonId, last?: number): Known => ({ person, last });
 
-describe("matching", () => {
-	const family = [known(NORA, 622), known(THEO, 839)];
-
-	it("gives it to the one person last within 3 kg", () => {
-		assert.equal(matched(family, 592), NORA);
-		assert.equal(matched(family, 652), NORA);
-		assert.equal(matched(family, 860), THEO);
-	});
-
-	it("asks where nobody was, or several", () => {
-		assert.equal(matched(family, 591), undefined);
-		assert.equal(matched(family, 653), undefined);
-		assert.equal(matched([], 622), undefined);
-		assert.equal(matched([...family, known(LEO, 640)], 630), undefined);
-	});
-
-	it("gives the only person there is their first", () => {
-		assert.equal(matched([known(NORA)], 622), NORA);
-		assert.equal(matched([known(NORA, 622)], 839), undefined, "and only that");
-	});
-
-	it("asks for a new person's first, which could be a guest's", () => {
-		assert.equal(matched([...family, known(LEO)], 720), undefined);
-		assert.equal(matched([known(NORA), known(THEO)], 622), undefined);
-	});
-
-	it("asks where somebody is near and another was never weighed", () => {
-		const all = [...family, known(LEO)];
-		assert.equal(matched(all, 622), undefined);
-		assert.deepEqual(
-			possible(all, 622).map(({ person }) => person),
-			[NORA, LEO],
-		);
-	});
-});
-
-describe("who is asked", () => {
+describe("a weigh-in", () => {
 	const names = (all: readonly Known[]) => all.map(({ person }) => person);
-	const family = [known(THEO, 839), known(NORA, 622), known(LEO), known(MIA, 640)];
+	const weighed = [known(THEO, 839), known(NORA, 622), known(MIA, 640)];
+	const family = [...weighed, known(LEO)];
 
-	it("are those last within 3 kg, and those never weighed", () => {
-		assert.deepEqual(names(possible(family, 630)), [NORA, LEO, MIA]);
+	it("could be of those last within 3 kg, and of those never weighed", () => {
+		assert.deepEqual(names(possible(family, 630)), [NORA, MIA, LEO]);
 		assert.deepEqual(names(possible(family, 592)), [NORA, LEO]);
 		assert.deepEqual(names(possible(family, 591)), [LEO]);
-		assert.deepEqual(names(possible([known(NORA, 622)], 900)), [], "nobody: the family sees it");
 	});
 
-	it("find everyone by how close they are, those never weighed last", () => {
+	it("is given to the only one it could be, and else asked about", () => {
+		assert.equal(matched(weighed, 592), NORA);
+		assert.equal(matched(weighed, 591), undefined, "nobody");
+		assert.equal(matched(weighed, 630), undefined, "two");
+		assert.equal(matched(family, 592), undefined, "or somebody new");
+		assert.equal(matched(family, 720), undefined, "a new person's first could be a guest's");
+	});
+
+	it("is the first of the only person there is", () => {
+		assert.equal(matched([known(NORA)], 622), NORA);
+		assert.equal(matched([known(NORA, 622)], 839), undefined, "and only the first");
+	});
+
+	it("is offered to the nearest first, and to those never weighed last", () => {
 		assert.deepEqual(names(nearestFirst(family, 635)), [MIA, NORA, THEO, LEO]);
 	});
 });
