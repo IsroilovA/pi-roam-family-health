@@ -39,9 +39,9 @@ type Props = {
 export function WeightCard({ person, points, range, now, isLive, body, hint, onEdit }: Props) {
 	const { t } = useMessages(messages);
 	const sentence = useSentence();
-	const [asked, setRead] = useState<Point>();
+	const [chosen, setChosen] = useState<Point>();
 	// Once they step on, or for another range, the points are new ones, and nothing of them is read.
-	const read = asked !== undefined && points.includes(asked) ? asked : undefined;
+	const read = chosen !== undefined && points.includes(chosen) ? chosen : undefined;
 	const last = points.at(-1);
 	const [wordsBox, words] = useBox();
 	const said = sentence(sentenceOf(points, range, WEIGHT_STEADY, now), "kg");
@@ -52,51 +52,49 @@ export function WeightCard({ person, points, range, now, isLive, body, hint, onE
 			data-live={isLive ? "" : undefined}
 			data-health-weight-card={person.name}
 		>
-			<div className={styles.stage}>
-				<Picture
-					below={words.height}
-					isLive={isLive}
-					label={t("weightChart", person.name, said)}
-					now={now}
-					onRead={setRead}
-					points={points}
-					range={range}
-					read={read}
-				/>
-				<div aria-live={isLive ? "polite" : undefined} className={styles.words} ref={wordsBox}>
-					{last === undefined ? (
-						<p className={styles.empty}>{said}</p>
-					) : (
-						<>
-							<p className={styles.when}>
-								{read === undefined ? t("when", last.at, now) : t("dayAndTime", read.at)}
-							</p>
-							{/* Another weigh-in is another run of the number. */}
-							<LastWeight
-								before={points.at(-2)?.value ?? last.value}
-								isLive={isLive}
-								key={last.at}
-								last={last.value}
-								read={read?.value}
-							/>
-							<p className={styles.said}>{said}</p>
-						</>
-					)}
-					{hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
-				</div>
-				{body === undefined ? null : <FirstValues body={body} />}
-				{onEdit === undefined ? null : (
-					<button
-						aria-label={t("changePerson", person.name)}
-						className={styles.edit}
-						data-health-edit-person=""
-						onClick={onEdit}
-						type="button"
-					>
-						<EditIcon />
-					</button>
+			<Picture
+				below={words.height}
+				isLive={isLive}
+				label={t("weightChart", person.name, said)}
+				now={now}
+				onRead={setChosen}
+				points={points}
+				range={range}
+				read={read}
+			/>
+			<div aria-live={isLive ? "polite" : undefined} className={styles.words} ref={wordsBox}>
+				{last === undefined ? (
+					<p className={styles.empty}>{said}</p>
+				) : (
+					<>
+						<p className={styles.when}>
+							{read === undefined ? t("when", last.at, now) : t("dayAndTime", read.at)}
+						</p>
+						{/* Another weigh-in is another run of the number. */}
+						<LastWeight
+							before={points.at(-2)?.value ?? last.value}
+							isLive={isLive}
+							key={last.at}
+							last={last.value}
+							read={read?.value}
+						/>
+						<p className={styles.said}>{said}</p>
+					</>
 				)}
+				{hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
 			</div>
+			{body === undefined ? null : <FirstValues body={body} />}
+			{onEdit === undefined ? null : (
+				<button
+					aria-label={t("changePerson", person.name)}
+					className={styles.edit}
+					data-health-edit-person=""
+					onClick={onEdit}
+					type="button"
+				>
+					<EditIcon />
+				</button>
+			)}
 		</section>
 	);
 }

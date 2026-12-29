@@ -40,7 +40,7 @@ beforeEach(async () => {
 
 const as = <T>(who: PagePerson, fn: Parameters<typeof s.holding<T>>[2]) => s.holding(who, family, fn);
 
-const DETAILS = { sex: "female", bornOn: "1986-04-12", heightCm: 168 } as const;
+const DETAILS = { sex: "female", bornOn: "1986-04-12", heightCm: 168, color: 1 } as const;
 const nameless = (name: string): NewPerson => ({ who: { kind: "name", name }, ...DETAILS });
 const withAccount = ({ person: account }: PagePerson): NewPerson => ({ who: { kind: "account", account }, ...DETAILS });
 
@@ -65,12 +65,11 @@ const setRole = async ({ person }: PagePerson, role: Role | "none") => {
 };
 
 describe("a person", () => {
-	it("is in the order they were added, each in another color", async () => {
+	it("is in the order they were added", async () => {
 		await add(nameless("  Zoe "));
 		await add(nameless("Theo"));
 		const [zoe, theo] = await people();
 		assert.deepEqual([zoe?.name, theo?.name, zoe?.heightCm, zoe?.account], ["Zoe", "Theo", 168, null]);
-		assert.notEqual(zoe?.color, theo?.color);
 	});
 
 	it("has the color they chose, which another may have too, and changes it alone", async () => {
@@ -80,7 +79,6 @@ describe("a person", () => {
 		const before = await one(theo);
 		await as(bert, (ref, ctx) => ref.changePerson!({ person: theo, change: { color: 7 } }, ctx));
 		assert.deepEqual(await one(theo), { ...before, color: 7 });
-		assert.equal((await one(await add(nameless("Mia")))).color, 1, "who chose none gets a free one");
 		for (const color of [0, 9, 1.5])
 			await assert.rejects(as(bert, (ref, ctx) => ref.changePerson!({ person: theo, change: { color } }, ctx)));
 	});
@@ -91,8 +89,8 @@ describe("a person", () => {
 			as(bert, (ref, ctx) => ref.changePerson!({ person: nora, change: { heightCm: 169.5 } }, ctx)),
 			as(s.anne, (ref, ctx) => ref.changePerson!({ person: nora, change: { name: "Nora B" } }, ctx)),
 		]);
-		const { name, heightCm, sex, bornOn } = await one(nora);
-		assert.deepEqual({ name, heightCm, sex, bornOn }, { ...DETAILS, name: "Nora B", heightCm: 169.5 });
+		const { person: _, account: __, ...saved } = await one(nora);
+		assert.deepEqual(saved, { ...DETAILS, name: "Nora B", heightCm: 169.5 });
 	});
 
 	it("has a name, a date and a possible height", async () => {

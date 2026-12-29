@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { Family } from "../../people/page/family.ts";
 import type { Person } from "../../people/person.ts";
 import type { Point, Range } from "../../trend/trend.ts";
+import { useKept } from "../../ui/use-kept.ts";
 import { History } from "../history.ts";
 import type { Known } from "../matching.ts";
 import { weightPoint } from "../weigh-in.ts";
@@ -32,14 +33,17 @@ export function useWeightTrend(family: Family, person: Person): WeightTrend {
 
 export type KnownPerson = Person & Known;
 
-/** Everyone with what they weighed last, in 0.1 kg; `undefined` until all of it is known, as who is asked goes by it. */
+/**
+ * Everyone with what they weighed last, in 0.1 kg; `undefined` until all of it is known, as who is asked goes by it. Someone
+ * new is among them once theirs is known too.
+ */
 export function useKnown(family: Family): readonly KnownPerson[] | undefined {
 	const holds = useHeldEach(
 		History,
 		family.people.map((person) => first(family, person)),
 		["weighIns"],
 	);
-	return useMemo(() => {
+	const known = useMemo(() => {
 		// Each one that is there is read, also while others are on their way.
 		const known = family.people.flatMap((person, i): KnownPerson[] => {
 			const hold = holds[i];
@@ -47,4 +51,5 @@ export function useKnown(family: Family): readonly KnownPerson[] | undefined {
 		});
 		return known.length === family.people.length ? known : undefined;
 	}, [family.people, holds]);
+	return useKept(known);
 }

@@ -40,7 +40,8 @@ function Steps({ setUp, onOpen }: { readonly setUp: SetUp; readonly onOpen: () =
 	const hasKey = useWatch(setUp.hasKey);
 	const hasSecret = useWatch(setUp.hasBoardSecret);
 	const problem = useWatch(setUp.keyProblem);
-	const packets = useWatch(setUp.packets) ?? [];
+	const packets = useWatch(setUp.packets);
+	if (packets === undefined) return null;
 	const heardAt = packets[0]?.heardAt;
 	const isHeard = heardAt !== undefined;
 	const keyFits = hasKey === true && !problem;

@@ -59,8 +59,8 @@ const weighed = async (weightKg: number, ago = 0) => {
 };
 
 const named = (name: string) => ({ kind: "name", name }) as const;
-const NORA: NewPerson = { who: named("Nora"), sex: "female", bornOn: "1986-04-12", heightCm: 168 };
-const THEO: NewPerson = { who: named("Theo"), sex: "male", bornOn: "1983-09-03", heightCm: 182 };
+const NORA: NewPerson = { who: named("Nora"), sex: "female", bornOn: "1986-04-12", heightCm: 168, color: 1 };
+const THEO: NewPerson = { who: named("Theo"), sex: "male", bornOn: "1983-09-03", heightCm: 182, color: 2 };
 
 const add = (fields: NewPerson & { gets?: SeenWeighIn }) => byAnne((ref, ctx) => ref.addPerson!(fields, ctx));
 const give = (weighIn: WeighInId, was: PersonId | null, person: PersonId, who = s.anne) =>

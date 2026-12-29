@@ -140,7 +140,7 @@ function AccountPicker({ correct, family, person, onClose }: Props) {
 	const { t } = useMessages(messages);
 	const action = useAction(correct);
 	const [moving, setMoving] = useState<{ readonly account: Account; readonly from: Person }>();
-	const { accounts = [], error } = useAccounts(correct);
+	const { accounts, error } = useAccounts(correct);
 	const holderOf = ({ account }: Account) => family.people.find((one) => one.account === account);
 	const connection = (account: Account | null, from: Person | undefined) => ({
 		person: person.person,
@@ -148,6 +148,8 @@ function AccountPicker({ correct, family, person, onClose }: Props) {
 		account: account?.account ?? null,
 		from: from?.person ?? null,
 	});
+	// No row may move under a finger.
+	if (accounts === undefined && error === undefined) return null;
 	return (
 		<>
 			<RowSheet
@@ -174,7 +176,7 @@ function AccountPicker({ correct, family, person, onClose }: Props) {
 									name={t("noAccount")}
 									onChoose={() => connect(null)}
 								/>
-								{accounts.map((account) => {
+								{accounts?.map((account) => {
 									const holder = holderOf(account);
 									return (
 										<AccountRow

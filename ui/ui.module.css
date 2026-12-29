@@ -109,13 +109,10 @@
 	flex: none;
 }
 
-.switch[data-pages]::before {
-	box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
-}
-
 .switch[data-pages] > button {
 	min-block-size: 3.25rem;
-	padding-inline: 0.875rem;
+	/* As wide as Uzbek beside a chip with three digits allows on a phone. */
+	padding-inline: 0.625rem;
 	font: var(--semantic-typography-heading-app-6);
 }
 

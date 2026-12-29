@@ -13,7 +13,7 @@
 	isolation: isolate;
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: 1.25rem;
 	min-block-size: min(35rem, calc(82svh - 4rem));
 	padding: var(--pad-block) var(--pad);
 	overflow: clip;
@@ -25,6 +25,8 @@
 			color-mix(in oklab, var(--person) 7%, var(--semantic-color-background-canvas))
 		);
 	color: var(--ink);
+	/* The picture behind it is what is touched. */
+	pointer-events: none;
 }
 
 /* In the dark the color is deep, not bright: it is seen first thing in the morning. */
@@ -61,17 +63,6 @@
 	to {
 		clip-path: circle(150% at 30% 35%);
 	}
-}
-
-.stage {
-	position: relative;
-	display: flex;
-	flex: 1;
-	flex-direction: column;
-	gap: 1.25rem;
-	min-block-size: min(26rem, calc(66svh - 4rem));
-	/* The picture behind it is what is touched. */
-	pointer-events: none;
 }
 
 .words {
@@ -123,11 +114,7 @@
 
 /* No weigh-in yet: no picture, so no room for one. */
 .card[data-empty] {
-	min-block-size: 0;
-}
-
-.card[data-empty] .stage {
-	min-block-size: 15rem;
+	min-block-size: 17.5rem;
 }
 
 .empty + .hint {
@@ -137,8 +124,8 @@
 .edit {
 	position: absolute;
 	/* Its middle on the first line. */
-	inset-block-start: -0.375rem;
-	inset-inline-end: -0.625rem;
+	inset-block-start: calc(var(--pad-block) - 0.375rem);
+	inset-inline-end: calc(var(--pad) - 0.625rem);
 	display: grid;
 	place-items: center;
 	inline-size: 2.75rem;
@@ -214,8 +201,8 @@
 /* The picture */
 .picture {
 	position: absolute;
-	/* To the card's edges. */
-	inset: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad-block));
+	/* Its height starts where the words do. */
+	inset: var(--pad-block) 0 0;
 	z-index: -1;
 	pointer-events: auto;
 	touch-action: pan-y;

@@ -24,12 +24,14 @@ type Props = {
 	/** The latest first. */
 	readonly asked: readonly WeighIn[];
 	readonly now: EpochMs;
+	/** The page it is on. */
+	readonly on: string;
 };
 
 type Sheet = "window" | "whose";
 
 /** The latest one's card, and what is opened from a card, which stays whatever comes in meanwhile. */
-export function Asked({ family, known, asked, now }: Props) {
+export function Asked({ family, known, asked, now, on }: Props) {
 	const [opened, setOpened] = useState<{ readonly sheet: Sheet; readonly weighIn: WeighIn }>();
 	const [first] = asked;
 	const { correct } = family;
@@ -38,7 +40,7 @@ export function Asked({ family, known, asked, now }: Props) {
 	const close = () => setOpened(undefined);
 	return (
 		<>
-			<Folding>
+			<Folding on={on}>
 				{first === undefined || known === undefined ? undefined : (
 					<Card
 						family={family}

@@ -14,6 +14,7 @@ import type { Person } from "../../people/person.ts";
 import { useHasPassed } from "../../trend/page/use-now.ts";
 import { type Range, startOf } from "../../trend/trend.ts";
 import { Switch } from "../../ui/switch.tsx";
+import { useKept } from "../../ui/use-kept.ts";
 import { type AskedRange, History } from "../../weigh-ins/history.ts";
 import { WeighInList } from "../../weigh-ins/page/weigh-in-list.tsx";
 import { type WeighIn, weightPoint } from "../../weigh-ins/weigh-in.ts";
@@ -48,11 +49,10 @@ export function PersonPage(props: Props) {
 		{ workspace: family.workspace, family: family.id, person: person.person, range: asked },
 		READ,
 	);
-	// While another range loads, the one before stays: a page that empties for a moment flickers.
-	const [shown, setShown] = useState(hold);
-	if (hold.kind !== "loading" && hold !== shown) setShown(hold);
-	switch (shown.kind) {
-		case "loading":
+	// While another range loads, the one before stays.
+	const shown = useKept(hold.kind === "loading" ? undefined : hold);
+	switch (shown?.kind) {
+		case undefined:
 			return null;
 		case "unavailable":
 			return <NotAvailable />;

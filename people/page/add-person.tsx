@@ -107,13 +107,12 @@ function About({ correct, family, account, details, onAdd, onAdded }: AboutProps
 	const action = useAction(correct);
 	const [name, setName] = useState("");
 	const [draft, setDraft] = useState(details);
-	const [chosen, setChosen] = useState<number>();
-	const color = chosen ?? nextColor(family);
-	const person = newPersonOf(account, name.trim(), draft, chosen);
+	const [color, setColor] = useState(() => nextColor(family));
+	const person = newPersonOf(account, name.trim(), draft, color);
 	return (
 		<div className={`${colors} ${styles.form}`} style={colorOf(color)}>
 			<Who accountName={account?.name} color={color} name={name} onName={setName} />
-			<ColorChoice name={account?.name ?? name.trim()} onChange={setChosen} others={family.people} value={color} />
+			<ColorChoice name={account?.name ?? name.trim()} onChange={setColor} others={family.people} value={color} />
 			<DetailsFields draft={draft} onChange={(change) => setDraft((before) => ({ ...before, ...change }))} />
 			<ErrorLine text={action.error} />
 			<div className={styles.buttons}>
@@ -133,12 +132,12 @@ function About({ correct, family, account, details, onAdd, onAdded }: AboutProps
 }
 
 /** `undefined` until all of it is there. */
-function newPersonOf(account: Account | undefined, name: string, draft: Draft, color?: number): NewPerson | undefined {
+function newPersonOf(account: Account | undefined, name: string, draft: Draft, color: number): NewPerson | undefined {
 	if (!isWhole(draft) || (account === undefined && name === "")) return undefined;
 	const { sex, bornOn, heightCm } = draft;
 	const who =
 		account === undefined
 			? ({ kind: "name", name } as const)
 			: ({ kind: "account", account: account.account } as const);
-	return { who, sex, bornOn, heightCm, ...(color === undefined ? {} : { color }) };
+	return { who, sex, bornOn, heightCm, color };
 }

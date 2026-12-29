@@ -54,7 +54,7 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 								account,
 								name,
 								details: { sex, bornOn, heightCm },
-								...(color === undefined ? {} : { color }),
+								color,
 								...(gets === undefined ? {} : { gets }),
 							},
 							ctx,

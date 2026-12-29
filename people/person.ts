@@ -52,8 +52,7 @@ export const NEW_PERSON = {
 	/** An account, or just a name. */
 	who: union([obj({ kind: lit("account"), account: AccountId }), obj({ kind: lit("name"), name: PersonName })]),
 	...DETAILS,
-	/** `undefined`: a free one. */
-	color: opt(Color),
+	color: Color,
 };
 const NewPerson = obj(NEW_PERSON);
 export type NewPerson = Static<typeof NewPerson>;

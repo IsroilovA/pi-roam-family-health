@@ -123,7 +123,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	showOlder: "Показать более ранние",
 	onlyWeight: "Только вес",
 
-	steppedOn: (name) => `У ${name} новый вес`,
+	steppedOn: (name) => `Новый вес: ${name}`,
 	someoneSteppedOn: "Кто-то встал на весы",
 	whose: "Кто это был?",
 	whoseIs: (kg) => `${tenths(kg)} кг. Кто это был?`,

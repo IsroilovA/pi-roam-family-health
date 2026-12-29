@@ -96,7 +96,8 @@ export async function addMade(
 		const whose = new Map<EpochMs, PersonId>();
 		const heard: HeardMeasurement[] = [];
 		for (const [seed, { path, every, z50, name, account = null, ...details }] of made.entries()) {
-			const person = people.get(name) ?? (await store.addPerson({ family, account, name, details }, ctx));
+			const color = people.size + 1;
+			const person = people.get(name) ?? (await store.addPerson({ family, account, name, details, color }, ctx));
 			people.set(name, person);
 			for (const one of weighInsOf({ path, every, z50 }, seed)) {
 				heard.push(...one);
