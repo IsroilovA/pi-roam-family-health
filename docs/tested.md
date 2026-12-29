@@ -19,7 +19,9 @@ The Android app on a Redmi Note 11 (Android 13, HyperOS 1), weigh-ins barefoot, 
   phone for some minutes and then came with the right time.
 - After that was changed, both packets of the second came, 1.5 seconds apart, and were taken at once.
 - Then the app was changed to ask the chip every 5 seconds, not twice a second. Both packets of a third came in one go.
-- The app starts by itself after a restart of the phone.
+- Version 7, 20 minutes after a restart with the screen off: both packets came and were taken at once. Asking the chip keeps
+  the phone awake for about 45 ms every 5 seconds.
+- The app starts by itself after a restart of the phone, and listens again after Bluetooth was off.
 
 ## With made-up packets
 
@@ -45,7 +47,6 @@ The agents' tools: in sessions of a throwaway Pi, with a scripted model.
 
 ## Not yet
 
-- The Android app's version 7 on a real phone.
 - The Android app: what it takes of the battery, days in a row, and phones other than the one above.
 - An update of the plugin over a store with data.
 - A real family, over time.
