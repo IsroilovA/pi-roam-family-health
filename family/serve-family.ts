@@ -16,6 +16,7 @@ import { NO_TIME_ZONE } from "../scale/time-zone.ts";
 import { serveHistory } from "../weigh-ins/serve-history.ts";
 import { Families, FamilyKind } from "./family.ts";
 import { mayOpen } from "./may.ts";
+import { serveMyFamily } from "./serve-my-family.ts";
 import { FamilyStore, serveFamilyStore } from "./store.ts";
 
 export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
@@ -25,6 +26,7 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 	serveRecentPackets(host);
 	servePacketsRoute(host);
 	serveSelections(host, [Families]);
+	serveMyFamily(host);
 	thingServer(host, FamilyKind, {
 		implement: ({ thing: family, workspace, self }) => {
 			const store = self.get(FamilyStore, {});

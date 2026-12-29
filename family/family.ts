@@ -12,9 +12,12 @@ import {
 	obj,
 	opt,
 	participant,
+	Server,
+	type Static,
 	str,
 	union,
 	viewer,
+	WorkspaceId,
 	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
 import { ASKED_ESTIMATE, Estimate } from "../agents/estimate.ts";
@@ -123,9 +126,30 @@ export const FamilyId = str<FamilyId>();
 
 export const FamilyView = healthPlugin.view("family");
 
-/** Every family a person is let in on, wherever it is, the first one made first. */
+/** Pi's app that shows a family with nothing around it. */
+export const HealthApp = healthPlugin.app("app");
+
+/** Every family, wherever it is, the first one made first. */
 export const Families = healthPlugin.selection("families", {
 	kinds: [FamilyKind],
 	depth: "below",
 	sort: [{ by: "madeAt", dir: "asc" }],
+});
+
+export const FamilyPlace = obj({ workspace: WorkspaceId, thing: FamilyId });
+export type FamilyPlace = Static<typeof FamilyPlace>;
+
+/**
+ * The family the app opens. The page can't list `Families` for it: Pi gives that to those with a role at Pi alone, and
+ * not to someone let in on their family alone.
+ */
+export const MyFamily = healthPlugin.remote("my-family", {
+	version: 1,
+	params: {},
+	hostAddress: () => Server(),
+	admission: obj({}),
+	methods: {
+		/** The first one made of those the caller may open. */
+		find: method(obj({}), union([FamilyPlace, nul()])),
+	},
 });

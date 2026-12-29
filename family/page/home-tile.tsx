@@ -1,10 +1,11 @@
-// Family Health on Pi's home: a tile that opens it, for whoever is let in on a family.
-import { PI_WORKSPACE } from "@earendil-works/pi-roam/v1";
-import { useLinks, useMessages, useSelection } from "@earendil-works/pi-roam/v1/web";
+// Family Health on Pi's home: a tile that opens the app, for whoever is let in on a family. Someone without a role at Pi has
+// another home, which lists the apps and has no tiles.
+import { homePath, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { HomeTileProps, PixelGlyph } from "@earendil-works/pi-roam/v1/web/home";
 import { useLayoutEffect } from "react";
 import { messages } from "../../messages.ts";
-import { Families } from "../family.ts";
+import { HealthApp } from "../family.ts";
+import { useMyFamily } from "./use-my-family.ts";
 
 /** A trend going up and down above the line of a scale. */
 const GLYPH: PixelGlyph = {
@@ -29,15 +30,11 @@ const GLYPH: PixelGlyph = {
 
 /** Draws nothing itself. */
 export function HealthTile({ onTile }: HomeTileProps) {
-	const families = useSelection(Families, { workspace: PI_WORKSPACE });
-	const links = useLinks();
-	const family = families.kind === "ready" ? families.rows[0] : undefined;
+	const hasFamily = Boolean(useMyFamily().found);
 	const { t } = useMessages(messages);
 	const title = t("health");
-	const path =
-		family && links.href({ kind: "thing", workspace: family.parent, thing: family.row }, { kind: "default" });
 	useLayoutEffect(() => {
-		onTile(path === undefined ? null : { title, glyph: GLYPH, path });
-	}, [onTile, title, path]);
+		onTile(hasFamily ? { title, glyph: GLYPH, path: homePath([], HealthApp) } : null);
+	}, [onTile, title, hasFamily]);
 	return null;
 }

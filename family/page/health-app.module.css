@@ -1,0 +1,4 @@
+/* The room Pi leaves around a page of its own, which an app draws to its edges. */
+.app {
+	padding: var(--semantic-dimension-space-padding-x-large);
+}

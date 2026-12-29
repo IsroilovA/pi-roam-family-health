@@ -44,6 +44,7 @@ const COLORS = ["Koʻk", "Toʻq sariq", "Yashil", "Binafsharang", "Pushti", "Fer
 
 export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? string : (typeof en)[K] } = {
 	familyHealth: "Oila salomatligi",
+	noFamily: "Bu yerda hali oila yoʻq.",
 	health: "Salomatlik",
 	tickRead: "Hammaning vaznini koʻrish",
 	tickCorrect: "Odamlar va oʻlchovlarni oʻzgartirish",

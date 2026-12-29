@@ -31,10 +31,10 @@ One a feature, its screens in its `page/`:
 
 ## Tests
 
-A rule is tested once, where it is cheapest: as a function (`body`, `drawing`, `matching`, `messages`, `page-of`, `reading`,
-`trend`, `values`), or on a real Pi without a page (`people`, `route-saving`, `scale`, `weigh-ins`). `page.test.ts` has only
-what needs the page: a press, what moves, empties or fits, and the way from page to page. Each case starts from a made-up
-family (`page-tools.ts`), and waits for what it needs, never for a time.
+A rule is tested once, where it is cheapest: as a function (`body`, `drawing`, `matching`, `messages`, `page-of`,
+`reading`, `trend`, `values`), or on a real Pi without a page (`my-family`, `people`, `route-saving`, `scale`,
+`weigh-ins`). `page.test.ts` has only what needs the page: a press, what moves, empties or fits, and the way from page to
+page. Each case starts from a made-up family (`page-tools.ts`), and waits for what it needs, never for a time.
 
 Whether a text is missing in a language, the types say: `npm run check`.
 

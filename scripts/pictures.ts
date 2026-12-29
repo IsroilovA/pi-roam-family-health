@@ -11,6 +11,7 @@ import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { OneThing } from "@earendil-works/pi-roam/v1/server";
 import { DESKTOP, type OpenedPage, PHONE, person, SHOTS } from "@earendil-works/pi-roam/v1/testing";
 import { HealthToolsKind } from "../agents/tools-kind.ts";
+import { HealthApp } from "../family/family.ts";
 import { piOf } from "../test/family-server.ts";
 import {
 	at,
@@ -18,6 +19,7 @@ import {
 	click,
 	element,
 	gone,
+	letIn,
 	newFamily,
 	openHealth,
 	post,
@@ -73,6 +75,7 @@ async function pictures(language: string, width: number): Promise<void> {
 		async (server) => person(server, { name: "Vera", in: [await piOf(server)], role: "viewer" }, context),
 		ofAViewer,
 	);
+	await walk((server) => person(server, { name: "Rosa" }, context), ofSomeoneWithTheFamilyAlone);
 }
 
 async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
@@ -216,6 +219,9 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await browser.escape();
 	await browser.settled("[data-app-tile='aisroilov.health.tile']");
 	await shot("home");
+	await browser.evaluate(`${element("[data-app-tile='aisroilov.health.tile']")}.click()`);
+	await there(page, "tab");
+	await shot("app");
 }
 
 /** Where Pi's settings say which of the family's tools agents have. */
@@ -236,6 +242,20 @@ async function ofAViewer(page: OpenedPage, shot: Shot): Promise<void> {
 	await stepOn(page, family.secret, { weightKg: 12.5 });
 	await there(page, "asked");
 	await shot("viewer");
+}
+
+async function ofSomeoneWithTheFamilyAlone(page: OpenedPage, shot: Shot): Promise<void> {
+	await page.open(`/?app=${HealthApp}`);
+	await there(page, "no-family");
+	await shot("no-family");
+	const { family } = await withFamily(page, "Nora");
+	await letIn(page, family);
+	await page.open("/");
+	await page.browser.settled(`[data-app-tile="${HealthApp}"]`);
+	await shot("guest-home");
+	await page.browser.click(`[data-app-tile="${HealthApp}"]`);
+	await there(page, "value");
+	await shot("guest-app");
 }
 
 /** Each is two pages of a phone side by side, without Pi's bar, in English, light and dark. */

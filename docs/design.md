@@ -9,6 +9,20 @@ What people make is a **family**. The scale is one thing it has: a key, a board 
 What I weigh, and which way it is going. So the app opens on the reader's own page, with their last weight as large as the
 screen allows and one short sentence about the trend.
 
+## Getting there
+
+**Health is an app of Pi,** so that whoever is let in on the family alone, by its own Share, finds it on their home. For
+them it is all there is to see, so nothing stands around it but Pi's bar, whose mark leads back home.
+
+- It opens on the reader's family: the first one made of those they may open. That is the page's address then, so a reload,
+  Back and a link find it. Back from there leaves the app.
+- The server finds that family. Pi lets a page list what is below Pi only for those with a role at Pi itself.
+- Whoever isn't let in on any reads one short line. It is asked anew each time the app opens. Another place in it is Pi's own
+  "can't show".
+- **The tile** is for those with a role at Pi, whose home shows tiles and not apps, so nobody has two. It opens the same app,
+  and is there only for those with a family.
+- From a project in Coding the family opens in Coding, beside its sidebar.
+
 ## Me and Family
 
 - **Me** is the person connected to the reader's Pi account. The app opens here.
@@ -158,8 +172,8 @@ The server decides at each call, by the tick `use` in `family/family.ts`.
 
 A family whose scale isn't set up leads its Admin to the settings, which go step by step: what the board is, where the key comes
 from, the secret and where to put it, and whether the board is heard. A step that is done says no more what to do. The scale
-is ready once it was heard and the key fits; from there it goes back to the family. The app has no other way to the settings:
-Pi's sidebar has them.
+is ready once it was heard and the key fits; from there it goes back to the family. The family's page has no other way to
+the settings: Coding's sidebar has them.
 
 **The time zone** is the family's, as its scale stands in one place, while the server may stand anywhere. It comes from the
 Admin's browser with the first key, before which no weigh-in is saved, and is UTC until then. A later key doesn't change it:
