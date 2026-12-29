@@ -121,7 +121,8 @@ function Answers({ correct, family, known, weighIn, onElse }: AnswersProps) {
 	const give = ({ person }: KnownPerson) =>
 		void action.run((ctx) => correct.giveWeighIn({ weighIn: weighIn.weighIn, was: null, person }, ctx));
 	return (
-		<div className={styles.answers}>
+		// With other answers it is another question.
+		<div className={styles.answers} key={likely.map(({ person }) => person).join()}>
 			{likely.filter(isMe).map((me) => (
 				<Pill disabled={action.pending} key={me.person} name="its-me" onPress={() => give(me)} tone="color">
 					{t("itsMe")}

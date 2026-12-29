@@ -11,9 +11,7 @@
 	background: var(--semantic-color-background-canvas);
 	box-shadow: inset 0 0 0 1px var(--semantic-color-border-secondary);
 	color: var(--semantic-color-text-primary);
-	animation:
-		arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-		wait 0.5s;
+	animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 	transition:
 		background 0.15s,
 		box-shadow 0.15s;
@@ -100,6 +98,24 @@
 	gap: 0.5rem;
 }
 
+/*
+ * For a moment it lies over the whole card: a press meant for what was here before, such as another weigh-in's "It's me" or
+ * another answer, does nothing.
+ */
+.answers::before {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	animation: uncover 0.5s forwards;
+	content: "";
+}
+
+@keyframes uncover {
+	to {
+		visibility: hidden;
+	}
+}
+
 .answers > * {
 	position: relative;
 	z-index: 1;
@@ -130,16 +146,8 @@
 	}
 }
 
-/* A press meant for what was here before, such as another weigh-in's "It's me", answers nothing. */
-@keyframes wait {
-	from,
-	to {
-		pointer-events: none;
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
 	.card {
-		animation: wait 0.5s;
+		animation: none;
 	}
 }

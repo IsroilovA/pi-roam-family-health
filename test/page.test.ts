@@ -654,20 +654,31 @@ it("neither empties nor jumps while something is on its way over a slow line", {
 		await browser.evaluate(
 			`window.watch(() => document.querySelector("[data-health-asked]")?.closest("[inert]") === null)`,
 		);
-		const zoe = { sex: "female", bornOn: "1990-06-15", heightCm: 170 } as const;
-		await page.server.host.root(async (ctx) => {
-			const store = await ctx.get(FamilyStore, {});
-			await store.addPerson({ family, account: null, name: "Zoe", details: zoe, color: 5 }, ctx);
-		}, context);
+		const details = { sex: "female", bornOn: "1990-06-15", heightCm: 170 } as const;
+		const add = (name: string) =>
+			page.server.host.root(async (ctx) => {
+				await (await ctx.get(FamilyStore, {})).addPerson({ family, account: null, name, details, color: 5 }, ctx);
+			}, context);
+		await add("Zoe");
 		await there(page, "person=Zoe");
-		assert.deepEqual(await seen(), [true]);
 		const counts = (row: string) => `window.watch(() => document.querySelectorAll("${row}").length || undefined)`;
-		await browser.evaluate(counts("[data-health-whose] :is([data-health-choice], [data-health-delete])"));
-		await browser.click("[data-health-someone-else]");
-		await there(page, "choice=Zoe");
-		assert.equal((await seen()).length, 1, "all who could be chosen come at once");
+		// Not the driver's click, which waits: hers isn't known yet.
+		await browser.evaluate(`document.querySelector("[data-health-someone-else]").click()`);
+		await browser.wait(
+			`document.querySelector("[data-health-whose] :is([data-health-choice], [data-health-delete])")`,
+		);
+		assert.ok(await browser.evaluate(`document.querySelector("[data-health-choice=Zoe]") !== null`), "all at once");
+		assert.deepEqual(await seen(), [true]);
 		await browser.back();
 		await gone(page, "whose");
+
+		// Another answer stands where one was: a press at once doesn't give it to her.
+		await add("Ida");
+		await shows(page, "It's Ida");
+		await press(page, "[data-health-its-them]:has(+ [data-health-someone-else])");
+		await pause(1200);
+		await there(page, "asked");
+		await gone(page, "weigh-in");
 
 		await browser.click("[data-health-person=Theo]");
 		await browser.click("[data-health-edit-person]");

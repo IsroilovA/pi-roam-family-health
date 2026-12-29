@@ -77,7 +77,7 @@ height, picked by turning, and their color: a free one, or any of the eight. It 
 - **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
   it. One card at a time, the newest first, with how many follow. It is always the same: the weight and when, the question,
   and the answers. A press anywhere else on it opens its window. Answered it folds up, and what is below moves up with it.
-  A new one takes no press for its first half second: a press answers only for the weigh-in that was seen.
+  A new one takes no press for its first half second, nor one with other answers: a press only says what was seen.
 - **Someone else steps on:** for a minute a chip at the right of the switch has their face and weight, and leads to them. Of
   one that is nobody's and not asked about on the page it has the weight alone, and leads to Family. Nothing else moves.
 
