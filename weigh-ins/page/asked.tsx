@@ -149,7 +149,7 @@ function Answers({ correct, family, known, weighIn, onElse }: AnswersProps) {
 							tone="soft"
 						>
 							<Face color={one.color} name={one.name} size="small" />
-							{t("itsThem", one.name)}
+							<span className={styles.name}>{t("itsThem", one.name)}</span>
 						</Pill>
 					))}
 				<Pill name="someone-else" onPress={onElse} tone="soft">

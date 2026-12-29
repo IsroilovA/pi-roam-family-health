@@ -116,7 +116,6 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	weighIns,
 	showOlder: "Показать более ранние",
 	onlyWeight: "Только вес",
-	onlyWeightThen: "За это время измерялся только вес.",
 
 	steppedOn: (name) => `У ${name} новый вес`,
 	someoneSteppedOn: "Кто-то встал на весы",
@@ -134,13 +133,13 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	delete: "Удалить",
 	deleteWeighIn: (kg) => `Удалить ${tenths(kg)} кг?`,
 	weighInGone: "Это взвешивание уже удалили.",
-	weighInGiven: "Кто-то только что ответил, чьё оно.",
+	weighInGiven: "Кто-то уже ответил, чьё это взвешивание.",
 
 	seeBodyValues: "Показатели тела",
 	notSaved: "То, что вы здесь введёте, не сохранится.",
 	age: "Возраст",
 	years: (count) => `${plain(count)} ${form(count, "год", "года", "лет")}`,
-	keepAsNew: "Оставить как нового человека",
+	keepAsNew: "Добавить как нового человека",
 	needsBareFeet: "Только вес. Для показателей тела нужно встать босиком.",
 
 	addSomeone: "Добавить",
@@ -182,7 +181,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	estimates: "Это расчёты Xiaomi, а не медицинские данные.",
 	fat: "Жир",
 	muscle: "Мышцы",
-	muscleNote: "Все сразу: руки и ноги, сердце и остальные, вместе с водой в них.",
+	muscleNote: "Все мышцы, и сердце тоже, вместе с водой в них.",
 	water: "Вода",
 	waterNote: "Больше всего её в мышцах. Меняется изо дня в день.",
 	visceralFat: "Висцеральный жир",
@@ -238,8 +237,8 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	heardLast: (at) => `Последний сигнал: ${toTheSecond(at)}`,
 	ready: "Весы готовы.",
 	toFamily: "Открыть",
-	noKeyProblem: "Весы слышно. Введите ключ, чтобы их понять.",
-	notOpenedProblem: "Ключ не подходит: он неверный или от других весов.",
+	noKeyProblem: "Весы слышно. Теперь введите ключ.",
+	notOpenedProblem: "Ключ не подходит к весам. Взвешивания не сохраняются.",
 	settings: "Настройки",
 
 	packets: "Последние пакеты",

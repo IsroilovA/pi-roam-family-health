@@ -439,6 +439,61 @@ for (const [locale, me, kg] of [
 		});
 	});
 
+it("opens each page at its top, and Back where it was left", { skip: BROWSER_SKIP }, async () => {
+	await onPage({ viewport: { ...PHONE, height: 500 } }, async (page) => {
+		const { browser } = page;
+		const { address } = await withFamily(page, "Nora");
+		await page.open(address);
+		await there(page, "value");
+		/** Where the page's first line stands: above the window once it is scrolled. */
+		const top = `document.querySelector("[data-health-tab=family], [data-health-back]").getBoundingClientRect().top`;
+		const start = await browser.evaluate<number>(top);
+		const isAt = (place: number) => browser.wait(`Math.abs(${top} - ${place}) < 30`);
+		/** Scrolls, and stays there long enough for Pi to know it. */
+		const scrollTo = async (name: string) => {
+			await browser.evaluate(`document.querySelector("[data-health-${name}]").scrollIntoView({ block: "center" })`);
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			const place = await browser.evaluate<number>(top);
+			assert.ok(place < start - 100, `it has scrolled to ${name}`);
+			return place;
+		};
+		// Not the driver's click, which scrolls to what it presses.
+		const press = (name: string) => browser.evaluate(`document.querySelector("[data-health-${name}]").click()`);
+
+		const onMe = await scrollTo("row");
+		await press("tab=family");
+		await browser.wait(`document.querySelectorAll("[data-health-person] svg").length === 4`);
+		await isAt(start);
+		const onFamily = await scrollTo("person=Leo");
+		await press("person=Leo");
+		await there(page, "person-page=Leo");
+		await isAt(start);
+		await browser.back();
+		await there(page, "family");
+		await isAt(onFamily);
+		await browser.back();
+		await there(page, `hero=${JSON.stringify(page.as.name)}`);
+		await isAt(onMe);
+	});
+});
+
+it("shows who steps on also while the mouse rests on the trend", { skip: BROWSER_SKIP }, async () => {
+	await onPage({ viewport: DESKTOP }, async (page) => {
+		const { browser } = page;
+		const { address, secret } = await withFamily(page, "Nora");
+		await page.open(address);
+		await there(page, "hero");
+		const before = await weight(page);
+		const at = await browser.evaluate<{ x: number; y: number }>(
+			`(({ left, bottom, width }) => ({ x: left + width / 2, y: bottom - 60 }))(document.querySelector("[data-health-trend=weight]").getBoundingClientRect())`,
+		);
+		await browser.call("Input.dispatchMouseEvent", { type: "mouseMoved", ...at });
+		await browser.wait(`document.querySelector("[data-health-weight]").dataset.healthWeight !== "${before}"`);
+		await stepOn(page, secret, { weightKg: 62.1, pulse: 66, ohm: 562 });
+		await there(page, "weight='62.1'");
+	});
+});
+
 it("opens the family from Pi's home", { skip: BROWSER_SKIP }, async () => {
 	await onPage({ viewport: DESKTOP }, async (page) => {
 		await withFamily(page, "Nora");

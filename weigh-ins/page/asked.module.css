@@ -5,6 +5,7 @@
 	--weight-unit-color: var(--semantic-color-text-secondary);
 	--weight-unit-font: var(--semantic-typography-heading-app-6);
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.75rem;
 	padding: 1.25rem;
 	border-radius: 1.25rem;
@@ -59,6 +60,18 @@
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
+}
+
+/* A long name is cut before it leaves the card. */
+.answers > button {
+	flex: 0 1 auto;
+	min-inline-size: 0;
+}
+
+.name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 :is(.what, .line, .banner):focus-visible {

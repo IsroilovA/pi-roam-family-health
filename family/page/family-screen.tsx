@@ -10,7 +10,7 @@ import {
 	usePageSlot,
 	useWatch,
 } from "@earendil-works/pi-roam/v1/web";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { messages } from "../../messages.ts";
 import { EditPerson } from "../../people/page/edit-person.tsx";
 import type { Family } from "../../people/page/family.ts";
@@ -71,8 +71,16 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 			<Tabs asks={asked.rows.length > 0} current={current} onFamily={toFamily} onMe={() => route.go({ at: "me" })} />
 		);
 
+	const page = pageOf(route.value, { people, me, isSetUp, canAnswer, isNotHere });
+	const view = useRef<HTMLDivElement>(null);
+	const pageKey = "person" in page ? page.person.person : page.at;
+	// Pi keeps the place where only the page within a view changes. Another page starts at its top; Back finds its place again.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: for each page anew.
+	useLayoutEffect(() => {
+		view.current?.scrollIntoView();
+	}, [pageKey]);
+
 	const shown = () => {
-		const page = pageOf(route.value, { people, me, isSetUp, canAnswer, isNotHere });
 		switch (page.at) {
 			case "notSetUp":
 				return <NotSetUp onStart={held.can.setUp && toSettings} />;
@@ -142,7 +150,7 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 	};
 	const edited = people.find(({ person }) => person === editing);
 	return (
-		<div className={styles.view}>
+		<div className={styles.view} ref={view}>
 			{shown()}
 			{edited !== undefined && correct !== undefined ? (
 				<EditPerson

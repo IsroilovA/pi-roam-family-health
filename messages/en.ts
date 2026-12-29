@@ -107,7 +107,6 @@ export const en = {
 	weighIns: (count: number) => counted(count, "weigh-in"),
 	showOlder: "Show older",
 	onlyWeight: "Weight only",
-	onlyWeightThen: "Only the weight was measured in this period.",
 
 	// Someone steps on.
 	steppedOn: (name: string) => `${name} just stepped on`,
@@ -177,7 +176,7 @@ export const en = {
 	estimates: "Xiaomi's estimates, not medical values.",
 	fat: "Fat",
 	muscle: "Muscle",
-	muscleNote: "All of it: arms and legs, heart and the rest, with the water in it.",
+	muscleNote: "All muscles, the heart too, with the water in them.",
 	water: "Water",
 	waterNote: "Most of it is in the muscles. It moves from day to day.",
 	visceralFat: "Visceral fat",
@@ -235,8 +234,8 @@ export const en = {
 	heardLast: (at: EpochMs) => `Last heard ${toTheSecond(at)}`,
 	ready: "The scale is ready.",
 	toFamily: "Open Family",
-	noKeyProblem: "A scale is heard. Enter its key to read it.",
-	notOpenedProblem: "The key doesn't fit: it's wrong, or another scale's.",
+	noKeyProblem: "The scale is heard. Now enter its key.",
+	notOpenedProblem: "The key doesn't fit the scale. Weigh-ins aren't saved.",
 	settings: "Settings",
 
 	// What the board heard.
