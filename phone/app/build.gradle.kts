@@ -4,16 +4,15 @@ plugins {
     id("com.android.application")
 }
 
-/** The board's own file, so whoever has made a board has nothing to fill in. */
-val secretsFile = rootDir.resolve("../board/secrets.yaml")
+val secretsFile = rootDir.resolve("secrets.yaml")
 
 fun secret(name: String): String {
     if (!secretsFile.exists()) {
-        throw GradleException("board/secrets.yaml is missing. Copy board/secrets.example.yaml to it and fill in pi_address and board_secret.")
+        throw GradleException("phone/secrets.yaml is missing. Copy phone/secrets.example.yaml to it and fill it in.")
     }
     val line = Regex("""^$name:\s*(?:"([^"\\]*)"|'([^']*)'|([^"'\s#]\S*))\s*(?:#.*)?$""")
     val found = secretsFile.readLines().firstNotNullOfOrNull { line.find(it) }?.groupValues?.drop(1)?.firstOrNull { it.isNotEmpty() }
-    return found ?: throw GradleException("board/secrets.yaml has no $name, or not on one line in quotes.")
+    return found ?: throw GradleException("phone/secrets.yaml has no $name, or not on one line in quotes.")
 }
 
 /** By the board's rule: https and no path. Plain http only inside the home, for tests: it shows the secret to the network. */

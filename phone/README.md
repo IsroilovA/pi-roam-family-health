@@ -6,9 +6,10 @@ newer.
 
 ## Build
 
-It takes `pi_address` and `board_secret` from `board/secrets.yaml`, as the board does. In this folder:
+In this folder:
 
 ```sh
+cp secrets.example.yaml secrets.yaml   # then fill it in
 JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_HOME=~/Library/Android/sdk ./gradlew assembleRelease
 ```
 
