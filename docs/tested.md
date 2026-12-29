@@ -20,12 +20,21 @@ The board on Wi-Fi:
 - 211 requests over https in 15 minutes: none lost, none twice, the board's memory flat.
 - Wi-Fi and the server gone and back, an update over Wi-Fi, and a private Gangway in front of the Pi.
 
+The Android app, its release build in emulators, which have no real radio:
+
+- On Android 16, with a made-up scale on the emulator's virtual Bluetooth: each packet arrived once, all four product
+  numbers, and nothing of an idle scale reached the app. So too with the screen off in Doze, right after an update of the
+  app, after a crash, after the scan began anew at 9 minutes, and after a restart while the phone was still locked.
+- The server answering 503 and the network gone: the packets waited and came with the right age. Bluetooth off and on.
+- On Android 11 and 8 only the permissions, the screen and the service. Those emulators' Bluetooth hears nothing.
+
 The pages, in Chromium: with made-up people, on a desktop and at a phone's size, in all three languages.
 
 The agents' tools: in sessions of a throwaway Pi, with a scripted model.
 
 ## Not yet
 
+- The Android app on a real phone, with a real scale, and what it takes of the battery.
 - An update of the plugin over a store with data.
 - A real family, over time.
 - Safari, or a real phone.

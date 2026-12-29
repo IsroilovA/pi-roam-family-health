@@ -28,6 +28,7 @@ One a feature, its screens in its `page/`:
 | `ui/` | What a page is made of, where Pi has none |
 | `messages/` | The texts, in each language |
 | `board/` | The board's program |
+| `phone/` | The Android app that does the board's job |
 
 ## Tests
 
@@ -44,7 +45,7 @@ In a Pi made for that:
 
 ```sh
 mkdir -p /tmp/health-pi/plugins
-rsync -a --exclude node_modules --exclude board --exclude .git ./ /tmp/health-pi/plugins/pi-roam-family-health
+rsync -a --exclude node_modules --exclude board --exclude phone --exclude .git ./ /tmp/health-pi/plugins/pi-roam-family-health
 npx pi-roam --dir /tmp/health-pi --port 4848
 ```
 

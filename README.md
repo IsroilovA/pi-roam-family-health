@@ -24,7 +24,8 @@ Everyone's weight and where it is going, from the family's Xiaomi S400 scale, in
 ## What you need
 
 - The scale: Xiaomi Body Composition Scale S400, model MJTZC01YM.
-- An [ESP32 board](board/README.md) near it, which hears the scale by Bluetooth and passes that on to your Pi.
+- An [ESP32 board](board/README.md) near it, which hears the scale by Bluetooth and passes that on to your Pi. Or an
+  [Android phone](phone/README.md) that is always there.
 - A 2.4 GHz Wi-Fi network for the board, and an address of your Pi that it can reach without signing in.
 
 ## Install

@@ -1,0 +1,6 @@
+# Build output holds the secret too: the APK has it built in
+build/
+.gradle/
+.kotlin/
+/local.properties
+.idea/

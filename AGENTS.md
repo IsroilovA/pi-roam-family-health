@@ -11,7 +11,8 @@ Build it the way Pi's own plugins are built: when unsure, see how a built-in one
   to its title. When in doubt, leave it out.
 - **It is released, and the owner's family has its weigh-ins here:** they must survive every change. Whatever is saved changes
   only by a new version with a migration and a test that opens the old store (Pi's docs: `pi:data`).
-- **`docs/board-packets.md` is the contract with the board.** Change it first, then `scale/` and `board/`.
+- **`docs/board-packets.md` is the contract with the board.** Change it first, then `scale/`, `board/`
+  and `phone/`.
 - **No real key, secret, address or measurement** in git, tests, logs, pictures or a report. Test packets come from
   xiaomi-ble or are made.
 - **Copy no code from openScale or ble-scale-sync:** they are under the GPL.

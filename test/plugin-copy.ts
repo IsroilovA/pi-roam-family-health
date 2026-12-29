@@ -11,7 +11,7 @@ export function pluginCopy(): string {
 	if (copy !== undefined) return copy;
 	const made = mkdtempSync(join(tmpdir(), "pi-roam-health-plugin-"));
 	const from = fileURLToPath(new URL("../", import.meta.url));
-	const leftOut = ["node_modules", "board", ".git"].map((name) => join(from, name));
+	const leftOut = ["node_modules", "board", "phone", ".git"].map((name) => join(from, name));
 	cpSync(from, made, { recursive: true, filter: (path) => !leftOut.includes(path) });
 	process.on("exit", () => rmSync(made, { recursive: true, force: true }));
 	copy = made;
