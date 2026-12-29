@@ -183,8 +183,8 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 
 	await page.open("/");
 	// Pi's home takes some seconds to show its tiles.
-	// A new Pi asks for a model provider first, over everything.
-	await browser.wait(`${element("[role=dialog]")} !== null`);
+	// On a phone a new Pi asks for a model provider first, over everything.
+	await browser.wait(`innerWidth > 800 || ${element("[role=dialog]")} !== null`);
 	await browser.escape();
 	await browser.settled("[data-app-tile='aisroilov.health.tile']");
 	await shot("home");
