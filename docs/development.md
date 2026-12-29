@@ -6,7 +6,7 @@ npm run format
 npm run check
 npm test
 npm run test:page   # in a real browser; CHROMIUM_BIN names one it doesn't find
-npm run pictures    # of every screen, to look at; `-- uz 360` for some of them
+npm run pictures    # of every screen, to look at; `-- uz 360` for some of them, `-- readme` for the README's
 ```
 
 What it does and why: [design.md](design.md). What the board and the plugin say to each other:

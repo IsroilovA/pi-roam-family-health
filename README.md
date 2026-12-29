@@ -4,7 +4,7 @@ Everyone's weight and where it is going, from the family's Xiaomi S400 scale, in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/me-and-family-dark.webp">
-  <img src="docs/images/me-and-family-light.webp" width="640" alt="Two pages on a phone. Me: 62.7 kg, down 2.1 kg in 3 months, with the trend's line. Family: a card for each of four people.">
+  <img src="docs/images/me-and-family-light.webp" width="640" alt="Two pages on a phone. Me: 62.7 kg, down 2.1 kg in 3 months, BMI 22.2, with the trend's line. Family: a card for each of four people.">
 </picture>
 
 - **It opens on you:** your weight, and one sentence about the trend. The family is one press away.
@@ -16,7 +16,7 @@ Everyone's weight and where it is going, from the family's Xiaomi S400 scale, in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/step-on-dark.webp">
-  <img src="docs/images/step-on-light.webp" width="640" alt="A new weigh-in on a phone. First it asks: 60.6 kg, whose is it? Then it is on the person's page, with fat, muscle and water.">
+  <img src="docs/images/step-on-light.webp" width="640" alt="A new weigh-in on a phone. First it asks: 60.6 kg, whose is it? Then it is on the person's page, with BMI, fat, muscle and water.">
 </picture>
 
 > **Early version.** One family uses it so far. [What was tried](docs/tested.md), and what wasn't.

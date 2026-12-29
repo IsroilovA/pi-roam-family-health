@@ -1,8 +1,11 @@
 // A picture of every screen, to look at: in each language, at 360, 390 and 1280 px, light and dark. It checks nothing.
 //
 //   npm run pictures -- [en|ru|uz|360|390|1280 …]
+//   npm run pictures -- readme
 //
 // Only those named, or all of them. They go to `/tmp/pi-roam-shots`, as `health-<screen>-<language>-<width>-<scheme>.png`.
+// `readme` takes the README's own anew instead, into `docs/images`.
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
 import { OneThing } from "@earendil-works/pi-roam/v1/server";
@@ -31,6 +34,8 @@ import { ANNES, BAREFOOT, BAREFOOT_SECOND, BENS } from "../test/real-packets.ts"
 const only = process.argv.slice(2);
 const chosen = (all: readonly string[]) =>
 	all.some((one) => only.includes(one)) ? all.filter((one) => only.includes(one)) : all;
+
+const README = join(import.meta.dirname, "../docs/images");
 
 type Shot = (screen: string) => Promise<void>;
 
@@ -233,13 +238,90 @@ async function ofAViewer(page: OpenedPage, shot: Shot): Promise<void> {
 	await shot("viewer");
 }
 
+/** Each is two pages of a phone side by side, without Pi's bar, in English, light and dark. */
+async function readmePictures(): Promise<void> {
+	const page = await openHealth(async (server) =>
+		person(server, { name: "Nora", in: [await piOf(server)], role: "admin" }, context),
+	);
+	const { browser } = page;
+	const size = { ...PHONE, height: 860 };
+	const [width, height] = [PHONE.width, 790];
+	const capture = async (options: object) =>
+		((await browser.call("Page.captureScreenshot", options)) as { readonly data: string }).data;
+	/** The pages by scheme, as a phone shows them. */
+	const shots = new Map<string, string>();
+	const schemes = ["dark", "light"] as const;
+	const look = (scheme: string) =>
+		browser.call("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] });
+	const shot = async (screen: string) => {
+		for (const scheme of schemes) {
+			await look(scheme);
+			await still(page);
+			// The ring around today, which goes on for a while, always as wide.
+			await browser.evaluate(`void document.getAnimations().forEach((one) => {
+				if (one.playState !== "running") return;
+				one.pause();
+				one.currentTime = 1500;
+			})`);
+			const { y } = await browser.box("nav:has([data-health-tab])");
+			const clip = { x: 0, y: y - 12, width, height, scale: 2 };
+			shots.set(`${screen}-${scheme}`, await capture({ format: "png", clip }));
+		}
+	};
+	try {
+		await browser.size(size);
+		await beforeEachLoad(page, speaking("en"));
+		const { address, secret } = await withFamily(page, "Nora");
+		await page.open(address);
+		await there(page, "value");
+		await shot("me");
+		await click(page, "tab=family");
+		await wholeFamily(page);
+		await shot("family");
+		await click(page, "tab=me");
+		await stepOn(page, secret, { weightKg: 60.6, pulse: 71, ohm: 562 }, { ohm: 506 });
+		await there(page, "asked");
+		await shot("asked");
+		await click(page, "its-me");
+		await there(page, "first-values");
+		await shot("live");
+
+		await browser.call("Page.navigate", { url: "about:blank" });
+		await browser.wait(`location.href === "about:blank" && document.body !== null`);
+		await browser.call("Emulation.setDefaultBackgroundColorOverride", { color: { r: 0, g: 0, b: 0, a: 0 } });
+		const whole = { width: 2 * width + 40, height: height + 8 };
+		await browser.size({ ...PHONE, ...whole });
+		for (const [name, ...screens] of [
+			["me-and-family", "me", "family"],
+			["step-on", "asked", "live"],
+		] as const)
+			for (const scheme of schemes) {
+				const frames = screens.map(
+					(screen) =>
+						`<img src="data:image/png;base64,${shots.get(`${screen}-${scheme}`)}" style="width: ${width}px; height: ${height}px; border: 1px solid rgb(128 128 128 / 35%); border-radius: 32px">`,
+				);
+				await browser.evaluate(`document.body.style = "display: flex; gap: 30px; margin: 3px"`);
+				await browser.evaluate(`void (document.body.innerHTML = ${JSON.stringify(frames.join(""))})`);
+				await browser.evaluate("Promise.all([...document.images].map((one) => one.decode())).then(() => {})");
+				await still(page);
+				const data = await capture({ format: "webp", quality: 90, clip: { x: 0, y: 0, ...whole, scale: 2 } });
+				await writeFile(join(README, `${name}-${scheme}.webp`), data, "base64");
+			}
+	} finally {
+		await page.close(context);
+	}
+}
 /** A screen that doesn't come is waited for without an end. */
 const isStuck = setTimeout(() => {
 	console.error("No picture for a minute: a screen didn't come.");
 	process.exit(1);
 }, 60_000);
 
-const widths = chosen(["360", "390", "1280"]).map(Number);
-for (const language of chosen(["en", "ru", "uz"])) await Promise.all(widths.map((width) => pictures(language, width)));
+if (only.includes("readme")) await readmePictures();
+else {
+	const widths = chosen(["360", "390", "1280"]).map(Number);
+	for (const language of chosen(["en", "ru", "uz"]))
+		await Promise.all(widths.map((width) => pictures(language, width)));
+}
 clearTimeout(isStuck);
-console.log(`They are in ${SHOTS}`);
+console.log(`They are in ${only.includes("readme") ? README : SHOTS}`);
