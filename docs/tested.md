@@ -19,8 +19,11 @@ The board on Wi-Fi:
 
 The pages, in Chromium: with made-up people, on a desktop and at a phone's size, in all three languages.
 
+The agents' tools: in sessions of a throwaway Pi, with a scripted model.
+
 ## Not yet
 
+- The agents' tools with a real model: whether it finds who asks, and never guesses whose a weigh-in is.
 - Socks on a real scale. So how long to wait before "Weight only" is a guess: `family/page/person-page.tsx`.
 - A real weigh-in over Wi-Fi.
 - A real family, over time.

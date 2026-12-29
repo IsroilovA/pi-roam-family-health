@@ -126,6 +126,27 @@ removes a person, as all their weigh-ins go with them for good. The ticks in `fa
 The server gives the key's and the board's state and the packets to nobody but Admins. Whoever else opens a family without a
 scale reads that an Admin can set it up.
 
+## What agents may do
+
+A session's agents can say how someone's weight is going, draw it, and pass on whose a weigh-in is. The people of the
+family are who asks them.
+
+- **Only where the family is:** in every session at or below its place, a Private one too. Elsewhere they have no tools for
+  it and no line about it. Where two families are in reach, it is the nearer one.
+- **Three tools:** everyone at a glance, one person's history, and whose a weigh-in is. The numbers and the sentence are the
+  page's, by the same code. A history is each weigh-in or the averages of weeks or months, at most 100 rows.
+- **A weigh-in is given only on a person's word,** never on the agent's own guess. The server can't tell the two apart: the
+  tool says so to the agent. As on the page the first answer counts, and any can be corrected.
+- **Never for agents,** also not for one made Admin: deleting, adding or changing people, accounts, the key, the board and its
+  packets. They aren't told sex, birth date, height or impedance: the values are worked out on the server. An Admin of the
+  family's place can still remove the family as a whole with Pi's own tools, and that goes for an agent made one.
+- **Switched off** in Pi's own "Agent tools", one switch a tool, for all of Pi or a place. The app has no setting for it. They
+  are on from the start, as help that must be looked for first is none.
+- **Days and times** are in the time zone of the Pi's machine, which each answer names: the server knows no reader's.
+- **Kindly:** the agents are told that the values are Xiaomi's estimates, to give no medical advice, and not to judge.
+
+The server decides at each call, by the tick `use` in `family/family.ts`.
+
 ## Setting it up
 
 A family whose scale isn't set up leads its Admin to the settings, which go step by step: what the board is, where the key comes
@@ -151,5 +172,5 @@ A weigh-in that came before the key was right isn't saved later: it might be one
 
 ## Not now
 
-Cheering on a weigh-in, notifications, heights with dates, a language setting of our own, goals, export, tools for agents,
-impedance in the matching.
+Cheering on a weigh-in, notifications, heights with dates, a language setting of our own, goals, export, impedance
+in the matching.

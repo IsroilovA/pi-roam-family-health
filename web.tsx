@@ -1,7 +1,9 @@
 // The plugin in Pi's page.
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1";
-import { MonitoringIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { CheckRow, MonitoringIcon, thingPage } from "@earendil-works/pi-roam/v1/web";
+import { switchesPage } from "@earendil-works/pi-roam/v1/web/harness";
 import { homePart } from "@earendil-works/pi-roam/v1/web/home";
+import { HEALTH_TOOLS, HealthToolsKind } from "./agents/tools-kind.ts";
 import { FamilyKind, FamilyView } from "./family/family.ts";
 import { FAMILY_READ, FamilyScreen } from "./family/page/family-screen.tsx";
 import { HealthTile } from "./family/page/home-tile.tsx";
@@ -26,6 +28,19 @@ export default defineFacet((_host, self) => {
 			},
 		],
 		settings: { component: ScaleSettings },
+	});
+	switchesPage(self, HealthToolsKind, {
+		title: messages.message("familyHealth"),
+		icon: MonitoringIcon,
+		makeRow: CheckRow,
+		note: messages.message("agentsNote"),
+		hiddenLine: messages.message("agentsHidden"),
+		switches: HEALTH_TOOLS,
+		labels: {
+			family: { label: messages.message("agentsFamily") },
+			history: { label: messages.message("agentsHistory") },
+			give: { label: messages.message("agentsGive") },
+		},
 	});
 	homePart(self, { slot: "tile", part: healthPlugin.id("tile"), component: HealthTile });
 });

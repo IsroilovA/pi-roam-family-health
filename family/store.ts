@@ -203,5 +203,14 @@ export function serveFamilyStore(host: FacetHost<PiRoamPrincipal>): void {
 	});
 }
 
-const refusal = (key: "weighInGone" | "weighInGiven" | "personGone" | "accountTaken" | "accountChanged") =>
-	invalid("args", `health: ${key}`, { message: messages.message(key) });
+/** For agents and logs; people read the message of the same name. */
+const REFUSALS = {
+	weighInGone: "this weigh-in is gone, deleted by someone",
+	weighInGiven: "`was` isn't whose it is now, someone was quicker: read it again, and ask before you change it",
+	personGone: "nobody here has this `person`: read the family again",
+	accountTaken: "this account is already someone here",
+	accountChanged: "someone has just changed this account: read it again",
+};
+const refusal = (key: keyof typeof REFUSALS) =>
+	invalid("args", `health: ${REFUSALS[key]}`, { message: messages.message(key) });
+export const personGone = () => refusal("personGone");

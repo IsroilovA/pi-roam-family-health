@@ -41,6 +41,14 @@ export const en = {
 	tickCorrect: "Change people and weigh-ins",
 	tickRemove: "Remove people with all their weigh-ins",
 	tickSetUp: "Set up the scale's key and the board",
+	tickUse: "Read weigh-ins and say whose one is",
+
+	// What agents may, in Pi's settings.
+	agentsNote: "Where a family is, Pi's agents can help with its weigh-ins. What they read goes to the model you use.",
+	agentsHidden: "Disabled here: agents here and below can't see the family's weigh-ins.",
+	agentsFamily: "See everyone and their latest weigh-ins",
+	agentsHistory: "See a person's weigh-ins over time",
+	agentsGive: "Say whose a weigh-in is",
 
 	// Values with their units.
 	kg: (value: number) => `${tenths(value)} kg`,
