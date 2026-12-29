@@ -4,7 +4,7 @@ import { ChevronLeftIcon, EditIcon, useMessages } from "@earendil-works/pi-roam/
 import type { ReactNode } from "react";
 import { messages } from "../../messages.ts";
 import { Face } from "../../people/page/face.tsx";
-import type { Person } from "../../people/person.ts";
+import type { Person, PersonId } from "../../people/person.ts";
 import styles from "./family.module.css";
 
 type TabsProps = {
@@ -51,9 +51,9 @@ export function BackTo({ person, onBack }: { readonly person: Person; readonly o
 
 type BarProps = {
 	readonly children: ReactNode;
-	/** Whom the pencil changes; `undefined`: nobody, or not by this reader. */
-	readonly person: Person | undefined;
-	readonly onEdit: () => void;
+	/** Whose page it is, and what their pencil does, where the reader has one. */
+	readonly person?: Person;
+	readonly onEdit?: ((person: PersonId) => void) | undefined;
 };
 
 export function TopBar({ children, person, onEdit }: BarProps) {
@@ -61,12 +61,12 @@ export function TopBar({ children, person, onEdit }: BarProps) {
 	return (
 		<div className={styles.bar}>
 			{children}
-			{person === undefined ? null : (
+			{person === undefined || onEdit === undefined ? null : (
 				<button
 					aria-label={t("changePerson", person.name)}
 					className={styles.edit}
 					data-health-edit-person=""
-					onClick={onEdit}
+					onClick={() => onEdit(person.person)}
 					type="button"
 				>
 					<EditIcon />

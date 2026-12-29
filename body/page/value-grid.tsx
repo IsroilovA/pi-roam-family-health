@@ -1,16 +1,18 @@
-// A weigh-in's body values, all of them, in two columns.
+// A weigh-in's body values in two columns, beside its bar, which has muscle and bone.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages } from "../../messages.ts";
-import { type Body, VALUES } from "../values.ts";
+import { type Body, VALUES, type Value } from "../values.ts";
 import styles from "./body.module.css";
 import { useValueText } from "./use-value-text.ts";
+
+const IN_BAR: ReadonlySet<Value["name"]> = new Set(["muscle", "bone"]);
 
 export function ValueGrid({ body }: { readonly body: Body }) {
 	const { t } = useMessages(messages);
 	const text = useValueText();
 	return (
 		<dl className={styles.grid} data-health-values="">
-			{VALUES.filter((value) => value.of(body) !== null).map((value) => (
+			{VALUES.filter((value) => !IN_BAR.has(value.name) && value.of(body) !== null).map((value) => (
 				<div key={value.name}>
 					<dt>{t(value.name)}</dt>
 					<dd>{text.whole(value, body)}</dd>

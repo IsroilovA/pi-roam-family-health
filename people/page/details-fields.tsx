@@ -1,11 +1,11 @@
 // Who someone is, for the body formulas: sex, birth date and height, the last two by turning.
-import { SegmentedControl } from "@earendil-works/elanor-react";
 import { ExpandLessIcon, ExpandMoreIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { type ReactNode, useState } from "react";
 import { messages } from "../../messages.ts";
 import { Wheel } from "../../ui/wheel.tsx";
-import { type Details, HEIGHTS, type Sex } from "../person.ts";
+import { type Details, daysIn, HEIGHTS, isoDay } from "../person.ts";
 import styles from "./form.module.css";
+import { SexChoice } from "./sex-choice.tsx";
 
 /** What is entered so far. */
 export type Draft = Partial<Details>;
@@ -31,20 +31,7 @@ export function DetailsFields({ draft, onChange }: Props) {
 	};
 	return (
 		<>
-			<SegmentedControl.Root
-				aria-label={t("sex")}
-				className={styles.sexes}
-				// Cast: the items' values.
-				onValueChange={([value]) => value !== undefined && onChange({ sex: value as Sex })}
-				value={sex === undefined ? [] : [sex]}
-			>
-				<SegmentedControl.Item data-health-sex="female" value="female">
-					{t("female")}
-				</SegmentedControl.Item>
-				<SegmentedControl.Item data-health-sex="male" value="male">
-					{t("male")}
-				</SegmentedControl.Item>
-			</SegmentedControl.Root>
+			<SexChoice onChange={(sex) => onChange({ sex })} value={sex} />
 			<Turned
 				isOpen={open === "bornOn"}
 				label={t("bornOn")}
@@ -115,9 +102,7 @@ function DateWheels({ value, onChange }: WheelProps<string>) {
 	const [year = 0, month = 0, day = 0] = value.split("-").map(Number);
 	const change = (to: { year?: number; month?: number; day?: number }) => {
 		const next = { year, month, day, ...to };
-		// The 31st of a shorter month is its last.
-		const last = daysIn(next.year, next.month);
-		onChange(`${next.year}-${two(next.month)}-${two(Math.min(next.day, last))}`);
+		onChange(isoDay(next.year, next.month, next.day));
 	};
 	const thisYear = new Date().getFullYear();
 	return (
@@ -152,6 +137,3 @@ function DateWheels({ value, onChange }: WheelProps<string>) {
 		</>
 	);
 }
-
-const two = (number: number) => String(number).padStart(2, "0");
-const daysIn = (year: number, month: number) => new Date(year, month, 0).getDate();

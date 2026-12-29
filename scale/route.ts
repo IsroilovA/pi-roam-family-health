@@ -17,13 +17,13 @@ import { Http, type HttpResponse, type HttpRoute } from "@earendil-works/pi-roam
 import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
 import { FamilyStore } from "../family/store.ts";
 import { healthPlugin } from "../plugin.ts";
-import { ScaleSettings } from "../scale/settings.ts";
 import { measurementsOf } from "./packet.ts";
 import { readPackets } from "./read-packets.ts";
 import { RecentPackets } from "./recent-packets.ts";
+import { ScaleSettings } from "./settings.ts";
 
 export const PACKETS_PATH = healthPlugin.route("packets");
-export const SECRET_HEADER = "x-board-secret";
+const SECRET_HEADER = "x-board-secret";
 
 /** Room for the most packets of the longest data. */
 const BODY_BYTES_MAX = 32 * 1024;
@@ -65,7 +65,7 @@ type Stores = {
 export function packetsHandler({ settings, recent, store, secrets }: Stores): HttpRoute {
 	return async (request, ctx) => {
 		const secret = request.headers.get(SECRET_HEADER);
-		const family = secret === null ? null : await settings.scaleOf({ secret }, ctx);
+		const family = secret === null ? null : await settings.familyOf({ secret }, ctx);
 		if (family === null) return { kind: "error", status: 401 };
 
 		// Answers 413 or 400 itself where it is too long or no JSON.
@@ -79,10 +79,10 @@ export function packetsHandler({ settings, recent, store, secrets }: Stores): Ht
 			rssi,
 			heardAt: epochPlus(now, -age),
 		}));
-		await recent.add({ family, packets }, ctx);
-		// Saved before the answer: with it the board forgets them. Should this fail, it sends them again.
 		const keyToken = (await settings.settings.get(family, ctx))?.keyToken ?? "";
 		const read = await readPackets(secrets, { family, keyToken, packets }, ctx);
+		await recent.add({ family, packets: read }, ctx);
+		// Saved before the answer: with it the board forgets them. Should this fail, it sends them again.
 		await store.take({ family, heard: measurementsOf(read) }, ctx);
 		return TAKEN;
 	};

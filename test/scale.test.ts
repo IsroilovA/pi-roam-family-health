@@ -5,9 +5,11 @@ import { join } from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { BACKGROUND_CONTEXT as context, sleep, until } from "@earendil-works/pi-roam/v1";
 import { Things } from "@earendil-works/pi-roam/v1/server";
+import { Secrets, withSecret } from "@earendil-works/pi-roam/v1/server/secrets";
 import { person, refused, within } from "@earendil-works/pi-roam/v1/testing";
 import type { FamilyId } from "../family/family.ts";
-import type { Heard } from "../scale/packet.ts";
+import type { ReadPacket } from "../scale/packet.ts";
+import { ScaleSettings } from "../scale/settings.ts";
 import { type FamilyServer, familyServer, packet, type Role } from "./family-server.ts";
 import { ANNES, BAREFOOT, BAREFOOT_SECOND, BENS, SOCKS } from "./real-packets.ts";
 
@@ -27,19 +29,19 @@ const post = (...args: Parameters<FamilyServer["post"]>) => s.post(...args);
 const newSecret = (thing = family) => s.holding(s.anne, thing, (ref, ctx) => ref.makeBoardSecret!({}, ctx));
 const setKey = (key: string, thing = family) => s.holding(s.anne, thing, (ref, ctx) => ref.setKey!({ key }, ctx));
 
-/** What the settings show of the packets once it is `wanted`. */
-const shown = (wanted: (heard: Heard) => boolean, thing = family) =>
+/** What the settings show of the packets once it is `wanted`, the latest first. */
+const shown = (wanted: (packets: readonly ReadPacket[]) => boolean = () => true, thing = family) =>
 	s.holding(s.anne, thing, async (ref, ctx) => {
-		(await ref.heard!.watch(ctx)).start(async () => {});
-		await until(ref.heard!, (now) => now !== null && wanted(now), within("what was heard", ctx));
-		return ref.heard!.value!;
+		(await ref.packets!.watch(ctx)).start(async () => {});
+		await until(ref.packets!, wanted, within("what was heard", ctx));
+		return ref.packets!.value;
 	});
-const reads = ({ packets }: Heard) => packets.some(({ reading }) => reading.kind === "weight");
+const reads = (packets: readonly ReadPacket[]) => packets.some(({ reading }) => reading.kind === "weight");
 
 const latest = () =>
 	s.holding(s.anne, family, async (ref, ctx) => {
 		await until(ref.latest!, (now) => now !== null, within("the weigh-in", ctx));
-		return ref.latest!.value!.weighIn;
+		return ref.latest!.value!;
 	});
 
 describe("the board's route", () => {
@@ -54,17 +56,16 @@ describe("the board's route", () => {
 		assert.equal(response.status, 200);
 		const { weight, pulse, z50, z250 } = await latest();
 		assert.deepEqual([weight, pulse, z50, z250], [699, 92, 5432, 4976]);
-		const { boardHeardAt, packets } = await shown(reads);
-		assert.ok(boardHeardAt !== null && Math.abs(Date.now() - boardHeardAt) < 60_000);
-		assert.equal(packets[0]!.packet.heardAt - packets[1]!.packet.heardAt, 5000);
+		const [second, first] = await shown(reads);
+		assert.ok(Math.abs(Date.now() - second!.heardAt) < 60_000);
+		assert.equal(second!.heardAt - first!.heardAt, 5000);
 	});
 
 	it("takes them again, once", async () => {
 		const secret = await newSecret();
 		const body = { packets: [packet(BAREFOOT)] };
 		assert.deepEqual([await post(secret, body), await post(secret, body)], [200, 200]);
-		const { packets } = await shown(({ packets }) => packets.length > 0);
-		assert.equal(packets.length, 1);
+		assert.equal((await shown(({ length }) => length > 0)).length, 1);
 	});
 
 	it("takes none without the right secret, and says so before it looks at them", async () => {
@@ -72,19 +73,19 @@ describe("the board's route", () => {
 		for (const secret of [undefined, "", "wrong"])
 			for (const body of [{ packets: [packet(BAREFOOT)] }, "{", "x".repeat(100_000)])
 				assert.equal(await post(secret, body), 401);
-		assert.equal((await shown(() => true)).boardHeardAt, null);
+		assert.deepEqual(await shown(), []);
 	});
 
-	it("takes them for the scale of the secret", async () => {
+	it("takes them for the family of the secret", async () => {
 		const other = await s.newFamily();
 		await newSecret();
 		const secret = await newSecret(other);
 		assert.equal(await post(secret, { packets: [packet(SOCKS, BENS)] }), 200);
-		assert.equal((await shown(({ boardHeardAt }) => boardHeardAt !== null, other)).packets.length, 1);
-		assert.equal((await shown(() => true)).packets.length, 0);
+		assert.equal((await shown(({ length }) => length > 0, other)).length, 1);
+		assert.equal((await shown()).length, 0);
 	});
 
-	it("doesn't take a replaced secret, or a removed scale's", async () => {
+	it("doesn't take a replaced secret, or a removed family's", async () => {
 		const first = await newSecret();
 		const second = await newSecret();
 		assert.deepEqual([await post(first, { packets: [] }), await post(second, { packets: [] })], [401, 200]);
@@ -110,7 +111,7 @@ describe("the board's route", () => {
 		])
 			assert.equal(await post(secret, body), 400, JSON.stringify(body).slice(0, 100));
 		assert.equal(await post(secret, " ".repeat(100_000)), 413);
-		assert.equal((await shown(() => true)).packets.length, 0);
+		assert.equal((await shown()).length, 0);
 	});
 
 	it("has room for the most and longest packets", async () => {
@@ -121,17 +122,53 @@ describe("the board's route", () => {
 });
 
 describe("the key", () => {
-	it("reads the packets that came before it, and before it was corrected", async () => {
+	it("reads the packets that came before it, and saves nothing of them", async () => {
 		const secret = await newSecret();
 		await post(secret, { packets: [packet(BAREFOOT)] });
-		const why = (reason: string) => (now: Heard) =>
-			now.packets.some(({ reading }) => reading.kind === "unreadable" && reading.why === reason);
+		const why = (reason: string) => (packets: readonly ReadPacket[]) =>
+			packets.some(({ reading }) => reading.kind === "unreadable" && reading.why === reason);
 		await shown(why("noKey"));
 		await setKey(BENS.key);
 		await shown(why("notOpened"));
 		await setKey(ANNES.key.toUpperCase());
 		await shown(reads);
-		assert.equal((await latest()).weight, 699);
+		assert.equal(await s.holding(s.anne, family, async (ref) => ref.latest!.value), null);
+	});
+
+	it("leaves the vault once it is replaced", async () => {
+		const token = () =>
+			s.t.host.root(
+				async (ctx) => (await (await ctx.get(ScaleSettings, {})).settings.get(family, ctx))!.keyToken,
+				context,
+			);
+		const opens = (token: string) =>
+			s.t.host.root(
+				async (ctx) =>
+					withSecret(
+						await ctx.get(Secrets, {}),
+						{ thing: family, token },
+						(key) => Buffer.from(key).toString("hex"),
+						ctx,
+					),
+				context,
+			);
+		await setKey(BENS.key);
+		const first = await token();
+		assert.equal(await opens(first), BENS.key);
+		await setKey(ANNES.key);
+		await assert.rejects(opens(first));
+		assert.equal(await opens(await token()), ANNES.key);
+	});
+
+	it("is as good as none once its vault has lost it, and the board is still answered", async () => {
+		const secret = await newSecret();
+		await setKey(ANNES.key);
+		await s.t.host.root(async (ctx) => {
+			const { keyToken } = (await (await ctx.get(ScaleSettings, {})).settings.get(family, ctx))!;
+			await (await ctx.get(Secrets, {})).remove({ thing: family, token: keyToken }, ctx);
+		}, context);
+		assert.equal(await post(secret, { packets: [packet(BAREFOOT)] }), 200);
+		assert.deepEqual((await shown(({ length }) => length > 0))[0]!.reading, { kind: "unreadable", why: "noKey" });
 	});
 
 	it("must be one, and a refusal doesn't repeat it", async () => {
@@ -162,6 +199,7 @@ describe("the key", () => {
 describe("who may do what", () => {
 	const FAMILY = ["people", "latest", "asked", "isSetUp"] as const;
 	const CORRECTING = [
+		"accounts",
 		"addPerson",
 		"changePerson",
 		"connectPerson",
@@ -169,7 +207,7 @@ describe("who may do what", () => {
 		"giveWeighIn",
 		"deleteWeighIn",
 	] as const;
-	const SETTING_UP = ["hasKey", "hasBoardSecret", "keyProblem", "heard", "setKey", "makeBoardSecret"] as const;
+	const SETTING_UP = ["hasKey", "hasBoardSecret", "keyProblem", "packets", "setKey", "makeBoardSecret"] as const;
 
 	it("gives a Viewer the family, a Participant what corrects it, and an Admin alone the key and the board", async () => {
 		const members = async (role: Role) =>

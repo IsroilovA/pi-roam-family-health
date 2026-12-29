@@ -12,10 +12,10 @@ export function useNow(): EpochMs {
 	return now;
 }
 
-/** Whether `time` has passed, told anew when it does. */
-export function useHasPassed(time: EpochMs): boolean {
+/** Whether `time` has passed, told anew when it does. `undefined`: long ago. */
+export function useHasPassed(time: EpochMs | undefined): boolean {
 	const [, setLast] = useState<EpochMs>();
-	const passed = epochNow() >= time;
+	const passed = time === undefined || epochNow() >= time;
 	useEffect(() => {
 		if (passed) return;
 		const timer = setTimeout(() => setLast(time), time - epochNow());

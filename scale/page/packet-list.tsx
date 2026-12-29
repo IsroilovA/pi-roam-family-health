@@ -1,6 +1,6 @@
 // Each of the last packets the board heard, folded: what it says, or why it can't be read.
 import { Button, InlineCode, ProgressiveDisclosure, Stack, Text } from "@earendil-works/elanor-react";
-import { RowNote, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { messages } from "../../messages.ts";
 import type { ReadPacket } from "../packet.ts";
 import styles from "./packets.module.css";
@@ -14,22 +14,18 @@ export function PacketList({ packets }: { readonly packets: readonly ReadPacket[
 			</ProgressiveDisclosure.Trigger>
 			<ProgressiveDisclosure.Panel>
 				<Stack align="stretch" gap="small">
-					{packets.length === 0 ? (
-						<RowNote>{t("noPackets")}</RowNote>
-					) : (
-						<ol className={styles.packets}>
-							{packets.map((read) => (
-								<PacketLine key={`${read.packet.address}/${read.packet.data}`} read={read} />
-							))}
-						</ol>
-					)}
+					<ol className={styles.packets}>
+						{packets.map((packet) => (
+							<PacketLine key={`${packet.address}/${packet.data}`} packet={packet} />
+						))}
+					</ol>
 				</Stack>
 			</ProgressiveDisclosure.Panel>
 		</ProgressiveDisclosure.Root>
 	);
 }
 
-function PacketLine({ read: { packet, reading } }: { readonly read: ReadPacket }) {
+function PacketLine({ packet: { address, data, rssi, heardAt, reading } }: { readonly packet: ReadPacket }) {
 	const { t } = useMessages(messages);
 	return (
 		<li data-health-packet={reading.kind}>
@@ -37,8 +33,8 @@ function PacketLine({ read: { packet, reading } }: { readonly read: ReadPacket }
 			{"scaleTime" in reading ? (
 				<Text className={styles.quiet}>{t("ofWeighIn", reading.scaleTime, reading.slot)}</Text>
 			) : null}
-			<Text className={styles.quiet}>{t("heardWith", packet.heardAt, packet.rssi)}</Text>
-			<InlineCode className={styles.raw}>{`${packet.address} ${packet.data}`}</InlineCode>
+			<Text className={styles.quiet}>{t("heardWith", heardAt, rssi)}</Text>
+			<InlineCode className={styles.raw}>{`${address} ${data}`}</InlineCode>
 		</li>
 	);
 }
@@ -57,8 +53,7 @@ function useSaid(reading: ReadPacket["reading"]): string {
 		case "secondImpedance":
 			return t("z250", reading.z250 / 10);
 		case "steppedOff":
-		case "idle":
-			return t(reading.kind);
+			return t("steppedOff");
 		case "unreadable":
 			return t(reading.why);
 	}

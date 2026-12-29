@@ -1,0 +1,15 @@
+/* A large weight. Whoever shows it gives its size, and may give its unit's font and color. */
+
+.weight {
+	font: 620 var(--weight-size) / 1 var(--semantic-font-family-ui);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.045em;
+	white-space: nowrap;
+}
+
+.weight small {
+	margin-inline-start: 0.35em;
+	color: var(--weight-unit-color, var(--semantic-color-text-secondary));
+	font: var(--weight-unit-font, var(--semantic-typography-ui-secondary));
+	letter-spacing: 0;
+}

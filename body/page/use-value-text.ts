@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { messages } from "../../messages.ts";
 import type { Body, Value } from "../values.ts";
 
-export type ValueText = {
+type ValueText = {
 	/** With its mass where it is a share. The body has the value. */
 	readonly whole: (value: Value, body: Body) => string;
 	/** One number of it, as in a chart. */

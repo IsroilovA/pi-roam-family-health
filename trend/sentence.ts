@@ -1,9 +1,7 @@
 // What a trend says in one short sentence, as data: `messages.ts` has the words. Up and down are no judgment.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
+import { type Span, spanOf } from "./span.ts";
 import { DAY_MS, GAP_MS, neededFrom, type Point, type Range, startOf, stretchesOf, trendAt } from "./trend.ts";
-
-/** A length of time as it is said: 3 months. */
-export type Span = { readonly count: number; readonly unit: "day" | "week" | "month" | "year" };
 
 /** What a whole range is called. */
 const RANGE_SPANS: Record<Exclude<Range, "all">, Span> = {
@@ -50,20 +48,12 @@ export function sentenceOf(points: readonly Point[], range: Range, steady: numbe
 	if (last.at - since < TELLING_MS)
 		return before === undefined
 			? { kind: "few", count: points.length }
-			: { kind: "back", after: spanOf(since - before.at) };
+			: { kind: "back", after: spanOfMs(since - before.at) };
 
 	const from = Math.max(start, since);
 	const by = trendAt(stretch, last.at, range) - trendAt(stretch, from, range);
-	const span: Span = range !== "all" && from - start < NEAR_START_MS ? RANGE_SPANS[range] : spanOf(last.at - from);
+	const span: Span = range !== "all" && from - start < NEAR_START_MS ? RANGE_SPANS[range] : spanOfMs(last.at - from);
 	return Math.abs(by) < steady ? { kind: "steady", span } : { kind: "moved", by, span };
 }
 
-/** `ms` in the unit it is said in. */
-export function spanOf(ms: number): Span {
-	const days = Math.round(ms / DAY_MS);
-	if (days < 14) return { count: days, unit: "day" };
-	if (days < 60) return { count: Math.round(days / 7), unit: "week" };
-	const months = Math.round(days / 30.44);
-	if (months < 24) return { count: months, unit: "month" };
-	return { count: Math.round(days / 365.25), unit: "year" };
-}
+const spanOfMs = (ms: number) => spanOf(Math.round(ms / DAY_MS));

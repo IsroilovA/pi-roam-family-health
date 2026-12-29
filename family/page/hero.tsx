@@ -2,18 +2,21 @@
 // the time, and alive while they have just stepped on.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import { type ReactNode, useId, useMemo } from "react";
-import type { Body } from "../../body/values.ts";
+import { type ReactNode, useMemo, useState } from "react";
+import { useValueText } from "../../body/page/use-value-text.ts";
+import { type Body, HERO_VALUES } from "../../body/values.ts";
 import { messages } from "../../messages.ts";
+import type { Person } from "../../people/person.ts";
 import { drawingOf } from "../../trend/drawing.ts";
 import { Readable } from "../../trend/page/readable.tsx";
+import { TrendShapes } from "../../trend/page/trend-shapes.tsx";
 import { useBox } from "../../trend/page/use-box.ts";
 import { useSentence } from "../../trend/page/use-sentence.ts";
 import { sentenceOf } from "../../trend/sentence.ts";
 import type { Point, Range } from "../../trend/trend.ts";
 import { useCountUp } from "../../ui/use-count-up.ts";
-import { WEIGHT_LEAST, WEIGHT_STEADY } from "../../weigh-ins/page/use-weights.ts";
-import type { Person } from "../person.ts";
+import { Weight } from "../../weigh-ins/page/weight.tsx";
+import { WEIGHT_LEAST, WEIGHT_STEADY } from "../../weigh-ins/weigh-in.ts";
 import styles from "./hero.module.css";
 
 type Props = {
@@ -22,23 +25,23 @@ type Props = {
 	readonly points: readonly Point[];
 	readonly range: Range;
 	readonly now: EpochMs;
-	/** They have just stepped on. `body`: what the scale has measured of it so far. */
-	readonly live: { readonly body: Body | undefined } | undefined;
+	/** They have just stepped on. */
+	readonly isLive: boolean;
+	/** What the scale has just measured of it, once it is there. */
+	readonly body: Body | undefined;
 	/** Said under the sentence, where it helps. */
 	readonly hint: string | undefined;
-	readonly read: Point | undefined;
-	readonly onRead: (point: Point | undefined) => void;
 	/** The line on top: the tabs, or whose page it is. */
 	readonly top: ReactNode;
 	/** What has to be said before anything else. */
 	readonly above: ReactNode;
 };
 
-export function Hero({ person, points, range, now, live, hint, read, onRead, top, above }: Props) {
+export function Hero({ person, points, range, now, isLive, body, hint, top, above }: Props) {
 	const { t } = useMessages(messages);
 	const sentence = useSentence();
+	const [read, setRead] = useState<Point>();
 	const last = points.at(-1);
-	const isLive = live !== undefined;
 	const [wordsBox, words] = useBox();
 	const said = sentence(sentenceOf(points, range, WEIGHT_STEADY, now), "kg");
 	return (
@@ -51,7 +54,7 @@ export function Hero({ person, points, range, now, live, hint, read, onRead, top
 					isLive={isLive}
 					label={t("weightChart", person.name, said)}
 					now={now}
-					onRead={onRead}
+					onRead={setRead}
 					points={points}
 					range={range}
 					read={read}
@@ -65,59 +68,64 @@ export function Hero({ person, points, range, now, live, hint, read, onRead, top
 								{read === undefined ? t("when", last.at, now) : t("dayAndTime", read.at)}
 							</p>
 							{/* Another weigh-in is another run of the number. */}
-							<Weight
+							<LastWeight
 								before={points.at(-2)?.value ?? last.value}
 								isLive={isLive}
 								key={last.at}
-								kg={read?.value ?? last.value}
+								last={last.value}
+								read={read?.value}
 							/>
 							<p className={styles.said}>{said}</p>
 						</>
 					)}
 					{hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
 				</div>
-				{live?.body === undefined ? null : <FirstValues body={live.body} />}
+				{body === undefined ? null : <FirstValues body={body} />}
 			</div>
 		</section>
 	);
 }
 
-function Weight({ kg, before, isLive }: { readonly kg: number; readonly before: number; readonly isLive: boolean }) {
+type WeightProps = {
+	readonly last: number;
+	readonly before: number;
+	readonly isLive: boolean;
+	/** The one being read, which is shown as it is. */
+	readonly read: number | undefined;
+};
+
+function LastWeight({ last, before, isLive, read }: WeightProps) {
 	const { t } = useMessages(messages);
-	const shown = useCountUp(kg, before, isLive);
-	const text = t("tenths", shown);
+	const run = useCountUp(last, before, isLive);
+	const kg = read ?? last;
 	return (
-		<p className={styles.weight} data-long={text.length > 4 ? "" : undefined} data-health-weight={kg}>
+		<p className={styles.weight} data-long={kg >= 100 ? "" : undefined} data-health-weight={kg}>
 			<span aria-hidden>
-				{text}
-				<small>{t("kgUnit")}</small>
+				<Weight kg={read ?? run} />
 			</span>
 			<span className={styles.spoken}>{t("kg", kg)}</span>
 		</p>
 	);
 }
 
-function FirstValues({ body: { values } }: { readonly body: Body }) {
+function FirstValues({ body }: { readonly body: Body }) {
 	const { t } = useMessages(messages);
-	const shown = [
-		{ name: "fat", said: t("percent", values.fatPercent) },
-		{ name: "muscle", said: t("kg", values.muscleKg) },
-		{ name: "water", said: t("percent", values.waterPercent) },
-	] as const;
+	const text = useValueText();
 	return (
 		<dl className={styles.values} data-health-first-values="">
-			{shown.map(({ name, said }) => (
-				<div key={name}>
-					<dt>{t(name)}</dt>
-					<dd>{said}</dd>
+			{HERO_VALUES.map((value) => (
+				<div key={value.name}>
+					<dt>{t(value.name)}</dt>
+					<dd>{text.plain(value, value.of(body) ?? 0)}</dd>
 				</div>
 			))}
 		</dl>
 	);
 }
 
-type PictureProps = Pick<Props, "points" | "range" | "now" | "read" | "onRead"> & {
-	readonly isLive: boolean;
+type PictureProps = Pick<Props, "points" | "range" | "now" | "isLive"> & {
+	readonly read: Point | undefined;
+	readonly onRead: (point: Point | undefined) => void;
 	readonly label: string;
 	/** The height of the words it stays below. */
 	readonly below: number;
@@ -138,7 +146,6 @@ function Picture({ points, range, now, isLive, label, below, read, onRead }: Pic
 					}),
 		[points, range, now, width, height, below],
 	);
-	const fade = useId();
 	// At the end of the trend, or at the weigh-in being read.
 	const mark = read ?? drawing?.end;
 	return (
@@ -162,18 +169,7 @@ function Picture({ points, range, now, isLive, label, below, read, onRead }: Pic
 					key={`${isLive} ${range}`}
 					width={width}
 				>
-					<linearGradient id={fade} x1="0" x2="0" y1="0" y2="1">
-						<stop className={styles.fade} offset="0" stopOpacity="0.32" />
-						<stop className={styles.fade} offset="1" stopOpacity="0" />
-					</linearGradient>
-					<path className={styles.area} d={drawing.area} fill={`url(#${fade})`} />
-					<path className={styles.dots} d={drawing.dots} data-many={drawing.shown.length > 90 ? "" : undefined} />
-					{drawing.gaps.map((gap) => (
-						<path className={styles.gap} d={gap} key={gap} />
-					))}
-					{drawing.lines.map((line) => (
-						<path className={styles.line} d={line} key={line} pathLength={1} />
-					))}
+					<TrendShapes dots drawing={drawing} filled />
 					{read === undefined ? null : (
 						<line
 							className={styles.reader}

@@ -1,6 +1,8 @@
 /* A chart, small and large. Whoever draws one sets its color: `--person`. */
 
 .chart {
+	--trend: var(--person);
+	--trend-width: 2.5px;
 	display: block;
 	inline-size: 100%;
 	min-inline-size: 0;
@@ -19,34 +21,6 @@
 
 .read:focus-visible {
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
-}
-
-.line,
-.gap {
-	fill: none;
-	stroke: var(--person);
-	stroke-width: 2.5;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-.gap {
-	stroke-width: 1.5;
-	stroke-dasharray: 1 5;
-	opacity: 0.7;
-}
-
-.dots {
-	fill: none;
-	stroke: var(--person);
-	stroke-width: 5;
-	stroke-linecap: round;
-	opacity: 0.28;
-}
-
-.dots[data-many] {
-	stroke-width: 3.5;
-	opacity: 0.2;
 }
 
 .mark {
@@ -69,9 +43,4 @@
 .axis {
 	fill: var(--semantic-color-text-secondary);
 	font: var(--semantic-typography-ui-tertiary);
-}
-
-/* Below a line, down to nothing. */
-.fade {
-	stop-color: var(--person);
 }

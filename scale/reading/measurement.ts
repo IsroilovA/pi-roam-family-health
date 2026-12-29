@@ -2,9 +2,6 @@
 import { epochOf } from "@earendil-works/pi-roam/v1";
 import type { Measurement } from "../packet.ts";
 
-/** Xiaomi's numbers for the S400 (MJTZC01YM), as it is sold in different countries. */
-export const S400_PRODUCTS: ReadonlySet<number> = new Set([0x30d9, 0x3bd5, 0x48cf, 0x4fc2]);
-
 /** The object the S400 puts its measurements in, and its length. */
 const S400_OBJECT = 0x6e16;
 const S400_OBJECT_BYTES = 9;

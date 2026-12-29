@@ -11,7 +11,7 @@ export async function readPackets(
 	{ family, keyToken, packets }: { family: FamilyId; keyToken: string; packets: readonly Packet[] },
 	ctx: Context,
 ): Promise<ReadPacket[]> {
-	const read = (key?: Uint8Array) => packets.map((packet) => ({ packet, reading: readPacket(packet, key) }));
+	const read = (key?: Uint8Array) => packets.map((packet) => ({ ...packet, reading: readPacket(packet, key) }));
 	if (keyToken === "") return read();
 	return withSecret(secrets, { thing: family, token: keyToken }, read, ctx).catch((error) => {
 		// A Pi restored without its vault's key has lost it for good: as if none were entered.

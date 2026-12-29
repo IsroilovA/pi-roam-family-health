@@ -7,12 +7,6 @@
 	padding: 0.25rem 0.375rem 0;
 }
 
-.form p {
-	margin: 0;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-}
-
 /* Who it is becoming: their face, as it will be. */
 .who {
 	display: flex;
@@ -77,12 +71,6 @@
 	cursor: pointer;
 }
 
-.faces small {
-	display: block;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-}
-
 .noFace {
 	display: grid;
 	place-items: center;
@@ -91,16 +79,6 @@
 	border: 2px dashed var(--semantic-color-border-primary);
 	border-radius: 50%;
 	color: var(--semantic-color-icon-secondary);
-}
-
-.sexes {
-	display: flex;
-	inline-size: 100%;
-}
-
-.sexes > button {
-	flex: 1;
-	min-block-size: 2.75rem;
 }
 
 /* A value with its wheels */

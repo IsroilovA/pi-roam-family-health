@@ -32,7 +32,6 @@
 	block-size: 1.75rem;
 	/* Over the square a row's sheet draws behind its icon. */
 	margin: -0.25rem;
-	outline: 0.25rem solid var(--semantic-color-background-surface-raised, transparent);
 	font: var(--semantic-typography-ui-label);
 	line-height: 1;
 }

@@ -1,4 +1,4 @@
-/* A number picked by turning, and our own button. */
+/* A number picked by turning, one of a few, and our own button. */
 
 .wheel {
 	flex: 1;
@@ -42,6 +42,18 @@
 .wheel > [data-current] {
 	color: var(--semantic-color-text-primary);
 	font-weight: 600;
+}
+
+.choice {
+	display: flex;
+	inline-size: 100%;
+}
+
+.choice > button {
+	flex: 1;
+	min-block-size: 2.75rem;
+	padding-inline: 0;
+	white-space: nowrap;
 }
 
 .pill {

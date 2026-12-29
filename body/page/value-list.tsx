@@ -1,13 +1,6 @@
 // The body values, a row each with its small trend; pressed, a row opens on its chart and what the value is.
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
-import {
-	ExpandLessIcon,
-	ExpandMoreIcon,
-	RowHeading,
-	RowList,
-	RowNote,
-	useMessages,
-} from "@earendil-works/pi-roam/v1/web";
+import { ExpandLessIcon, ExpandMoreIcon, RowList, RowNote, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useMemo, useState } from "react";
 import { messages } from "../../messages.ts";
 import { Chart } from "../../trend/page/chart.tsx";
@@ -32,7 +25,6 @@ export function ValueList(shown: Shown) {
 	const [all, setAll] = useState(false);
 	return (
 		<>
-			<RowHeading>{t("bodyValues")}</RowHeading>
 			<RowList>
 				{VALUES.filter(({ first }) => first || all).map((value) => (
 					<ValueRow
@@ -70,9 +62,11 @@ function ValueRow({ value, bodies, range, now, isOpen, onPress }: RowProps) {
 	const last = bodies.findLast((body) => value.of(body) !== null);
 	if (last === undefined) return null;
 	const hasTrend = value.trendless !== true && points.length > 1;
+	const { note } = value;
+	const opens = hasTrend || note !== undefined;
 	return (
 		<li className={styles.value} data-health-value={value.name}>
-			<button aria-expanded={isOpen} onClick={onPress} type="button">
+			<button aria-expanded={opens ? isOpen : undefined} disabled={!opens} onClick={onPress} type="button">
 				<span>{t(value.name)}</span>
 				<span>
 					{hasTrend && !isOpen ? (
@@ -86,12 +80,12 @@ function ValueRow({ value, bodies, range, now, isOpen, onPress }: RowProps) {
 					) : null}
 				</span>
 				<span className={styles.said}>{text.whole(value, last)}</span>
-				{isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+				{!opens ? null : isOpen ? <ExpandLessIcon /> : <ExpandMoreIcon />}
 			</button>
-			{isOpen ? (
+			{isOpen && opens ? (
 				<div className={styles.opened}>
 					{hasTrend ? <ValueChart now={now} points={points} range={range} value={value} /> : null}
-					<p className={styles.quiet}>{t(`${value.name}Note`)}</p>
+					{note === undefined ? null : <p className={styles.quiet}>{t(note)}</p>}
 				</div>
 			) : null}
 		</li>

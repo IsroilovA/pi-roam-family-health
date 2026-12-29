@@ -30,7 +30,7 @@ describe("the texts", () => {
 
 	it("aren't English by mistake", () => {
 		// Names, units and what is written alike.
-		const alike = ["kgUnit", "keyLink", "level", "index", "tenths", "tick", "day", "time", "years"];
+		const alike = ["kgUnit", "keyLink"];
 		for (const catalog of [ru, uz])
 			for (const [key, text] of Object.entries(catalog))
 				if (typeof text === "string" && !alike.includes(key)) assert.notEqual(text, en[key as Key], key);
@@ -89,5 +89,7 @@ describe("the texts", () => {
 			["1986-yil 12-aprel", "12-apr 2020", "yak, 12-apr 2020, 07:05", "12-apr 2020, 07:05:09", "dek"],
 		);
 		assert.equal(spaced(t("kcal", 1310)), "1 310 kkal");
+		const months = Array.from({ length: 12 }, (_, i) => t("monthName", i));
+		assert.equal(new Set(months).size, 12, `each is its own: ${months.join(" ")}`);
 	});
 });

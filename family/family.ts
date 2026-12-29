@@ -10,6 +10,7 @@ import {
 	method,
 	nul,
 	obj,
+	opt,
 	participant,
 	str,
 	union,
@@ -17,18 +18,18 @@ import {
 	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
 import { messages } from "../messages.ts";
-import { Connection, NewPerson, Person, PersonChange, PersonId } from "../people/person.ts";
+import { Account, Connection, NEW_PERSON, Person, PersonChange, PersonId } from "../people/person.ts";
 import { healthPlugin } from "../plugin.ts";
-import { Heard, KeyProblem } from "../scale/packet.ts";
-import { OwnedWeighIn, WeighIn, WeighInId, Whose } from "../weigh-ins/weigh-in.ts";
+import { KeyProblem, ReadPacket } from "../scale/packet.ts";
+import { SEEN, SeenWeighIn, WeighIn } from "../weigh-ins/weigh-in.ts";
 
 export const FamilyKind = healthPlugin.thing("family", {
 	version: 1,
 	make: { atLeast: editor, for: "people" },
 	state: {
-		/** In the order they were added. A person's weigh-ins are `History`'s, and who they could be `Accounts`'. */
+		/** In the order they were added. A person's weigh-ins are `History`'s. */
 		people: arr(Person),
-		latest: union([OwnedWeighIn, nul()]),
+		latest: union([WeighIn, nul()]),
 		/** The weigh-ins people have still to say the person of, the latest first. */
 		asked: listOf(WeighIn),
 		/** The key and the board's secret are there. */
@@ -36,18 +37,20 @@ export const FamilyKind = healthPlugin.thing("family", {
 		hasKey: bool(),
 		hasBoardSecret: bool(),
 		keyProblem: union([KeyProblem, nul()]),
-		/** Every packet, for the settings alone. `null`: they aren't read yet. */
-		heard: whileFollowed(union([Heard, nul()])),
+		/** The last packets of its board since Pi started, the latest first, for the settings alone. */
+		packets: whileFollowed(arr(ReadPacket)),
 	},
 	methods: {
-		addPerson: method(NewPerson, PersonId),
+		/** The Pi accounts a person here could be: whoever may open the family, by name. */
+		accounts: method(obj({}), arr(Account)),
+		/** `gets`: the weigh-in they are added for, which is theirs then. */
+		addPerson: method(obj({ ...NEW_PERSON, gets: opt(SeenWeighIn) }), PersonId),
 		changePerson: method(obj({ person: PersonId, change: PersonChange })),
 		connectPerson: method(Connection),
 		/** Their weigh-ins go too. */
 		removePerson: method(obj({ person: PersonId })),
-		/** `was`: whose it was for whoever says so; refused where someone else was quicker. */
-		giveWeighIn: method(obj({ weighIn: WeighInId, was: Whose, person: PersonId })),
-		deleteWeighIn: method(obj({ weighIn: WeighInId, was: Whose })),
+		giveWeighIn: method(obj({ ...SEEN, person: PersonId })),
+		deleteWeighIn: method(SeenWeighIn),
 		/** Replaces the bind key, 32 hex digits. Nothing gives it back. */
 		setKey: method(obj({ key: str({ max: 100 }) })),
 		/** Answers a new secret for the board, this once. The one before stops working. */
@@ -64,14 +67,23 @@ export const FamilyKind = healthPlugin.thing("family", {
 		correct: {
 			label: messages.message("tickCorrect"),
 			for: "people",
-			gives: ["read", "addPerson", "changePerson", "connectPerson", "removePerson", "giveWeighIn", "deleteWeighIn"],
+			gives: [
+				"read",
+				"accounts",
+				"addPerson",
+				"changePerson",
+				"connectPerson",
+				"removePerson",
+				"giveWeighIn",
+				"deleteWeighIn",
+			],
 			atLeast: participant,
 		},
 		/** For Admins alone: the key, the board's secret and everything the board hears. */
 		setUp: {
 			label: messages.message("tickSetUp"),
 			for: "people",
-			gives: ["read", "hasKey", "hasBoardSecret", "keyProblem", "heard", "setKey", "makeBoardSecret"],
+			gives: ["read", "hasKey", "hasBoardSecret", "keyProblem", "packets", "setKey", "makeBoardSecret"],
 			atLeast: admin,
 		},
 	},

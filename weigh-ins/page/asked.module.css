@@ -1,6 +1,8 @@
-/* A weigh-in that has just come in and is nobody's yet, and the banner of somebody else's. Both float over the page. */
+/* A weigh-in that has just come in and is nobody's yet, and the banner of somebody else's. */
 
 .card {
+	--weight-size: 3.25rem;
+	--weight-unit-font: var(--semantic-typography-heading-app-6);
 	display: grid;
 	gap: 0.75rem;
 	padding: 1.25rem;
@@ -29,19 +31,6 @@
 	color: inherit;
 	text-align: start;
 	cursor: pointer;
-}
-
-.weight {
-	font: 620 3.25rem / 1 var(--semantic-font-family-ui);
-	font-variant-numeric: tabular-nums;
-	letter-spacing: -0.045em;
-}
-
-.weight small {
-	margin-inline-start: 0.3em;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-heading-app-6);
-	letter-spacing: 0;
 }
 
 .when,

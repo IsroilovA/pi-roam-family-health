@@ -122,7 +122,7 @@ export function roundValues(lowest: number, highest: number): number[] {
 	return Array.from({ length: Math.floor(highest / step) - first + 1 }, (_, i) => (first + i) * step);
 }
 
-export type Mark = { readonly at: EpochMs; readonly unit: "day" | "month" | "year" };
+type Mark = { readonly at: EpochMs; readonly unit: "day" | "month" | "year" };
 
 /** At most `most` days to name under a chart from `from` to `to`: a week's steps, or the first of months. */
 export function namedDays(from: EpochMs, to: EpochMs, most: number): Mark[] {

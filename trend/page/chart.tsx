@@ -7,12 +7,12 @@ import { drawingOf, namedDays, roundValues } from "../drawing.ts";
 import type { Point, Range } from "../trend.ts";
 import { Readable } from "./readable.tsx";
 import styles from "./trend.module.css";
-import { useWidth } from "./use-box.ts";
+import { TrendShapes } from "./trend-shapes.tsx";
+import { useBox } from "./use-box.ts";
 
 const INSET = { top: 10, right: 34, bottom: 24, left: 4 };
 /** Room for one day's name. */
 const NAME_WIDTH = 76;
-const MANY = 90;
 
 type Props = {
 	readonly points: readonly Point[];
@@ -30,7 +30,7 @@ type Props = {
 
 export function Chart({ points, range, now, least, height, label, unit, read, onRead }: Props) {
 	const { t } = useMessages(messages);
-	const [box, width] = useWidth();
+	const [box, { width }] = useBox();
 	const drawing = useMemo(
 		() =>
 			width === 0
@@ -84,17 +84,7 @@ export function Chart({ points, range, now, least, height, label, unit, read, on
 							))}
 						</>
 					)}
-					<path
-						className={styles.dots}
-						d={drawing.dots}
-						data-many={drawing.shown.length > MANY ? "" : undefined}
-					/>
-					{drawing.gaps.map((gap) => (
-						<path className={styles.gap} d={gap} key={gap} />
-					))}
-					{drawing.lines.map((line) => (
-						<path className={styles.line} d={line} key={line} />
-					))}
+					<TrendShapes dots drawing={drawing} />
 					{read === undefined ? null : (
 						<line
 							className={styles.reader}

@@ -1,4 +1,4 @@
-// The scale's people on a real Pi: who they are, which Pi account each is, and what of that is Pi's own.
+// The family's people on a real Pi: who they are, which Pi account each is, and what of that is Pi's own.
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, it } from "node:test";
 import {
@@ -19,7 +19,6 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import type { FamilyId } from "../family/family.ts";
 import { FamilyStore } from "../family/store.ts";
-import { Accounts } from "../people/accounts.ts";
 import type { NewPerson, Person, PersonId } from "../people/person.ts";
 import { type FamilyServer, familyServer, type Role } from "./family-server.ts";
 
@@ -176,15 +175,7 @@ describe("their Pi account", () => {
 
 describe("the accounts to choose among", () => {
 	const offered = (who: PagePerson) =>
-		s.t.host.root(
-			async (ctx) => {
-				const ref = await ctx.get(Accounts, { workspace: s.pi, family });
-				await until(ref.accounts, (now) => now !== null, within("the accounts", ctx));
-				return ref.accounts.value!.map(({ name }) => name);
-			},
-			context,
-			{ principal: who },
-		);
+		as(who, async (ref, ctx) => (await ref.accounts!({}, ctx)).map(({ name }) => name));
 
 	it("are those that may open the family, for whoever manages its people", async () => {
 		await pisPerson(s.t, { name: "Stranger" }, context);
@@ -203,5 +194,7 @@ describe("the accounts to choose among", () => {
 		assert.ok(!(await offered(bert)).includes("Late"));
 		await setRole(late, "viewer");
 		assert.ok((await offered(bert)).includes("Late"));
+		await setRole(late, "none");
+		assert.ok(!(await offered(bert)).includes("Late"));
 	});
 });

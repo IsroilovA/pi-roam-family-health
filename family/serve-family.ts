@@ -4,10 +4,9 @@ import { People, serveSelections, Things, thingServer } from "@earendil-works/pi
 import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
 import { messages } from "../messages.ts";
 import type { AccountId } from "../people/person.ts";
-import { peopleOf, serveAccounts } from "../people/serve-people.ts";
+import { accountsOf, peopleOf } from "../people/serve-people.ts";
 import { newBoardSecret } from "../scale/board-secret.ts";
-import { HeardPackets, serveHeardPackets } from "../scale/heard.ts";
-import { keyProblemOf, measurementsOf } from "../scale/packet.ts";
+import { keyProblemOf } from "../scale/packet.ts";
 import { readPackets } from "../scale/read-packets.ts";
 import { RecentPackets, serveRecentPackets } from "../scale/recent-packets.ts";
 import { servePacketsRoute } from "../scale/route.ts";
@@ -19,21 +18,20 @@ import { FamilyStore, serveFamilyStore } from "./store.ts";
 
 export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 	serveFamilyStore(host);
-	serveAccounts(host);
 	serveHistory(host);
 	serveScaleSettings(host);
 	serveRecentPackets(host);
-	serveHeardPackets(host);
 	servePacketsRoute(host);
 	serveSelections(host, [Families]);
 	thingServer(host, FamilyKind, {
 		implement: ({ thing: family, workspace, self }) => {
 			const store = self.get(FamilyStore, {});
-			const accounts = self.get(People, {});
+			const pisPeople = self.get(People, {});
 			const things = self.get(Things, {});
 			const scale = self.get(ScaleSettings, {});
 			const settings = scale.settings.at(family);
-			const recent = self.get(RecentPackets, {}).recent.at(family);
+			const heard = self.get(RecentPackets, {});
+			const recent = heard.recent.at(family);
 			const secrets = self.get(Secrets, {});
 			const checkMayOpen = async (account: AccountId, ctx: Ctx<PiRoamPrincipal>) => {
 				if (!(await mayOpen(things, { workspace, family }, account, ctx)))
@@ -46,13 +44,14 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 						[self.liveQuery(store.weighIns.newest, { family }, { first: 1 })],
 						([{ rows }]) => rows[0] ?? null,
 					),
-				asked: () => self.list("asked", [[store.asked.ofFamily, { family }]]).value,
-				addPerson: async ({ who, ...details }, ctx) => {
-					if (who.kind === "name") return store.addPerson({ family, account: null, name: who.name, details }, ctx);
-					const { account } = who;
-					await checkMayOpen(account, ctx);
-					const named = await accounts.named({ person: account }, ctx);
-					return store.addPerson({ family, account, name: named?.name ?? "", details }, ctx);
+				asked: () => self.list("asked", [[store.weighIns.asked, { family }]]).value,
+				accounts: (_args, ctx) => accountsOf({ workspace, family }, ctx),
+				addPerson: async ({ who, gets, ...details }, ctx) => {
+					const add = (account: AccountId | null, name: string) =>
+						store.addPerson({ family, account, name, details, ...(gets === undefined ? {} : { gets }) }, ctx);
+					if (who.kind === "name") return add(null, who.name);
+					await checkMayOpen(who.account, ctx);
+					return add(who.account, (await pisPeople.named({ person: who.account }, ctx))?.name ?? "");
 				},
 				changePerson: (args, ctx) => store.changePerson({ family, ...args }, ctx),
 				connectPerson: async (connection, ctx) => {
@@ -67,23 +66,23 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 					self.derive([settings], ([{ keyToken, boardSecretHash }]) => keyToken !== "" && boardSecretHash !== ""),
 				hasKey: () => self.derive([settings], ([{ keyToken }]) => keyToken !== ""),
 				hasBoardSecret: () => self.derive([settings], ([{ boardSecretHash }]) => boardSecretHash !== ""),
-				heard: () => self.get(HeardPackets, { family }).heard,
-				keyProblem: () =>
-					self.derive([self.get(HeardPackets, { family }).heard], ([heard]) =>
-						heard === null ? null : keyProblemOf(heard.packets),
-					),
+				packets: () => self.derive([recent], ([{ packets }]) => packets),
+				keyProblem: () => self.derive([recent], ([{ packets }]) => keyProblemOf(packets)),
 				setKey: async ({ key }, ctx) => {
 					const digits = key.trim();
 					// The refusal leaves out what was entered: it may be the key but for one digit.
 					if (!/^[0-9a-fA-F]{32}$/.test(digits))
 						throw invalid("args", "health: no bind key", { message: messages.message("notAKey") });
-					// A token of its own for each key: a new token is what has the packets read again.
 					const token = await secrets.put({ thing: family, value: Buffer.from(digits, "hex") }, ctx);
 					const before = await scale.setKeyToken({ family, token }, ctx);
 					if (before !== "") await secrets.remove({ thing: family, token: before }, ctx);
-					// Who stepped on before the key was right counts too.
-					const read = await readPackets(secrets, { family, keyToken: token, packets: recent.value.packets }, ctx);
-					await store.take({ family, heard: measurementsOf(read) }, ctx);
+					// To show whether it fits. Nothing of them is saved: some may have been deleted.
+					const packets = await readPackets(
+						secrets,
+						{ family, keyToken: token, packets: recent.value.packets },
+						ctx,
+					);
+					await heard.add({ family, packets }, ctx);
 					return null;
 				},
 				makeBoardSecret: async (_args, ctx) => {

@@ -3,7 +3,6 @@ import { ChevronRightIcon, ChoiceRow, RowHeading, RowList, useMessages } from "@
 import { useState } from "react";
 import { messages } from "../../messages.ts";
 import type { Family } from "../../people/page/family.ts";
-import type { Person } from "../../people/person.ts";
 import { Pill } from "../../ui/pill.tsx";
 import type { WeighIn, WeighInId } from "../weigh-in.ts";
 import styles from "./list.module.css";
@@ -14,12 +13,11 @@ const MORE = 40;
 
 type Props = {
 	readonly family: Family;
-	readonly person: Person;
 	/** The oldest first. */
 	readonly weighIns: readonly WeighIn[];
 };
 
-export function WeighInList({ family, person, weighIns }: Props) {
+export function WeighInList({ family, weighIns }: Props) {
 	const { t } = useMessages(messages);
 	const [count, setCount] = useState(FIRST);
 	const [open, setOpen] = useState<WeighInId>();
@@ -60,7 +58,7 @@ export function WeighInList({ family, person, weighIns }: Props) {
 				</div>
 			)}
 			{opened === undefined ? null : (
-				<WeighInWindow family={family} onClose={() => setOpen(undefined)} owner={person} weighIn={opened} />
+				<WeighInWindow family={family} onClose={() => setOpen(undefined)} weighIn={opened} />
 			)}
 		</>
 	);
