@@ -49,8 +49,8 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	agentsNote:
 		"Oila bor joyda Pi agentlari oʻlchovlar boʻyicha yordam beradi. Ular oʻqigan narsa siz ishlatadigan modelga boradi.",
 	agentsHidden: "Bu yerda oʻchirilgan: shu yerdagi va quyidagi agentlar oila oʻlchovlarini koʻrmaydi.",
-	agentsFamily: "Hammani va oxirgi oʻlchovlarni koʻrish",
-	agentsHistory: "Bir kishining barcha oʻlchovlarini koʻrish",
+	agentsFamily: "Hammaning oxirgi oʻlchovlari",
+	agentsHistory: "Bir kishining barcha oʻlchovlari",
 	agentsGive: "Oʻlchov kimniki ekanini belgilash",
 
 	kg: (value) => `${tenths(value)} kg`,

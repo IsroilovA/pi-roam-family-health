@@ -22,6 +22,7 @@ One a feature, its screens in its `page/`:
 | `weigh-ins/` | A weigh-in: how it is saved, whose it is, and who is asked |
 | `scale/` | The key, the board's secret and its route, what the packets say, and setting it up |
 | `trend/` | The trend, its sentence and its charts |
+| `agents/` | The tools of a session's agents: a file a tool, and what they answer |
 | `body/` | The formulas, and the values people see |
 | `ui/` | What a page is made of, where Pi has none |
 | `messages/` | The texts, in each language |
