@@ -21,8 +21,8 @@
 	inline-size: 2.5rem;
 	block-size: 2.5rem;
 	border-radius: 50%;
-	background: var(--person);
-	color: var(--semantic-color-background-canvas);
+	background: var(--face, var(--person));
+	color: var(--face-ink, var(--semantic-color-background-canvas));
 	font: var(--semantic-typography-heading-app-6);
 	line-height: 1;
 }

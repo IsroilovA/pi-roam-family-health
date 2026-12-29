@@ -32,12 +32,8 @@ export function TrendShapes({
 				</>
 			) : null}
 			{hasDots ? <path className={styles.dots} d={dots} data-many={shown.length > MANY ? "" : undefined} /> : null}
-			{gaps.map((gap) => (
-				<path className={styles.gap} d={gap} key={gap} />
-			))}
-			{lines.map((line) => (
-				<path className={styles.line} d={line} key={line} pathLength={1} />
-			))}
+			<path className={styles.gap} d={gaps.join("")} />
+			<path className={styles.line} d={lines.join("")} pathLength={1} />
 		</>
 	);
 }

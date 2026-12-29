@@ -22,7 +22,7 @@ import { Pill } from "../../ui/pill.tsx";
 import type { FamilyKind } from "../family.ts";
 import styles from "./family.module.css";
 import { FamilyTab } from "./family-tab.tsx";
-import { ForMe } from "./for-me.tsx";
+import { AskedOfMe, SomeoneElse } from "./for-me.tsx";
 import { pageOf } from "./page-of.ts";
 import { PersonPage } from "./person-page.tsx";
 import { FAMILY, type Spot, START } from "./route.ts";
@@ -82,19 +82,13 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 						above={
 							<>
 								{setup}
-								<ForMe
-									asked={asked.rows}
-									family={family}
-									latest={latest}
-									now={now}
-									onFamily={toFamily}
-									onPerson={toPerson}
-								/>
+								<AskedOfMe asked={asked.rows} family={family} now={now} />
 							</>
 						}
 						family={family}
 						isMine
 						key={page.person.person}
+						news={<SomeoneElse family={family} latest={latest} onFamily={toFamily} onPerson={toPerson} />}
 						now={now}
 						person={page.person}
 						top={

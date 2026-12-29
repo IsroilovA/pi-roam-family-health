@@ -35,7 +35,10 @@ type Props = {
 	/** It is the reader's own: it may hint. */
 	readonly isMine: boolean;
 	readonly top: ReactNode;
+	/** What has to be said before anything else. */
 	readonly above?: ReactNode;
+	/** What has just happened, under the sentence. */
+	readonly news?: ReactNode;
 };
 
 const READ = ["range", "weighIns"] as const;
@@ -72,7 +75,7 @@ type PageProps = Props & {
 	readonly weighIns: readonly WeighIn[];
 };
 
-function Page({ family, person, now, isMine, top, above, range, onRange, weighIns }: PageProps) {
+function Page({ family, person, now, isMine, top, above, news, range, onRange, weighIns }: PageProps) {
 	const { t } = useMessages(messages);
 	const start = startOf(range, now);
 	const inRange = useMemo(() => weighIns.filter(({ at }) => at >= start), [weighIns, start]);
@@ -95,6 +98,7 @@ function Page({ family, person, now, isMine, top, above, range, onRange, weighIn
 					body={isLive && hasLastBody ? body : undefined}
 					hint={hint && t(hint)}
 					isLive={isLive}
+					news={news}
 					now={now}
 					person={person}
 					points={points}

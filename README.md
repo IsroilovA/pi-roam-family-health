@@ -1,13 +1,13 @@
 # Family Health
 
-> **Early version.** Reading the scale works with one real scale and the board on USB, barefoot. Socks on a real scale, the
-> board on Wi-Fi and a Pi away from home haven't been tried yet, and the family's pages have only seen made-up people.
+> **Early version.** Reading the scale works with one real scale and the board on USB, barefoot. The board on Wi-Fi was tried
+> with made-up packets. Socks on a real scale haven't been, and the family's pages have only seen made-up people.
 
 A plugin for [Pi Roam](https://pi.dev/roam) that keeps what a family's scale measures, a Xiaomi Body Composition Scale S400
 (MJTZC01YM): what everyone weighs, which way it is going, and the body values Xiaomi estimates.
 
 - **It opens on you.** Your weight, large, and one sentence about where it is going. The family is one tab away.
-- **Step on, and it shows on the page at once**, for whoever weighed about that much last. Where that could be nobody or
+- **Step on, and it shows on the page at once**, for whoever weighed about that much last. Where it could be nobody or
   several people, it asks whose it is.
 - **The trend counts, not the day.** Each person has a line that evens out daily ups and downs, and one sentence:
   "Down 2.4 kg in 3 months".
@@ -39,10 +39,10 @@ Or use **Add plugin** on your Pi's Plugins page.
      Home app; [Xiaomi Cloud Tokens Extractor](https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor) reads it
      from your account. Adding the scale to the app again gives it a new one;
    - **Make secret**, which goes to the board with your Pi's address. It is shown only once;
-   - whether the board is heard. **Latest packets** there shows each packet and why one can't be read.
+   - whether the board is heard. **Latest packets** shows each packet and why one can't be read.
 3. Say who you are, and add everyone else on the Family tab. Whoever has a Pi account opens the app on their own page.
-4. Step on, barefoot. The first time it asks whose weigh-in it is; after that it knows, while nobody else weighs about
-   the same.
+4. Step on, barefoot. It asks whose weigh-in it is until everyone was weighed once; after that it knows, while nobody else
+   weighs about the same.
 
 The board needs an address of your Pi that it can reach without signing in. The plugin's route is open to everyone, and
 takes nothing without the secret.
@@ -83,12 +83,13 @@ One folder a feature, its screens in its `page/`:
 
 | Folder | Has |
 | --- | --- |
-| `family/` | The family as a thing of Pi: who may do what, what is saved, and its page |
-| `people/` | A person, their Pi account, and their page |
-| `weigh-ins/` | A weigh-in, and whose it is |
+| `family/` | The family as a thing of Pi: who may do what, its store, and its page, which joins the others |
+| `people/` | A person, and their Pi account |
+| `weigh-ins/` | A weigh-in: how it is saved, whose it is, and who is asked |
 | `scale/` | The key, the board's secret and its route, what the packets say, and setting it up |
 | `trend/` | The trend, its sentence and its charts |
 | `body/` | The formulas, and the values people see |
+| `ui/` | What a page is made of, where Pi has none |
 | `messages/` | The texts, in each language |
 | `board/` | The board's program |
 

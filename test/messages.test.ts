@@ -86,7 +86,7 @@ describe("the texts", () => {
 		const at = epochOf(new Date(2020, 3, 12, 7, 5, 9).getTime());
 		assert.deepEqual(
 			[t("date", "1986-04-12"), t("day", at), t("dayAndTime", at), t("toTheSecond", at), t("monthName", 11)],
-			["1986-yil 12-aprel", "12-apr 2020", "yak, 12-apr 2020, 07:05", "12-apr 2020, 07:05:09", "dek"],
+			["1986\u2011yil 12\u2011aprel", "12-apr 2020", "yak, 12-apr 2020, 07:05", "12-apr 2020, 07:05:09", "dek"],
 		);
 		assert.equal(spaced(t("kcal", 1310)), "1 310 kkal");
 		const months = Array.from({ length: 12 }, (_, i) => t("monthName", i));

@@ -18,7 +18,7 @@ Build it the way Pi's own plugins are built: when unsure, see how a built-in one
   is ever stored.
 - **Say what is proven.** The packets and formulas are others' findings. Don't write that something works with a real scale
   because the tests pass: what was tried is below.
-- **Look at a changed screen** at desktop and phone width before you call it done. `npm run test:page` leaves pictures in
+- **Look at a changed screen** at desktop and phone width (360 too) before you call it done. `npm run test:page` leaves pictures in
   `/tmp/pi-roam-shots`.
 - **Give commands a timeout** that fits them, so nothing hangs forever.
 
@@ -41,10 +41,13 @@ One scale, the board on USB, barefoot:
   was missed.
 - The body values were close to Mi Home's: `body/README.md`.
 
+The board on Wi-Fi, with made-up packets over https, 211 requests in 15 minutes: none lost, none twice, its memory flat.
+Wi-Fi and the server gone and back, an update over Wi-Fi, and a private Gangway in front of the Pi.
+
 ## Not tested yet
 
 - Socks on a real scale. So how long to wait before "Weight only" is a guess: `people/page/person-page.tsx`.
 - The saved weigh-ins, people and trends with a real family: made-up packets and people only.
 - Safari, or a real phone.
-- The board on Wi-Fi.
-- Anything through Gangway, or on a Pi on a server.
+- A real weigh-in over Wi-Fi.
+- A Pi on a server.

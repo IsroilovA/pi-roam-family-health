@@ -35,9 +35,11 @@ type Props = {
 	readonly top: ReactNode;
 	/** What has to be said before anything else. */
 	readonly above: ReactNode;
+	/** What has just happened, under the sentence. */
+	readonly news: ReactNode;
 };
 
-export function Hero({ person, points, range, now, isLive, body, hint, top, above }: Props) {
+export function Hero({ person, points, range, now, isLive, body, hint, top, above, news }: Props) {
 	const { t } = useMessages(messages);
 	const sentence = useSentence();
 	const [read, setRead] = useState<Point>();
@@ -79,6 +81,7 @@ export function Hero({ person, points, range, now, isLive, body, hint, top, abov
 						</>
 					)}
 					{hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
+					{news}
 				</div>
 				{body === undefined ? null : <FirstValues body={body} />}
 			</div>
@@ -123,6 +126,9 @@ function FirstValues({ body }: { readonly body: Body }) {
 	);
 }
 
+/** Room for them, there from the start: the line doesn't move once they come. */
+const VALUES_PX = 88;
+
 type PictureProps = Pick<Props, "points" | "range" | "now" | "isLive"> & {
 	readonly read: Point | undefined;
 	readonly onRead: (point: Point | undefined) => void;
@@ -135,6 +141,7 @@ type PictureProps = Pick<Props, "points" | "range" | "now" | "isLive"> & {
 function Picture({ points, range, now, isLive, label, below, read, onRead }: PictureProps) {
 	const { t } = useMessages(messages);
 	const [box, { width, height }] = useBox();
+	const bottom = Math.max(height * 0.16, isLive ? VALUES_PX : 0);
 	const drawing = useMemo(
 		() =>
 			width === 0
@@ -142,9 +149,9 @@ function Picture({ points, range, now, isLive, label, below, read, onRead }: Pic
 				: drawingOf(points, range, now, {
 						least: WEIGHT_LEAST,
 						dots: true,
-						frame: { width, height, inset: { top: below + 24, right: 28, bottom: height * 0.16, left: 0 } },
+						frame: { width, height, inset: { top: below + 24, right: 28, bottom, left: 0 } },
 					}),
-		[points, range, now, width, height, below],
+		[points, range, now, width, height, below, bottom],
 	);
 	// At the end of the trend, or at the weigh-in being read.
 	const mark = read ?? drawing?.end;

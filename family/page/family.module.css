@@ -19,18 +19,19 @@
 
 .tabs {
 	display: flex;
-	gap: 1.25rem;
+	margin-inline-start: -0.625rem;
 }
 
 .tabs > button {
 	position: relative;
-	padding: 0.25rem 0;
+	min-block-size: 2.75rem;
+	padding: 0 0.625rem;
 	border: 0;
 	background: none;
 	color: inherit;
 	font: var(--semantic-typography-heading-app-3);
 	letter-spacing: -0.015em;
-	opacity: 0.5;
+	opacity: 0.7;
 	cursor: pointer;
 	transition: opacity 0.2s;
 }
@@ -42,8 +43,8 @@
 /* Something waits for an answer. */
 .tabs > [data-health-asks]::after {
 	position: absolute;
-	inset-block-start: 0.25rem;
-	inset-inline-end: -0.75rem;
+	inset-block-start: 0.5rem;
+	inset-inline-end: 0;
 	inline-size: 0.5rem;
 	block-size: 0.5rem;
 	border-radius: 50%;
@@ -66,6 +67,12 @@
 	letter-spacing: -0.015em;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* On the full color a face stands out the other way round. */
+[data-live] .whose {
+	--face: var(--ink);
+	--face-ink: var(--solid);
 }
 
 .whose > button,
@@ -125,7 +132,7 @@
 
 .cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
 	gap: 0.75rem;
 }
 

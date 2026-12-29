@@ -33,5 +33,6 @@ export const toTheSecond = (at: EpochMs) => `${day(at)}, ${time(at)}:${two(new D
 /** `2026-01-15` as a day people read. */
 export const date = (isoDay: string) => {
 	const [y, m, d] = isoDay.split("-").map(Number);
-	return `${y}-yil ${d}-${MONTHS[(m ?? 1) - 1]}`;
+	// With hyphens that don't break a line.
+	return `${y}\u2011yil ${d}\u2011${MONTHS[(m ?? 1) - 1]}`;
 };

@@ -106,6 +106,7 @@
 
 .turned b {
 	text-align: end;
+	text-wrap: balance;
 	font-variant-numeric: tabular-nums;
 }
 
