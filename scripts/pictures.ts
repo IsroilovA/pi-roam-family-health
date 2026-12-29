@@ -5,7 +5,9 @@
 // Only those named, or all of them. They go to `/tmp/pi-roam-shots`, as `health-<screen>-<language>-<width>-<scheme>.png`.
 import { join } from "node:path";
 import { BACKGROUND_CONTEXT as context } from "@earendil-works/pi-roam/v1";
+import { OneThing } from "@earendil-works/pi-roam/v1/server";
 import { DESKTOP, type OpenedPage, PHONE, person, SHOTS } from "@earendil-works/pi-roam/v1/testing";
+import { HealthToolsKind } from "../agents/tools-kind.ts";
 import { piOf } from "../test/family-server.ts";
 import {
 	at,
@@ -92,6 +94,8 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await click(page, "details");
 	await there(page, "packet");
 	await shot("setup-ready");
+	await browser.evaluate(`${element(at("time-zone"))}.scrollIntoView({ block: "end" })`);
+	await shot("setup-end");
 	await click(page, "time-zone");
 	await there(page, "zone");
 	await shot("time-zone");
@@ -115,6 +119,10 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await page.open((await withFamily(page)).address);
 	await there(page, "which");
 	await shot("which-is-you");
+
+	await page.open(await agentTools(page));
+	await browser.wait(`${element("[data-switch=give]")} !== null`);
+	await shot("agent-tools");
 
 	const family = await withFamily(page, "Nora");
 	await person(page.server, { name: "Ada", in: [await piOf(page.server)], role: "participant" }, context);
@@ -189,6 +197,13 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await browser.settled("[data-app-tile='aisroilov.health.tile']");
 	await shot("home");
 }
+
+/** Where Pi's settings say which of the family's tools agents have. */
+const agentTools = ({ server }: OpenedPage) =>
+	server.host.root(async (ctx) => {
+		const { thing } = await ctx.get(OneThing, { kind: HealthToolsKind.name });
+		return `/at/w/${await piOf(server)}/t/${thing.value}/settings`;
+	}, context);
 
 async function ofAViewer(page: OpenedPage, shot: Shot): Promise<void> {
 	const nothing = await newFamily(page);
