@@ -12,6 +12,7 @@ import {
 	beforeEachLoad,
 	click,
 	element,
+	gone,
 	newFamily,
 	openHealth,
 	post,
@@ -91,6 +92,11 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 	await click(page, "details");
 	await there(page, "packet");
 	await shot("setup-ready");
+	await click(page, "time-zone");
+	await there(page, "zone");
+	await shot("time-zone");
+	await browser.back();
+	await gone(page, "zone");
 	await click(page, "to-family");
 	await there(page, "new-here");
 	await shot("start-with-you");
@@ -177,6 +183,9 @@ async function ofItsAdmin(page: OpenedPage, shot: Shot): Promise<void> {
 
 	await page.open("/");
 	// Pi's home takes some seconds to show its tiles.
+	// On a phone a new Pi asks for a model provider first, over everything.
+	await browser.wait(`innerWidth > 800 || ${element("[role=dialog]")} !== null`);
+	await browser.escape();
 	await browser.settled("[data-app-tile='aisroilov.health.tile']");
 	await shot("home");
 }

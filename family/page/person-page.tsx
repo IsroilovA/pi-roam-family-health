@@ -10,7 +10,7 @@ import { bodyOf, buildOf } from "../../body/values.ts";
 import { messages } from "../../messages.ts";
 import { colorOf, colors } from "../../people/page/face.tsx";
 import type { Family } from "../../people/page/family.ts";
-import type { Person } from "../../people/person.ts";
+import { dayHere, type Person } from "../../people/person.ts";
 import { useHasPassed } from "../../trend/page/use-now.ts";
 import { type Range, startOf } from "../../trend/trend.ts";
 import { Switch } from "../../ui/switch.tsx";
@@ -78,7 +78,7 @@ function Page({ family, person, now, isMine, onEdit, range, onRange, weighIns }:
 	const inRange = useMemo(() => weighIns.filter(({ at }) => at >= start), [weighIns, start]);
 	const points = useMemo(() => weighIns.map(weightPoint), [weighIns]);
 	const bodies = useMemo(
-		() => weighIns.flatMap((weighIn) => bodyOf(buildOf(person, weighIn.at), weighIn) ?? []),
+		() => weighIns.flatMap((weighIn) => bodyOf(buildOf(person, dayHere(weighIn.at)), weighIn) ?? []),
 		[weighIns, person],
 	);
 	const last = weighIns.at(-1)?.at;

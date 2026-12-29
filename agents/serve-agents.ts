@@ -13,10 +13,10 @@ import { FamilyStore, personGone } from "../family/store.ts";
 import { messages } from "../messages.ts";
 import type { PersonId } from "../people/person.ts";
 import { peopleNow } from "../people/serve-people.ts";
+import { ScaleSettings } from "../scale/settings.ts";
 import type { WeighIn } from "../weigh-ins/weigh-in.ts";
 import { type AskedHistory, type HistoryAnswer, historyOf } from "./history.ts";
 import { MOST_UNANSWERED, type Overview, overviewOf } from "./overview.ts";
-import { pisTimeZone } from "./time.ts";
 
 const NO_TRANSLATIONS: TranslationIndex = { catalogs: new Map(), own: new Map(), locales: [] };
 /** Agents read English and answer in the person's language. */
@@ -33,7 +33,7 @@ export async function overview(family: FamilyId, ctx: Ctx<PiRoamPrincipal>): Pro
 		),
 		asked: (await weighIns.asked.page({ family }, MOST_UNANSWERED, ctx)).items,
 		now: epochNow(),
-		timeZone: pisTimeZone(),
+		timeZone: await timeZoneOf(family, ctx),
 		say: inEnglish,
 	});
 }
@@ -45,8 +45,11 @@ export async function history(
 ): Promise<HistoryAnswer> {
 	const one = (await peopleNow(family, ctx)).find((each) => each.person === person);
 	if (one === undefined) throw personGone();
-	return historyOf(one, await allOf(family, person, ctx), asked, epochNow(), pisTimeZone());
+	return historyOf(one, await allOf(family, person, ctx), asked, epochNow(), await timeZoneOf(family, ctx));
 }
+
+const timeZoneOf = async (family: FamilyId, ctx: Ctx<PiRoamPrincipal>) =>
+	(await ctx.get(ScaleSettings, {})).timeZoneOf({ family }, ctx);
 
 /** Every weigh-in of theirs, the oldest first: a few thousand after years. */
 async function allOf(family: FamilyId, person: PersonId, ctx: Ctx<PiRoamPrincipal>): Promise<WeighIn[]> {

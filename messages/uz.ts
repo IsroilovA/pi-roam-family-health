@@ -46,8 +46,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	tickSetUp: "Tarozi kaliti va platani sozlash",
 	tickUse: "Oʻlchovlarni oʻqish va kimniki ekanini belgilash",
 
-	agentsNote:
-		"Oila bor joyda Pi agentlari oʻlchovlar boʻyicha yordam beradi. Ular oʻqigan narsa siz ishlatadigan modelga boradi.",
+	agentsNote: "Faqat oila loyihasida.",
 	agentsHidden: "Bu yerda oʻchirilgan: shu yerdagi va quyidagi agentlar oila oʻlchovlarini koʻrmaydi.",
 	agentsFamily: "Hammaning oxirgi oʻlchovlari",
 	agentsHistory: "Bir kishining barcha oʻlchovlari",
@@ -248,6 +247,8 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	noKeyProblem: "Tarozi eshitilyapti. Endi kalitni kiriting.",
 	notOpenedProblem: "Kalit taroziga mos kelmadi. Oʻlchovlar saqlanmayapti.",
 	settings: "Sozlamalar",
+	timeZone: "Vaqt mintaqasi",
+	city: "Shahar",
 
 	packets: "Oxirgi paketlar",
 	heardWith: (at, rssi) => `${toTheSecond(at)} · ${plain(rssi)} dBm`,

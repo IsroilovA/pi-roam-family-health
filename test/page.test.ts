@@ -14,6 +14,7 @@ import {
 	type Viewport,
 } from "@earendil-works/pi-roam/v1/testing";
 import { bodyOf, buildOf } from "../body/values.ts";
+import { dayHere } from "../people/person.ts";
 import { healthPlugin } from "../plugin.ts";
 import { piOf } from "./family-server.ts";
 import { sealed } from "./made-packets.ts";
@@ -75,6 +76,7 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 		it("goes from nothing to a scale that is heard and a key that fits", async () => {
 			const { browser } = page;
 			await page.open((await newFamily(page)).address);
+			const browsersOwn = await browser.evaluate<string>("Intl.DateTimeFormat().resolvedOptions().timeZone");
 			await click(page, "start");
 			await there(page, "waiting");
 			await click(page, "make-secret");
@@ -93,6 +95,16 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 			await there(page, "ready");
 			assert.equal(await browser.evaluate(`${element(at("key"))}.value`), "", "a saved key isn't shown");
 			assert.ok(!(await browser.evaluate<string>("document.documentElement.outerHTML")).includes(ANNES.key));
+			// It came with the key.
+			await browser.click(`${at("time-zone")}[data-health-time-zone="${browsersOwn}"]`);
+			await there(page, "zone");
+			await browser.back();
+			await gone(page, "zone");
+			await click(page, "time-zone");
+			await browser.type(at("city"), "buenos");
+			await browser.click("[data-health-zone$=Buenos_Aires]");
+			await gone(page, "zone");
+			await shows(page, "Buenos Aires");
 			await click(page, "to-family");
 			await there(page, "which");
 		});
@@ -122,7 +134,7 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 			await post(page, family.secret, [BAREFOOT_SECOND]);
 			await there(page, "first-values");
 			const [[reader], [weighIn]] = [await peopleOf(family), await weighInsOf(family)];
-			const { values } = bodyOf(buildOf(reader!, weighIn!.at), weighIn!)!;
+			const { values } = bodyOf(buildOf(reader!, dayHere(weighIn!.at)), weighIn!)!;
 			const { fatPercent, muscleKg, waterPercent, fatMassKg, boneKg } = values;
 			assert.deepEqual(await texts("[data-health-first-values] dd"), [
 				`${fatPercent.toFixed(1)}%`,

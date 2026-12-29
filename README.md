@@ -48,6 +48,9 @@ In a project of the family's own, choose **New…**, **Family Health**, and pres
 
 Then say who you are, and add the others on Family.
 
+The scale's time zone comes from your browser, and can be changed below the steps. Pi's agents go by it; the pages show times
+where you are.
+
 After changing the scale's batteries, open Xiaomi Home near it once: until then weigh-ins may not arrive. We have that from
 others and haven't tried it.
 

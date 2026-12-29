@@ -48,7 +48,7 @@ export async function withFamily(page: OpenedPage, reader?: string, made = FAMIL
 	const secret = await page.server.host.root(
 		async (ctx) => {
 			const ref = await ctx.get(FamilyKind.contract, { workspace, thing: family });
-			await ref.setKey!({ key: ANNES.key }, ctx);
+			await ref.setKey!({ key: ANNES.key, timeZone: "Asia/Tashkent" }, ctx);
 			return ref.makeBoardSecret!({}, ctx);
 		},
 		context,

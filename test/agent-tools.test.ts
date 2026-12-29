@@ -42,6 +42,9 @@ import { pluginCopy } from "./plugin-copy.ts";
 
 const PLUGIN = pluginCopy();
 
+/** As a rented server is: nothing may go by its own time zone. */
+process.env.TZ = "UTC";
+
 const SPACE = "aisroilov__health";
 const TOOLS = `tools.${SPACE}__tools__`;
 
@@ -160,7 +163,17 @@ describe("the tools", () => {
 			seen.people.map(({ trend }) => trend.kind),
 			["moved", "moved", "first", "back"],
 		);
-		assert.equal(seen.timeZone, Intl.DateTimeFormat().resolvedOptions().timeZone);
+		assert.equal(seen.timeZone, "UTC", "no scale is set up");
+	});
+
+	it("tell days and times where the scale stands", async () => {
+		await asAnne(async (ctx) => {
+			const ref = await ctx.get(FamilyKind.contract, { workspace: pi, thing: family });
+			await ref.setTimeZone!({ timeZone: "Asia/Tashkent" }, ctx);
+		});
+		const { timeZone, people } = await overview();
+		assert.equal(timeZone, "Asia/Tashkent");
+		assert.match(people[0]!.latest!.at, /\+05:00$/);
 	});
 
 	it("give a history to draw, and say what to do instead of a long one", async () => {

@@ -39,6 +39,8 @@ export const FamilyKind = healthPlugin.thing("family", {
 		hasKey: bool(),
 		hasBoardSecret: bool(),
 		keyProblem: union([KeyProblem, nul()]),
+		/** Where the scale stands, as an IANA name. What the server works out by day goes by it. */
+		timeZone: str(),
 		/** The last packets of its board since Pi started, the latest first, for the settings alone. */
 		packets: whileFollowed(arr(ReadPacket)),
 	},
@@ -53,8 +55,9 @@ export const FamilyKind = healthPlugin.thing("family", {
 		removePerson: method(obj({ person: PersonId })),
 		giveWeighIn: method(obj({ ...SEEN, person: PersonId })),
 		deleteWeighIn: method(SeenWeighIn),
-		/** Replaces the bind key, 32 hex digits. Nothing gives it back. */
-		setKey: method(obj({ key: str({ max: 100 }) })),
+		/** Replaces the bind key, 32 hex digits. Nothing gives it back. `timeZone`: the browser's, taken with the first key. */
+		setKey: method(obj({ key: str({ max: 100 }), timeZone: str({ max: 100 }) })),
+		setTimeZone: method(obj({ timeZone: str({ max: 100 }) })),
 		/** Answers a new secret for the board, this once. The one before stops working. */
 		makeBoardSecret: method(obj({}), str()),
 		/** Everyone at a glance, for agents. */
@@ -87,7 +90,17 @@ export const FamilyKind = healthPlugin.thing("family", {
 		setUp: {
 			label: messages.message("tickSetUp"),
 			for: "people",
-			gives: ["read", "hasKey", "hasBoardSecret", "keyProblem", "packets", "setKey", "makeBoardSecret"],
+			gives: [
+				"read",
+				"hasKey",
+				"hasBoardSecret",
+				"keyProblem",
+				"packets",
+				"timeZone",
+				"setKey",
+				"setTimeZone",
+				"makeBoardSecret",
+			],
 			atLeast: admin,
 		},
 		/** All an agent has, whatever its role: everything else here is for people. A session's agents are Participants. */

@@ -95,7 +95,8 @@ export function historyOf(
 	const periods = { week: periodsOf(within, "week", timeZone), month: periodsOf(within, "month", timeZone) };
 	const counts = { "weigh-in": within.length, week: periods.week.length, month: periods.month.length };
 	if (counts[by] > MOST_ROWS) throw tooMany(counts, by);
-	const bodies = (some: readonly WeighIn[]) => some.flatMap((one) => bodyOf(buildOf(person, one.at), one) ?? []);
+	const bodies = (some: readonly WeighIn[]) =>
+		some.flatMap((one) => bodyOf(buildOf(person, dayOf(one.at, timeZone).toString()), one) ?? []);
 	if (by === "weigh-in")
 		return {
 			by,

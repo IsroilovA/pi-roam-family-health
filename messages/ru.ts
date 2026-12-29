@@ -57,10 +57,9 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	tickSetUp: "Настраивать ключ весов и плату",
 	tickUse: "Читать взвешивания и отмечать, чьи они",
 
-	agentsNote:
-		"Где есть семья, агенты Pi помогают со взвешиваниями. Всё, что они читают, уходит модели, которой вы пользуетесь.",
+	agentsNote: "Только в проекте семьи.",
 	agentsHidden: "Здесь отключено: агенты здесь и ниже не видят взвешиваний семьи.",
-	agentsFamily: "Видеть всех и последние взвешивания",
+	agentsFamily: "Видеть последние взвешивания",
 	agentsHistory: "Видеть, как менялся вес человека",
 	agentsGive: "Отмечать, чьё это взвешивание",
 
@@ -258,6 +257,8 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	noKeyProblem: "Весы слышно. Теперь введите ключ.",
 	notOpenedProblem: "Ключ не подходит к весам. Взвешивания не сохраняются.",
 	settings: "Настройки",
+	timeZone: "Часовой пояс",
+	city: "Город",
 
 	packets: "Последние пакеты",
 	heardWith: (at, rssi) => `${toTheSecond(at)} · ${plain(rssi)} дБм`,

@@ -1,11 +1,9 @@
-// Days and times as agents get them: ISO, with the offset, in one time zone that every answer names. It is the Pi's own,
-// as the server knows no reader's.
+// Days and times as agents get them: ISO, with the offset, in one time zone that every answer names. It is the one
+// the scale stands in (`scale/time-zone.ts`), as the server knows no reader's.
 import { type EpochMs, epochOf, invalid, str } from "@earendil-works/pi-roam/v1";
 
 /** `2026-07-14` */
 export const Day = str({ pattern: "^\\d{4}-\\d{2}-\\d{2}$" });
-
-export const pisTimeZone = () => Temporal.Now.timeZoneId();
 
 const at = (time: EpochMs, timeZone: string) =>
 	Temporal.Instant.fromEpochMilliseconds(time).toZonedDateTimeISO(timeZone);

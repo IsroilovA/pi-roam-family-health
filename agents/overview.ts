@@ -22,7 +22,7 @@ import { FIRST_RANGE_NEEDS, firstRange } from "../trend/trend.ts";
 import { nearestFirst, possible } from "../weigh-ins/matching.ts";
 import { WEIGHT_STEADY, type WeighIn, WeighInId, weightPoint } from "../weigh-ins/weigh-in.ts";
 import { BODY_VALUES, bodyValues, rounded } from "./body-values.ts";
-import { momentOf } from "./time.ts";
+import { dayOf, momentOf } from "./time.ts";
 
 const Trend = obj({
 	kind: oneOf("never", "first", "longAgo", "notThen", "back", "few", "steady", "moved"),
@@ -36,7 +36,7 @@ export const MOST_UNANSWERED = 20;
 
 export const Overview = obj({
 	now: str(),
-	timeZone: described(str(), "The Pi's: every time and day is in it"),
+	timeZone: described(str(), "Where the scale stands: every time and day is in it"),
 	people: arr(
 		obj({
 			person: PersonId,
@@ -89,8 +89,9 @@ export function overviewOf({ people, asked, now, timeZone, say }: Seen): Overvie
 		timeZone,
 		people: people.map(({ person, weighIns }) => {
 			const latest = weighIns.at(-1);
-			const barefoot = weighIns.findLast((one) => bodyOf(buildOf(person, one.at), one) !== undefined);
-			const body = barefoot && bodyOf(buildOf(person, barefoot.at), barefoot);
+			const bodyAt = (one: WeighIn) => bodyOf(buildOf(person, dayOf(one.at, timeZone).toString()), one);
+			const barefoot = weighIns.findLast((one) => bodyAt(one) !== undefined);
+			const body = barefoot && bodyAt(barefoot);
 			return {
 				person: person.person,
 				name: person.name,

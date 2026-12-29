@@ -142,7 +142,7 @@ family are who asks them.
   family's place can still remove the family as a whole with Pi's own tools, and that goes for an agent made one.
 - **Switched off** in Pi's own "Agent tools", one switch a tool, for all of Pi or a place. The app has no setting for it. They
   are on from the start, as help that must be looked for first is none.
-- **Days and times** are in the time zone of the Pi's machine, which each answer names: the server knows no reader's.
+- **Days and times** are in the family's time zone, which each answer names, and so is someone's age on a day.
 - **Kindly:** the agents are told that the values are Xiaomi's estimates, to give no medical advice, and not to judge.
 
 The server decides at each call, by the tick `use` in `family/family.ts`.
@@ -153,6 +153,11 @@ A family whose scale isn't set up leads its Admin to the settings, which go step
 from, the secret and where to put it, and whether the board is heard. A step that is done says no more what to do. The scale
 is ready once it was heard and the key fits; from there it goes back to the family. The app has no other way to the settings:
 Pi's sidebar has them.
+
+**The time zone** is the family's, as its scale stands in one place, while the server may stand anywhere. It comes from the
+Admin's browser with the first key, before which no weigh-in is saved, and is UTC until then. A later key doesn't change it:
+its Admin may be on a journey. The settings have it as one row, with what people call it. Only what the server works out
+goes by it; the page shows times where its reader is, as all of Pi does.
 
 After new batteries the scale's clock has to be set again, by opening Xiaomi Home near it: until then its weigh-ins may not
 arrive. Others report that; it isn't tried. The last step says so while nothing is heard.
