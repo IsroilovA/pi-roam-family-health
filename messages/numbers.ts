@@ -32,6 +32,9 @@ const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
 /** How long ago a day was, for a sentence: `0 day` is today. */
 export function daysAgo(at: EpochMs, now: EpochMs): "now" | Span {
 	if (now - at < 5 * 60_000) return "now";
-	const days = Math.max(0, Math.round((midnight(now) - midnight(at)) / 86_400_000));
-	return spanOf(days);
+	return spanOf(daysBetween(at, now));
 }
+
+/** By midnights: 0 is the same day. */
+export const daysBetween = (at: EpochMs, now: EpochMs) =>
+	Math.max(0, Math.round((midnight(now) - midnight(at)) / 86_400_000));

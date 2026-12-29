@@ -7,6 +7,7 @@ import {
 	day,
 	dayAndTime,
 	daysAgo,
+	daysBetween,
 	month,
 	monthName,
 	plain,
@@ -66,6 +67,8 @@ export const en = {
 	day,
 	time,
 	dayAndTime,
+	/** Today the time is enough, and later the day. */
+	timeOrDay: (at: EpochMs, now: EpochMs) => [time(at), `Yesterday, ${time(at)}`][daysBetween(at, now)] ?? day(at),
 	toTheSecond,
 	month,
 	year,

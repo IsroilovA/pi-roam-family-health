@@ -81,6 +81,15 @@ describe("the texts", () => {
 		);
 	});
 
+	it("say of a weigh-in that waits the time today, then the day", () => {
+		const at = (day: number, hour: number) => epochOf(new Date(2020, 3, day, hour, 35).getTime());
+		const said = (locale: keyof typeof LANGUAGES) =>
+			[at(12, 0), at(11, 23), at(10, 9)].map((then) => inLanguage(locale)("timeOrDay", then, at(12, 1)));
+		assert.deepEqual(said("ru"), ["0:35", "Вчера, 23:35", "10 апр. 2020 г."]);
+		assert.deepEqual(said("uz"), ["00:35", "Kecha, 23:35", "10-apr 2020"]);
+		assert.match(spaced(said("en")[1]!), /^Yesterday, 11:35.PM$/);
+	});
+
 	it("write Uzbek days and numbers themselves, as browsers can't", () => {
 		const t = inLanguage("uz");
 		const at = epochOf(new Date(2020, 3, 12, 7, 5, 9).getTime());

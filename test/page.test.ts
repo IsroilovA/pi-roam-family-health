@@ -210,15 +210,14 @@ for (const [name, viewport, colorScheme] of WIDTHS) {
 			await gone(page, "stepped-on");
 			await shot("live");
 
-			// The cat, in socks and a while ago: nobody's of the family, so only the Family tab asks. A line until someone
-			// presses it.
+			// The cat, in socks and a while ago: nobody's of the family, so only Family asks.
 			await stepOnAt(page, secret, 11 * 60_000, { weightKg: 12.5 });
 			await there(page, "asks");
 			await gone(page, "asked");
 			await browser.click("[data-health-tab=family]");
-			await browser.wait(`document.querySelector("button[data-health-asked='12.5']") !== null`);
-			await shot("asked-line");
-			await browser.click("[data-health-asked]");
+			// However long it waits, its answers are there.
+			await browser.wait(`document.querySelector("[data-health-asked='12.5'] [data-health-someone-else]") !== null`);
+			await shot("asked-later");
 			await browser.click("[data-health-open-asked]");
 			await shows(page, "Body values need bare feet");
 			await browser.click("[data-health-weigh-in] [data-health-delete]");

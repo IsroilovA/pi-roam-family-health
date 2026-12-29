@@ -74,15 +74,15 @@ height, picked by turning, and their color: a free one, or any of the eight. It 
   same picker opens from the name in a weigh-in's window. What is opened stays, with what was entered, whatever comes in
   meanwhile.
 - **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
-  it. One card at a time, the newest first, with how many follow. After ten minutes it is one slim line that opens on a press.
-  Answered it folds up, and what is below moves up with it.
+  it. One card at a time, the newest first, with how many follow. It is always the same: the weight, the question, the answers
+  and when, which leads to its window. Answered it folds up, and what is below moves up with it.
 - **Someone else steps on:** for a minute a chip at the right of the switch has their face and weight, and leads to them. Of
   one that is nobody's and not asked about on the page it has the weight alone, and leads to Family. Nothing else moves.
 
 **A weigh-in's window:** face and color, weight and date. The name changes whose it is. Then the bar, the values it doesn't
 have in two columns, and Delete last, in red, asking once. The weight can't be changed: a wrong one is deleted.
 
-**A guest's:** pressing the card opens the same window, with weight, pulse and time. "See body values" asks sex, age and
+**A guest's:** the same window opens from the question's card, with weight, pulse and time. "See body values" asks sex, age and
 height and shows them right there, in no one's color; none of that is saved. Then Delete, or "Keep as someone new", which
 takes over what was entered.
 

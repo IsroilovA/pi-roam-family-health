@@ -8,6 +8,7 @@ import {
 	day,
 	dayAndTime,
 	daysAgo,
+	daysBetween,
 	month,
 	monthName,
 	plain,
@@ -78,6 +79,8 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	day,
 	time,
 	dayAndTime,
+	/** Today the time is enough, and later the day. */
+	timeOrDay: (at, now) => [time(at), `Вчера, ${time(at)}`][daysBetween(at, now)] ?? day(at),
 	toTheSecond,
 	month,
 	year,

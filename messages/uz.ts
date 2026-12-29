@@ -3,7 +3,7 @@ import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import type { SpanUnit } from "../trend/span.ts";
 import type { Unit } from "../trend/trend.ts";
 import type { en } from "./en.ts";
-import { daysAgo } from "./numbers.ts";
+import { daysAgo, daysBetween } from "./numbers.ts";
 import {
 	date,
 	day,
@@ -68,6 +68,8 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	day,
 	time,
 	dayAndTime,
+	/** Today the time is enough, and later the day. */
+	timeOrDay: (at, now) => [time(at), `Kecha, ${time(at)}`][daysBetween(at, now)] ?? day(at),
 	toTheSecond,
 	month,
 	year,
