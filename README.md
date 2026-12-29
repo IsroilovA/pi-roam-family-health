@@ -62,9 +62,10 @@ Everyone you let in on the family sees everyone's weigh-ins.
 - A **Participant** also says whose a weigh-in is, deletes one, and adds and changes people.
 - An **Admin** also removes people with all their weigh-ins, and sets up the scale.
 
-**Pi's agents,** in every session of the family's project, read everyone's weigh-ins and body values, and say whose a
-weigh-in is when you tell them. They can't delete or change anything else, and elsewhere they get nothing of the family. To
-switch that off, open **Agent tools** in the project's Settings, or in Pi's own for everywhere, and then **Family Health**.
+**Pi's agents,** in every session of the family's project, read everyone's weigh-ins and body values, and work them out
+for a guest. When you tell them, they say whose a weigh-in is, or delete one that is nobody's. They can't delete or change
+anything else, and elsewhere they get nothing of the family. To switch that off,
+open **Agent tools** in the project's Settings, or in Pi's own for everywhere, and then **Family Health**.
 
 ## Privacy
 
@@ -72,7 +73,8 @@ Weigh-ins stay in your Pi, with each person's name, sex, birth date and height. 
 nobody can read it back. The board doesn't have it, so it can't read what it passes on.
 
 What an agent reads goes to the maker of the model it uses: weights, body values, names and times, once someone asks about
-them. Sex, birth date and height are never given to it, though some body values, such as BMI, follow from them.
+them. The family's sex, birth dates and heights are never given to it, though some body values, such as BMI, follow from
+them. A guest's are what you tell it, and aren't saved with the family.
 
 The body values are Xiaomi's estimates, not medical ones: [where they come from](body/README.md).
 

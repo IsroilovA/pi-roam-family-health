@@ -65,6 +65,8 @@ const AtTime = obj({ family: FamilyId, person: PersonId, at: EpochMs });
 type OfFamily = Static<typeof OfFamily>;
 type OfPerson = Static<typeof OfPerson>;
 type AtTime = Static<typeof AtTime>;
+const One = obj({ family: FamilyId, weighIn: WeighInId });
+type One = Static<typeof One>;
 
 export const WeighInQueries = queries(WeighIn, {
 	/** Every one, the latest first. */
@@ -77,6 +79,7 @@ export const WeighInQueries = queries(WeighIn, {
 	before: AtTime,
 	/** A person's since `at`, the oldest first. */
 	since: AtTime,
+	one: One,
 });
 
 /** by_scale_time */
@@ -106,6 +109,9 @@ export const weighInQueries = (self: StoreSelf, weighIns: WeighInsTable) =>
 				ownedBy(family, person)
 					.where((row) => gte(row.at, at))
 					.orderBy((row) => row.at),
+			// The key.
+			one: ({ family, weighIn }: One) =>
+				query(WeighIns).where((row) => and(eq(row.family, family), eq(row.weighIn, weighIn))),
 		},
 	);
 

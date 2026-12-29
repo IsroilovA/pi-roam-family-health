@@ -27,11 +27,13 @@ export type Account = Static<typeof Account>;
 /** `null`: none, such as a child's. */
 export const AccountOrNone = union([AccountId, nul()]);
 
-const Sex = oneOf("female", "male");
+export const Sex = oneOf("female", "male");
 export type Sex = Static<typeof Sex>;
 
 /** Heights the formulas are asked for, in cm. */
 export const HEIGHTS = { min: 50, max: 230 } as const;
+/** Ages a guest can have, in whole years. */
+export const GUEST_AGES = { min: 1, max: 100 } as const;
 
 const PersonName = str({ pattern: "\\S", max: 100 });
 

@@ -30,12 +30,16 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi-roam/v1/worker";
 import { familyFor } from "../agents/at-family.ts";
+import { bodyValues } from "../agents/body-values.ts";
+import type { Estimate } from "../agents/estimate.ts";
 import type { HistoryAnswer } from "../agents/history.ts";
 import type { Overview } from "../agents/overview.ts";
-import { type HealthTool, HealthToolsKind } from "../agents/tools-kind.ts";
+import { HEALTH_TOOLS, type HealthTool, HealthToolsKind } from "../agents/tools-kind.ts";
+import { bodyOf } from "../body/values.ts";
 import { type FamilyId, FamilyKind } from "../family/family.ts";
 import { FamilyStore } from "../family/store.ts";
 import type { PersonId } from "../people/person.ts";
+import type { HeardMeasurement } from "../scale/packet.ts";
 import { History } from "../weigh-ins/history.ts";
 import { addMade, FAMILY } from "./made-family.ts";
 import { pluginCopy } from "./plugin-copy.ts";
@@ -112,22 +116,25 @@ const areThere = async (...expected: string[]) => {
 	assert.equal(h.sections().get("codemode")?.includes(SPACE), expected.length > 0);
 };
 const OWN = ["make", "config", "switch"];
-const ALL = ["family", "history", "give", ...OWN];
+const ALL = [...HEALTH_TOOLS, ...OWN];
 
 /** A weigh-in of `kg` nobody could be told of. */
-const unassigned = async (kg: number) => {
-	const at = epochOf(epochNow() - 60_000);
-	const measurement = { kind: "weight", scaleTime: at, slot: 1, weight: kg * 10, pulse: null, z50: null } as const;
-	await asServer(async (ctx) =>
-		(await ctx.get(FamilyStore, {})).take({ family, heard: [{ heardAt: at, measurement }] }, ctx),
-	);
+const unassigned = async (kg: number, barefoot?: { readonly z50: number; readonly z250: number }) => {
+	const heardAt = epochOf(epochNow() - 60_000);
+	const of = { scaleTime: heardAt, slot: 1 };
+	const heard: HeardMeasurement[] = [
+		{ heardAt, measurement: { kind: "weight", ...of, weight: kg * 10, pulse: null, z50: barefoot?.z50 ?? null } },
+	];
+	if (barefoot) heard.push({ heardAt, measurement: { kind: "secondImpedance", ...of, z250: barefoot.z250 } });
+	await asServer(async (ctx) => (await ctx.get(FamilyStore, {})).take({ family, heard }, ctx));
 	return (await overview()).unassigned[0]!;
 };
-const ownerOf = (weighIn: string) =>
+const saved = (weighIn: string) =>
 	asServer(async (ctx) => {
 		const { items } = await (await ctx.get(FamilyStore, {})).weighIns.newest.page({ family }, 5, ctx);
-		return items.find((one) => one.weighIn === weighIn)?.person;
+		return items.find((one) => one.weighIn === weighIn);
 	});
+const ownerOf = async (weighIn: string) => (await saved(weighIn))?.person;
 
 /** What a call gets that a tool makes though it was taken away meanwhile: how many people it sees. */
 const lateCall = async (tool: HealthTool) => {
@@ -209,6 +216,45 @@ describe("the tools", () => {
 	});
 });
 
+describe("a guest's weigh-in", () => {
+	const guest = { sex: "male", age: 41, heightCm: 181 } as const;
+	const estimate = (weighIn: string) =>
+		run<Estimate>(`return await ${TOOLS}estimate(${JSON.stringify({ weighIn, ...guest })})`);
+
+	it("has the body values the app shows them, and nothing of it is saved", async () => {
+		const { weighIn, at, weightKg } = await unassigned(95.3, { z50: 4800, z250: 4300 });
+		const [one, before] = [await saved(weighIn), await overview()];
+		// As the window in the app works them out.
+		const body = bodyValues([bodyOf(guest, one!)!]);
+		assert.deepEqual(await estimate(weighIn), { at, weightKg, body });
+		assert.deepEqual([await saved(weighIn), (await overview()).people], [one, before.people]);
+	});
+
+	it("has none in socks", async () => {
+		assert.equal((await estimate((await unassigned(95.3)).weighIn)).body, null);
+	});
+
+	it("can be deleted while it is nobody's", async () => {
+		const { weighIn } = await unassigned(95.3);
+		const remove = `return await ${TOOLS}delete({ weighIn: "${weighIn}" })`;
+		await run(`return await ${TOOLS}give({ weighIn: "${weighIn}", was: null, person: "${people.get("Theo")}" })`);
+		assert.match(await reads(remove), /is somebody's: a person can delete it in the app/);
+		assert.equal(await ownerOf(weighIn), people.get("Theo"));
+		const other = await unassigned(12.5);
+		await run(`return await ${TOOLS}delete({ weighIn: "${other.weighIn}" })`);
+		assert.equal(await saved(other.weighIn), undefined);
+	});
+
+	it("stays whose it is when that is said just before", async () => {
+		const { weighIn } = await unassigned(95.3);
+		const said = await run<string[]>(
+			`return (await Promise.allSettled([${TOOLS}give({ weighIn: "${weighIn}", was: null, person: "${people.get("Theo")}" }), ${TOOLS}delete({ weighIn: "${weighIn}" })])).map(({ status }) => status)`,
+		);
+		assert.deepEqual(said.toSorted(), ["fulfilled", "rejected"]);
+		assert.equal(await ownerOf(weighIn), said[0] === "fulfilled" ? people.get("Theo") : undefined);
+	});
+});
+
 describe("where they are", () => {
 	it("is below a family's place, and nowhere else", async () => {
 		await areThere(...ALL);
@@ -263,7 +309,7 @@ describe("switched off", () => {
 	});
 
 	it("for one place alone, and there without a trace", async () => {
-		await made(HealthToolsKind, h.workspace, { disabled: ["family", "history", "give", "manage"] });
+		await made(HealthToolsKind, h.workspace, { disabled: [...HEALTH_TOOLS, "manage"] });
 		await areThere();
 	});
 });
@@ -275,7 +321,7 @@ describe("a session's agents", () => {
 			const ref = await ctx.get(FamilyKind.contract, { workspace: h.workspace, thing: family });
 			return [...ref.granted].toSorted();
 		});
-	const OURS = ["giveWeighIn", "history", "overview", "use"];
+	const OURS = ["deleteUnassigned", "estimate", "giveWeighIn", "history", "overview", "use"];
 
 	it("have of a family what the tools need and nothing else, as Admins too", async () => {
 		assert.deepEqual(await granted(), OURS);

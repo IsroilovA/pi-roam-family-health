@@ -39,7 +39,9 @@ export default defineFacet((_host, self) => {
 		labels: {
 			family: { label: messages.message("agentsFamily") },
 			history: { label: messages.message("agentsHistory") },
+			estimate: { label: messages.message("agentsEstimate") },
 			give: { label: messages.message("agentsGive") },
+			delete: { label: messages.message("agentsDelete") },
 		},
 	});
 	homePart(self, { slot: "tile", part: healthPlugin.id("tile"), component: HealthTile });

@@ -17,13 +17,14 @@ import {
 	viewer,
 	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
+import { ASKED_ESTIMATE, Estimate } from "../agents/estimate.ts";
 import { ASKED_HISTORY, HistoryAnswer } from "../agents/history.ts";
 import { Overview } from "../agents/overview.ts";
 import { messages } from "../messages.ts";
 import { Account, Connection, NEW_PERSON, Person, PersonChange, PersonId } from "../people/person.ts";
 import { healthPlugin } from "../plugin.ts";
 import { KeyProblem, ReadPacket } from "../scale/packet.ts";
-import { SEEN, SeenWeighIn, WeighIn } from "../weigh-ins/weigh-in.ts";
+import { SEEN, SeenWeighIn, WeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
 
 export const FamilyKind = healthPlugin.thing("family", {
 	version: 1,
@@ -64,6 +65,10 @@ export const FamilyKind = healthPlugin.thing("family", {
 		overview: method(obj({}), Overview),
 		/** A person's weigh-ins, or their averages, for agents. */
 		history: method(obj(ASKED_HISTORY), HistoryAnswer),
+		/** A guest's body values, for agents. Saves nothing. */
+		estimate: method(obj(ASKED_ESTIMATE), Estimate),
+		/** For agents, who may delete no other. */
+		deleteUnassigned: method(obj({ weighIn: WeighInId })),
 	},
 	ticks: {
 		read: {
@@ -107,7 +112,7 @@ export const FamilyKind = healthPlugin.thing("family", {
 		use: {
 			label: messages.message("tickUse"),
 			for: "agents",
-			gives: ["overview", "history", "giveWeighIn"],
+			gives: ["overview", "history", "estimate", "giveWeighIn", "deleteUnassigned"],
 			atLeast: participant,
 		},
 	},

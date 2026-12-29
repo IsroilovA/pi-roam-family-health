@@ -9,12 +9,13 @@ import {
 	type TranslationIndex,
 } from "@earendil-works/pi-roam/v1";
 import type { FamilyId } from "../family/family.ts";
-import { FamilyStore, personGone } from "../family/store.ts";
+import { FamilyStore, personGone, weighInGone } from "../family/store.ts";
 import { messages } from "../messages.ts";
 import type { PersonId } from "../people/person.ts";
 import { peopleNow } from "../people/serve-people.ts";
 import { ScaleSettings } from "../scale/settings.ts";
 import type { WeighIn } from "../weigh-ins/weigh-in.ts";
+import { type AskedEstimate, type Estimate, estimateOf } from "./estimate.ts";
 import { type AskedHistory, type HistoryAnswer, historyOf } from "./history.ts";
 import { MOST_UNASSIGNED, type Overview, overviewOf } from "./overview.ts";
 
@@ -46,6 +47,17 @@ export async function history(
 	const one = (await peopleNow(family, ctx)).find((each) => each.person === person);
 	if (one === undefined) throw personGone();
 	return historyOf(one, await allOf(family, person, ctx), asked, epochNow(), await timeZoneOf(family, ctx));
+}
+
+export async function estimate(
+	family: FamilyId,
+	{ weighIn, ...guest }: AskedEstimate,
+	ctx: Ctx<PiRoamPrincipal>,
+): Promise<Estimate> {
+	const { weighIns } = await ctx.get(FamilyStore, {});
+	const [one] = (await weighIns.one.page({ family, weighIn }, 1, ctx)).items;
+	if (one === undefined) throw weighInGone();
+	return estimateOf(one, guest, await timeZoneOf(family, ctx));
 }
 
 const timeZoneOf = async (family: FamilyId, ctx: Ctx<PiRoamPrincipal>) =>

@@ -19,12 +19,20 @@ import {
 import { type FamilyId, FamilyKind } from "../family/family.ts";
 import { healthPlugin } from "../plugin.ts";
 import { atFamilyOf } from "./at-family.ts";
+import { deleteTool } from "./delete-tool.ts";
+import { estimateTool } from "./estimate-tool.ts";
 import { familyTool } from "./family-tool.ts";
 import { giveTool } from "./give-tool.ts";
 import { historyTool } from "./history-tool.ts";
 import { HEALTH_TOOLS, HealthToolsKind } from "./tools-kind.ts";
 
-const TOOLS = { family: familyTool, history: historyTool, give: giveTool };
+const TOOLS = {
+	family: familyTool,
+	history: historyTool,
+	estimate: estimateTool,
+	give: giveTool,
+	delete: deleteTool,
+};
 
 export function familyTools(host: FacetHost<PiRoamPrincipal>, self: FacetSelf): void {
 	// Only a kind with a part is held.

@@ -35,7 +35,7 @@ import {
 import { healthPlugin } from "../plugin.ts";
 import { HeardMeasurement } from "../scale/packet.ts";
 import { ASKED, takeMeasurement, WeighInQueries, WeighIns, weighInQueries } from "../weigh-ins/saved.ts";
-import { SEEN, SeenWeighIn } from "../weigh-ins/weigh-in.ts";
+import { SEEN, SeenWeighIn, WeighInId } from "../weigh-ins/weigh-in.ts";
 import { FamilyId } from "./family.ts";
 
 const OfFamily = obj({ family: FamilyId });
@@ -53,6 +53,8 @@ export const FamilyStore = healthPlugin.local("store", {
 		take: method(obj({ family: FamilyId, heard: arr(HeardMeasurement) })),
 		give: method(obj({ family: FamilyId, ...SEEN, person: PersonId })),
 		deleteWeighIn: method(obj({ family: FamilyId, ...SEEN })),
+		/** Refused where it is somebody's by now. */
+		deleteUnassigned: method(obj({ family: FamilyId, weighIn: WeighInId })),
 
 		/**
 		 * `name`: theirs here; for an account, its name now, for a day without the account. `gets`: the weigh-in they are
@@ -150,6 +152,17 @@ export function serveFamilyStore(host: FacetHost<PiRoamPrincipal>): void {
 					return null;
 				}, ctx),
 
+			deleteUnassigned: ({ family, weighIn }, ctx) =>
+				self.tx(async (tx) => {
+					const row = await tx.get(weighIns, { family, weighIn });
+					if (row === undefined) throw weighInGone();
+					// Only agents ask for this: people have `deleteWeighIn`.
+					if (row.owner !== ASKED)
+						throw invalid("args", "health: this weigh-in is somebody's: a person can delete it in the app");
+					tx.delete(weighIns, { family, weighIn });
+					return null;
+				}, ctx),
+
 			addPerson: ({ family, account, name, details, color, gets }, ctx) =>
 				self.tx(async (tx) => {
 					if (account !== null && (await allPeople(tx, family)).some((one) => one.account === account))
@@ -214,3 +227,4 @@ const REFUSALS = {
 const refusal = (key: keyof typeof REFUSALS) =>
 	invalid("args", `health: ${REFUSALS[key]}`, { message: messages.message(key) });
 export const personGone = () => refusal("personGone");
+export const weighInGone = () => refusal("weighInGone");
