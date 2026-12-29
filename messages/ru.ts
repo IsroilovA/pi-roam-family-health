@@ -55,13 +55,15 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	tickCorrect: "Менять людей и взвешивания",
 	tickRemove: "Удалять людей вместе с их взвешиваниями",
 	tickSetUp: "Настраивать ключ весов и плату",
-	tickUse: "Читать взвешивания и отмечать, чьи они",
+	tickUse: "Читать взвешивания, отмечать, чьи они, удалять ничьи",
 
 	agentsNote: "Только в проекте семьи.",
 	agentsHidden: "Здесь отключено: агенты здесь и ниже не видят взвешиваний семьи.",
 	agentsFamily: "Видеть последние взвешивания",
 	agentsHistory: "Видеть, как менялся вес человека",
+	agentsEstimate: "Рассчитывать показатели гостя",
 	agentsGive: "Отмечать, чьё это взвешивание",
+	agentsDelete: "Удалять ничьи взвешивания",
 
 	kg: (value) => `${tenths(value)} кг`,
 	kgUnit: "кг",

@@ -3,7 +3,7 @@
 import { switchesValue, toolSwitches } from "@earendil-works/pi-roam/v1/harness";
 import { healthPlugin } from "../plugin.ts";
 
-export const HEALTH_TOOLS = ["family", "history", "give"] as const;
+export const HEALTH_TOOLS = ["family", "history", "estimate", "give", "delete"] as const;
 export type HealthTool = (typeof HEALTH_TOOLS)[number];
 
 export const HealthToolsKind = healthPlugin.thing("tools", toolSwitches(HEALTH_TOOLS, "Family Health"));

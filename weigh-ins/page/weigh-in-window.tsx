@@ -12,7 +12,7 @@ import { HeightWheel } from "../../people/page/details-fields.tsx";
 import { colorOf, colors, useFace } from "../../people/page/face.tsx";
 import type { Family } from "../../people/page/family.ts";
 import { SexChoice } from "../../people/page/sex-choice.tsx";
-import { bornOnAt, type Details, dayHere, type Sex } from "../../people/person.ts";
+import { bornOnAt, type Details, dayHere, GUEST_AGES, type Sex } from "../../people/person.ts";
 import { Pill } from "../../ui/pill.tsx";
 import { Wheel } from "../../ui/wheel.tsx";
 import type { WeighIn } from "../weigh-in.ts";
@@ -139,8 +139,8 @@ function Guest({ weighIn, onKeep }: GuestProps) {
 					<span>{t("age")}</span>
 					<Wheel
 						label={t("age")}
-						max={100}
-						min={1}
+						max={GUEST_AGES.max}
+						min={GUEST_AGES.min}
 						name="age"
 						onChange={setAge}
 						text={(years) => t("years", years)}

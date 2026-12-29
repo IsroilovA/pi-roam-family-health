@@ -128,21 +128,24 @@ scale reads that an Admin can set it up.
 
 ## What agents may do
 
-A session's agents can say how someone's weight is going, draw it, and pass on whose a weigh-in is. The people of the
-family are who asks them.
+A session's agents can say how someone's weight is going, draw it, tell a guest their body values, and
+pass on whose a weigh-in is or that it can go. The people of the family are who asks them.
 
 - **Only where the family is:** in every session at or below its place, a Private one too. Elsewhere they have no tools for
   it and no line about it. Where two families are in reach, it is the nearer one.
-- **Three tools:** everyone at a glance, one person's history, and whose a weigh-in is. The numbers and the sentence are the
+- **Five tools:** everyone at a glance, one person's history, a guest's body values, whose a weigh-in is, and deleting one. The numbers and the sentence are the
   page's, by the same code. A history is each weigh-in or the averages of weeks or months, at most 100 rows.
 - **A weigh-in is given only on a person's word,** never on the agent's own guess. The server can't tell the two apart: the
   tool says so to the agent. As on the page the first answer counts, and any can be corrected.
-- **Never for agents,** also not for one made Admin: deleting, adding or changing people, accounts, the key, the board and its
-  packets. They aren't told sex, birth date, height or impedance: the values are worked out on the server. An Admin of the
+- **A guest's body values** are the app's: sex, age and height are asked for and none of it is saved.
+- **Deleted is only what is nobody's,** on a person's word too. Somebody's is deleted in the app, where people see what goes.
+  If someone answers whose it is at that moment, their answer stands.
+- **Never for agents,** also not for one made Admin: deleting somebody's weigh-in, adding or changing people, accounts, the key, the board and its
+  packets. They aren't told anyone's sex, birth date, height or impedance: the values are worked out on the server. An Admin of the
   family's place can still remove the family as a whole with Pi's own tools, and that goes for an agent made one.
 - **Switched off** in Pi's own "Agent tools", one switch a tool, for all of Pi or a place. The app has no setting for it. They
   are on from the start, as help that must be looked for first is none.
-- **Days and times** are in the family's time zone, which each answer names, and so is someone's age on a day.
+- **Days and times** are in the family's time zone, with the offset, and so is someone's age on a day.
 - **Told only what they can't know:** no rules of conduct, as a good model needs none.
 
 The server decides at each call, by the tick `use` in `family/family.ts`.

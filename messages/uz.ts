@@ -44,13 +44,15 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	tickCorrect: "Odamlar va oʻlchovlarni oʻzgartirish",
 	tickRemove: "Odamlarni barcha oʻlchovlari bilan oʻchirish",
 	tickSetUp: "Tarozi kaliti va platani sozlash",
-	tickUse: "Oʻlchovlarni oʻqish va kimniki ekanini belgilash",
+	tickUse: "Oʻlchovlarni oʻqish, kimniki ekanini belgilash, egasizini oʻchirish",
 
 	agentsNote: "Faqat oila loyihasida.",
 	agentsHidden: "Bu yerda oʻchirilgan: shu yerdagi va quyidagi agentlar oila oʻlchovlarini koʻrmaydi.",
 	agentsFamily: "Hammaning oxirgi oʻlchovlari",
 	agentsHistory: "Bir kishining barcha oʻlchovlari",
+	agentsEstimate: "Mehmon koʻrsatkichlarini hisoblash",
 	agentsGive: "Oʻlchov kimniki ekanini belgilash",
+	agentsDelete: "Egasiz oʻlchovlarni oʻchirish",
 
 	kg: (value) => `${tenths(value)} kg`,
 	kgUnit: "kg",

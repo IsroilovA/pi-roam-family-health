@@ -29,7 +29,8 @@ export const BODY_VALUES = Object.fromEntries(
 	// Cast: a field that is left out is no value of undefined, as TypeScript has it for fields known by no name.
 	ReturnType<typeof num>
 >;
-export const BodyValues = obj(BODY_VALUES);
+/** `title`: agents read it once, however many answers have it. */
+export const BodyValues = { ...obj(BODY_VALUES), title: "BodyValues" };
 export type BodyValues = Static<typeof BodyValues>;
 
 /** As exact as the page says it. */

@@ -36,5 +36,5 @@ Left out for a reason; don't add them unasked.
 - The scale's Bluetooth address as a setting: each packet brings its sender's.
 - Goals, export, import, notifications, body age and body score, impedance in the matching.
 - Limits or warnings by age.
-- For agents: deleting a weigh-in, changing people or the scale, and sex, birth date, height and impedance.
+- For agents: deleting somebody's weigh-in, changing people or the scale, and anyone's sex, birth date, height and impedance.
 - Component tests (`*.test.tsx`): they load the plugin with its `node_modules`, where a Pi refuses the import of Secrets.
