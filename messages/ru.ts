@@ -45,6 +45,11 @@ const amount = (value: number, unit: Unit) =>
 		index: tenths(value),
 	})[unit];
 
+const between = (from: number | undefined, to: number | undefined, text: (value: number) => string, unit = "") => {
+	if (from === undefined) return `до ${text(to ?? 0)}${unit}`;
+	return to === undefined ? `от ${text(from)}${unit}` : `${text(from)}–${text(to)}${unit}`;
+};
+
 /** In the order of `COLORS` in `people/person.ts`. */
 const COLORS = ["Синий", "Оранжевый", "Зелёный", "Фиолетовый", "Розовый", "Бирюзовый", "Оливковый", "Индиго"];
 
@@ -72,6 +77,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	percent: (value) => `${tenths(value)}%`,
 	wholePercent: (value) => `${whole(value)}%`,
 	kcal: (value) => `${whole(value)} ккал`,
+	wholeKg: (value) => `${whole(value)} кг`,
 	bpm: (value) => `${whole(value)} уд/мин`,
 	level: whole,
 	index: tenths,
@@ -215,6 +221,13 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	restingEnergyNote: "Сколько энергии тело тратит за день, просто лёжа.",
 	bmi: "ИМТ",
 	bmiNote: "Вес относительно роста.",
+	bmiSaid: (bmi, range) => `ИМТ ${tenths(bmi)}. Его диапазон: ${range}`,
+	underweight: "Недостаточный вес",
+	healthyWeight: "Норма",
+	overweight: "Избыточный вес",
+	obese: "Ожирение",
+	bmiRange: (from, to) => between(from, to, plain),
+	kgRange: (from, to) => between(from, to, whole, "\u00a0кг"),
 	pulse: "Пульс",
 	idealWeight: "Идеальный вес",
 	idealWeightNote: "По версии Xiaomi, только по росту.",

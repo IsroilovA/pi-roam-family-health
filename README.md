@@ -19,8 +19,7 @@ Everyone's weight and where it is going, from the family's Xiaomi S400 scale, in
   <img src="docs/images/step-on-light.webp" width="640" alt="A new weigh-in on a phone. First it asks: 60.6 kg, whose is it? Then it is on the person's page, with fat, muscle and water.">
 </picture>
 
-> **Early version.** With a real scale only a few barefoot weigh-ins were tried, the board on USB.
-> [What was tried](docs/tested.md), and what wasn't.
+> **Early version.** One family uses it so far. [What was tried](docs/tested.md), and what wasn't.
 
 ## What you need
 

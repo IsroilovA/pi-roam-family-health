@@ -114,5 +114,8 @@ export const VALUES: readonly Value[] = [
 	},
 ];
 
+/** The one that is there without bare feet: it follows from weight and height. */
+export const BMI = VALUES.find(({ name }) => name === "bmi")!;
+
 /** Those the weight card shows right after stepping on: fat, muscle and water. */
 export const WEIGHT_CARD_VALUES = VALUES.slice(0, 3);

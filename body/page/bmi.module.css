@@ -1,0 +1,128 @@
+/* The BMI among its ranges: as a ruler, and as a table. Only in the person's color, which says who, never how. */
+
+.ruler {
+	--thick: var(--ruler-thick, 0.5rem);
+	--dot: var(--ruler-dot, 1.25rem);
+	position: relative;
+	font-variant-numeric: tabular-nums;
+}
+
+.ruler > p {
+	color: var(--soft);
+	font: var(--ruler-font, var(--semantic-typography-ui-lead));
+	font-weight: 600;
+}
+
+.ruler b {
+	color: var(--ink);
+	font-weight: 700;
+}
+
+.bar {
+	position: relative;
+	display: flex;
+	gap: 3px;
+	block-size: var(--thick);
+	margin-block-start: 0.625rem;
+}
+
+.bar > i {
+	flex-basis: 0;
+	border-radius: 3px;
+	background: color-mix(in oklab, var(--trend) 26%, transparent);
+	transition: background 0.35s;
+}
+
+.bar > i[data-own] {
+	background: color-mix(in oklab, var(--trend) 72%, transparent);
+}
+
+.bar > i:first-child {
+	border-start-start-radius: 999px;
+	border-end-start-radius: 999px;
+}
+
+.bar > i:nth-of-type(4) {
+	border-start-end-radius: 999px;
+	border-end-end-radius: 999px;
+}
+
+.dot {
+	position: absolute;
+	inset-block-start: calc((var(--thick) - var(--dot)) / 2);
+	/* Whole, also at the ends. */
+	inset-inline-start: clamp(0px, var(--at) - var(--dot) / 2, 100% - var(--dot));
+	inline-size: var(--dot);
+	block-size: var(--dot);
+	border: var(--dot-ring-width, 5px) solid var(--dot-ring, var(--trend));
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow: 0 0 0 3px var(--dot-halo, transparent);
+	transition: inset-inline-start 0.12s linear;
+}
+
+.breaks {
+	position: relative;
+	block-size: 1.25rem;
+	margin-block-start: 0.5rem;
+	color: var(--soft);
+	font: var(--semantic-typography-ui-secondary);
+	font-weight: 600;
+}
+
+.breaks > span {
+	position: absolute;
+	inset-inline-start: var(--at);
+	translate: -50%;
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bar > i,
+	.dot {
+		transition: none;
+	}
+}
+
+.ranges {
+	inline-size: 100%;
+	border-spacing: 0;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.ranges :is(th, td) {
+	block-size: 2.5rem;
+	padding: 0 0.75rem;
+	font-weight: inherit;
+	text-align: start;
+}
+
+.ranges td {
+	padding-inline-start: 0;
+}
+
+.ranges td:last-child {
+	text-align: end;
+}
+
+.ranges tr[aria-current] {
+	color: var(--semantic-color-text-primary);
+	font-weight: 600;
+}
+
+.ranges tr[aria-current] > * {
+	background: color-mix(in oklab, var(--person) 28%, var(--semantic-color-background-canvas));
+}
+
+.ranges th {
+	border-start-start-radius: var(--semantic-dimension-radius-small);
+	border-end-start-radius: var(--semantic-dimension-radius-small);
+}
+
+.ranges td:last-child {
+	border-start-end-radius: var(--semantic-dimension-radius-small);
+	border-end-end-radius: var(--semantic-dimension-radius-small);
+}

@@ -31,6 +31,11 @@ const amount = (value: number, unit: Unit) =>
 		index: tenths(value),
 	})[unit];
 
+const between = (from: number | undefined, to: number | undefined, text: (value: number) => string, unit = "") => {
+	if (from === undefined) return `under ${text(to ?? 0)}${unit}`;
+	return to === undefined ? `from ${text(from)}${unit}` : `${text(from)}–${text(to)}${unit}`;
+};
+
 /** In the order of `COLORS` in `people/person.ts`. */
 const COLORS = ["Blue", "Orange", "Green", "Purple", "Pink", "Teal", "Olive", "Indigo"];
 
@@ -60,6 +65,7 @@ export const en = {
 	percent: (value: number) => `${tenths(value)}%`,
 	wholePercent: (value: number) => `${whole(value)}%`,
 	kcal: (value: number) => `${whole(value)} kcal`,
+	wholeKg: (value: number) => `${whole(value)} kg`,
 	bpm: (value: number) => `${whole(value)} bpm`,
 	level: whole,
 	index: tenths,
@@ -211,6 +217,14 @@ export const en = {
 	restingEnergyNote: "What the body uses in a day, lying still.",
 	bmi: "BMI",
 	bmiNote: "Weight for height.",
+	/** For a screen reader. `range`: from which weight to which. */
+	bmiSaid: (bmi: number, range: string) => `BMI ${tenths(bmi)}. Its range is ${range}`,
+	underweight: "Underweight",
+	healthyWeight: "Healthy",
+	overweight: "Overweight",
+	obese: "Obese",
+	bmiRange: (from: number | undefined, to: number | undefined) => between(from, to, plain),
+	kgRange: (from: number | undefined, to: number | undefined) => between(from, to, whole, "\u00a0kg"),
 	pulse: "Pulse",
 	idealWeight: "Ideal weight",
 	idealWeightNote: "Xiaomi's, from height alone.",

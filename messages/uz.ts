@@ -34,6 +34,11 @@ const amount = (value: number, unit: Unit) =>
 		index: `${tenths(value)} ga`,
 	})[unit];
 
+const between = (from: number | undefined, to: number | undefined, text: (value: number) => string, unit = "") => {
+	if (from === undefined) return `${text(to ?? 0)}${unit} gacha`;
+	return to === undefined ? `${text(from)}${unit} dan` : `${text(from)}–${text(to)}${unit}`;
+};
+
 /** In the order of `COLORS` in `people/person.ts`. */
 const COLORS = ["Koʻk", "Toʻq sariq", "Yashil", "Binafsharang", "Pushti", "Feruza", "Zaytunrang", "Nilrang"];
 
@@ -61,6 +66,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	percent: (value) => `${tenths(value)}%`,
 	wholePercent: (value) => `${whole(value)}%`,
 	kcal: (value) => `${whole(value)} kkal`,
+	wholeKg: (value) => `${whole(value)} kg`,
 	bpm: (value) => `${whole(value)} zarba/daq`,
 	level: whole,
 	index: tenths,
@@ -204,6 +210,13 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	restingEnergyNote: "Tana qimirlamay yotganda bir kunda sarflaydigan energiya.",
 	bmi: "TVI",
 	bmiNote: "Tana vazni indeksi: boʻyga nisbatan vazn.",
+	bmiSaid: (bmi, range) => `TVI ${tenths(bmi)}. Oraligʻi: ${range}`,
+	underweight: "Vazn yetishmasligi",
+	healthyWeight: "Meʼyor",
+	overweight: "Ortiqcha vazn",
+	obese: "Semizlik",
+	bmiRange: (from, to) => between(from, to, plain),
+	kgRange: (from, to) => between(from, to, whole, "\u00a0kg"),
 	pulse: "Puls",
 	idealWeight: "Ideal vazn",
 	idealWeightNote: "Xiaomi hisobi, faqat boʻyga qarab.",

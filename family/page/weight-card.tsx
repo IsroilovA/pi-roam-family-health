@@ -3,6 +3,7 @@
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 import { EditIcon, useMessages } from "@earendil-works/pi-roam/v1/web";
 import { useMemo, useState } from "react";
+import { BmiRuler } from "../../body/page/bmi-ruler.tsx";
 import { useValueText } from "../../body/page/use-value-text.ts";
 import { type Body, WEIGHT_CARD_VALUES } from "../../body/values.ts";
 import { messages } from "../../messages.ts";
@@ -43,7 +44,6 @@ export function WeightCard({ person, points, range, now, isLive, body, hint, onE
 	// Once they step on, or for another range, the points are new ones, and nothing of them is read.
 	const read = chosen !== undefined && points.includes(chosen) ? chosen : undefined;
 	const last = points.at(-1);
-	const [wordsBox, words] = useBox();
 	const said = sentence(sentenceOf(points, range, WEIGHT_STEADY, now), "kg");
 	return (
 		<section
@@ -52,17 +52,7 @@ export function WeightCard({ person, points, range, now, isLive, body, hint, onE
 			data-live={isLive ? "" : undefined}
 			data-health-weight-card={person.name}
 		>
-			<Picture
-				below={words.height}
-				isLive={isLive}
-				label={t("weightChart", person.name, said)}
-				now={now}
-				onRead={setChosen}
-				points={points}
-				range={range}
-				read={read}
-			/>
-			<div aria-live={isLive ? "polite" : undefined} className={styles.words} ref={wordsBox}>
+			<div aria-live={isLive ? "polite" : undefined} className={styles.words}>
 				{last === undefined ? (
 					<p className={styles.empty}>{said}</p>
 				) : (
@@ -71,18 +61,30 @@ export function WeightCard({ person, points, range, now, isLive, body, hint, onE
 							{read === undefined ? t("when", last.at, now) : t("dayAndTime", read.at)}
 						</p>
 						{/* Another weigh-in is another run of the number. */}
-						<LastWeight
+						<Weighed
 							before={points.at(-2)?.value ?? last.value}
+							heightCm={person.heightCm}
 							isLive={isLive}
 							key={last.at}
 							last={last.value}
 							read={read?.value}
+							said={said}
 						/>
-						<p className={styles.said}>{said}</p>
 					</>
 				)}
 				{hint === undefined ? null : <p className={styles.hint}>{hint}</p>}
 			</div>
+			{last === undefined ? null : (
+				<Picture
+					isLive={isLive}
+					label={t("weightChart", person.name, said)}
+					now={now}
+					onRead={setChosen}
+					points={points}
+					range={range}
+					read={read}
+				/>
+			)}
 			{body === undefined ? null : <FirstValues body={body} />}
 			{onEdit === undefined ? null : (
 				<button
@@ -105,19 +107,29 @@ type WeightProps = {
 	readonly isLive: boolean;
 	/** The one being read, which is shown as it is. */
 	readonly read: number | undefined;
+	/** The trend's sentence, which stands between the two. */
+	readonly said: string;
+	readonly heightCm: number;
 };
 
-function LastWeight({ last, before, isLive, read }: WeightProps) {
+/** The weight and its BMI, which move as one. */
+function Weighed({ last, before, isLive, read, said, heightCm }: WeightProps) {
 	const { t } = useMessages(messages);
 	const run = useCountUp(last, before, isLive);
 	const kg = read ?? last;
 	return (
-		<p className={styles.weight} data-long={kg >= 100 ? "" : undefined} data-health-weight={kg}>
-			<span aria-hidden>
-				<Weight kg={read ?? run} />
-			</span>
-			<Spoken>{t("kg", kg)}</Spoken>
-		</p>
+		<>
+			<p className={styles.weight} data-long={kg >= 100 ? "" : undefined} data-health-weight={kg}>
+				<span aria-hidden>
+					<Weight kg={read ?? run} />
+				</span>
+				<Spoken>{t("kg", kg)}</Spoken>
+			</p>
+			<p className={styles.said}>{said}</p>
+			<div className={styles.bmi}>
+				<BmiRuler heightCm={heightCm} kg={read ?? run} saidKg={kg} />
+			</div>
+		</>
 	);
 }
 
@@ -143,15 +155,13 @@ type PictureProps = Pick<Props, "points" | "range" | "now" | "isLive"> & {
 	readonly read: Point | undefined;
 	readonly onRead: (point: Point | undefined) => void;
 	readonly label: string;
-	/** The height of the words it stays below. */
-	readonly below: number;
 };
 
-/** The trend across the whole width, as part of the picture. */
-function Picture({ points, range, now, isLive, label, below, read, onRead }: PictureProps) {
+/** The trend across the whole width, below the words. Only here a weigh-in is read. */
+function Picture({ points, range, now, isLive, label, read, onRead }: PictureProps) {
 	const { t } = useMessages(messages);
 	const [box, { width, height }] = useBox();
-	const bottom = Math.max(height * 0.16, isLive ? VALUES_PX : 0);
+	const bottom = isLive ? VALUES_PX : height * 0.25;
 	const drawing = useMemo(
 		() =>
 			width === 0
@@ -159,9 +169,9 @@ function Picture({ points, range, now, isLive, label, below, read, onRead }: Pic
 				: drawingOf(points, range, now, {
 						least: WEIGHT_LEAST,
 						dots: true,
-						frame: { width, height, inset: { top: below + 24, right: 28, bottom, left: 0 } },
+						frame: { width, height, inset: { top: 12, right: 28, bottom, left: 0 } },
 					}),
-		[points, range, now, width, height, below, bottom],
+		[points, range, now, width, height, bottom],
 	);
 	// At the end of the trend, or at the weigh-in being read.
 	const mark = read ?? drawing?.end;
@@ -188,13 +198,7 @@ function Picture({ points, range, now, isLive, label, below, read, onRead }: Pic
 				>
 					<TrendShapes dots drawing={drawing} filled />
 					{read === undefined ? null : (
-						<line
-							className={styles.reader}
-							x1={drawing.x(read.at)}
-							x2={drawing.x(read.at)}
-							y1={below + 8}
-							y2={height}
-						/>
+						<line className={styles.reader} x1={drawing.x(read.at)} x2={drawing.x(read.at)} y1={0} y2={height} />
 					)}
 					<g className={styles.end}>
 						{isLive && read === undefined ? (

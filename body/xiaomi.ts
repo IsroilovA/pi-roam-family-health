@@ -82,7 +82,7 @@ export function xiaomiBody(input: BodyInput): BodyValues {
 		visceralFat: clamp(Math.trunc(regression(VISCERAL_FAT, input) + 0.5), 1, 59),
 		proteinPercent,
 		skeletalMuscleKg: tenth(skeletalMuscle),
-		bmi: tenth(w / (h / 100) ** 2),
+		bmi: bmiOf(w, h),
 		idealWeightKg: tenth(sex === "male" ? (h - 80) * 0.7 : (h - 70) * 0.6),
 		bmrKcal: Math.trunc(clamp(21.6 * lean + 370.5, 400, 3500)),
 		fatMassKg: fatMass,
@@ -91,6 +91,9 @@ export function xiaomiBody(input: BodyInput): BodyValues {
 		proteinMassKg: proteinMass,
 	};
 }
+
+/** It takes no impedance, so it is there in socks too. */
+export const bmiOf = (weightKg: number, heightCm: number): number => tenth(weightKg / (heightCm / 100) ** 2);
 
 function regression(k: Regression, { heightCm: h, weightKg: w, z50, z250 }: BodyInput): number {
 	const plain = k[0] * h + k[1] * w + k[2] * z50 + k[3] * z250;

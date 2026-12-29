@@ -7,15 +7,15 @@
 	--soft: color-mix(in oklab, var(--person) 60%, var(--semantic-color-text-primary));
 	--trend: var(--person);
 	--trend-width: 4px;
+	--dot-halo: color-mix(in oklab, var(--semantic-color-background-canvas) 55%, transparent);
 	--weight-unit-color: var(--soft);
 	--weight-unit-font: var(--semantic-typography-heading-app-3);
 	position: relative;
 	isolation: isolate;
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
 	min-block-size: min(35rem, calc(82svh - 4rem));
-	padding: var(--pad-block) var(--pad);
+	padding: var(--pad-block) var(--pad) 0;
 	overflow: clip;
 	border-radius: 1.75rem;
 	background:
@@ -25,7 +25,7 @@
 			color-mix(in oklab, var(--person) 7%, var(--semantic-color-background-canvas))
 		);
 	color: var(--ink);
-	/* The picture behind it is what is touched. */
+	/* Only its picture reads what touches it. */
 	pointer-events: none;
 }
 
@@ -35,6 +35,10 @@
 	--ink: light-dark(var(--semantic-color-background-canvas), var(--semantic-color-text-primary));
 	--soft: color-mix(in oklab, var(--ink) 80%, var(--person));
 	--trend: var(--ink);
+	--dot-ring: var(--person);
+	/* In the light it is the card's own color, so the dot needs a larger middle. */
+	--dot-ring-width: 3px;
+	--dot-halo: transparent;
 }
 
 /* The color comes out of the number. */
@@ -98,6 +102,11 @@
 	text-wrap: balance;
 }
 
+.bmi {
+	max-inline-size: 28.75rem;
+	padding-block-start: 1rem;
+}
+
 .hint {
 	max-inline-size: 26rem;
 	color: var(--soft);
@@ -114,7 +123,12 @@
 
 /* No weigh-in yet: no picture, so no room for one. */
 .card[data-empty] {
+	padding-block-end: var(--pad-block);
 	min-block-size: 17.5rem;
+}
+
+.bmi + .hint {
+	padding-block-start: 0.75rem;
 }
 
 .empty + .hint {
@@ -154,15 +168,17 @@
 	}
 }
 
-/* Fat, muscle and water, once they are there. */
+/* Fat, muscle and water, once they are there, over the foot of the picture. */
 .values {
+	position: absolute;
+	inset-inline: var(--pad);
+	inset-block-end: 1.75rem;
 	display: grid;
 	grid-template-columns: repeat(3, auto);
 	justify-content: space-between;
 	gap: 0.75rem;
 	max-inline-size: 32rem;
-	margin: auto 0 0;
-	padding-block: 5rem 0.5rem;
+	margin: 0;
 }
 
 .values > div {
@@ -200,13 +216,19 @@
 
 /* The picture */
 .picture {
-	position: absolute;
-	/* Its height starts where the words do. */
-	inset: var(--pad-block) 0 0;
-	z-index: -1;
+	flex: 1;
+	/* It gives way to the words, down to this. */
+	min-block-size: 7rem;
+	margin-block-start: 0.75rem;
+	margin-inline: calc(-1 * var(--pad));
 	pointer-events: auto;
+	border-radius: 0 0 1.75rem 1.75rem;
 	touch-action: pan-y;
 	cursor: crosshair;
+}
+
+.card[data-live] .picture {
+	min-block-size: 9rem;
 }
 
 .picture:focus-visible {
@@ -215,7 +237,8 @@
 }
 
 .picture svg {
-	display: block;
+	/* The picture's height comes from the card, not from this. */
+	position: absolute;
 }
 
 .reader {
@@ -274,6 +297,31 @@
 	.values {
 		justify-content: start;
 		gap: 3.5rem;
+	}
+}
+
+/* The ruler beside the number. */
+@container (width >= 54rem) {
+	.words {
+		grid-template-columns: minmax(auto, 1fr) minmax(0, 25rem);
+		column-gap: 3rem;
+	}
+
+	.words > * {
+		grid-column: 1 / -1;
+	}
+
+	.words > .weight {
+		grid-column: 1;
+	}
+
+	.words > .bmi {
+		--ruler-thick: 0.625rem;
+		--ruler-dot: 1.5rem;
+		--ruler-font: var(--semantic-typography-heading-app-5);
+		grid-area: 2 / 2;
+		align-self: center;
+		padding: 0;
 	}
 }
 
