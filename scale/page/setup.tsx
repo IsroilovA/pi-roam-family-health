@@ -22,7 +22,7 @@ import { messages } from "../../messages.ts";
 import { PacketList } from "./packet-list.tsx";
 import styles from "./setup.module.css";
 
-const BOARD_GUIDE = "https://github.com/IsroilovA/pi-roam-miscale/tree/main/board";
+const BOARD_GUIDE = "https://github.com/IsroilovA/pi-roam-family-health/tree/main/board";
 const KEY_TOOL = "https://github.com/PiotrMachowski/Xiaomi-cloud-tokens-extractor";
 
 type SetUp = Access<typeof FamilyKind.contract, "setUp">;
