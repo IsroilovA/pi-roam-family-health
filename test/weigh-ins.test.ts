@@ -261,6 +261,18 @@ describe("whose it is", () => {
 		assert.equal((await saved()).filter(({ person }) => person === nora).length, 1);
 	});
 
+	it("is asked for a guest while one person here has never weighed, and for that person's first", async () => {
+		await known(NORA, 62.2);
+		const theo = await add(THEO);
+		const { weighIn, person } = await weighed(95.3, MINUTE);
+		assert.equal(person, null);
+		await remove(weighIn, null);
+		const first = await weighed(83.9);
+		assert.equal(first.person, null);
+		await give(first.weighIn, null, theo);
+		assert.equal((await weighed(84.2)).person, theo, "from then on it knows");
+	});
+
 	it("is someone new's, added for it, or neither is there", async () => {
 		const [nora, theo] = [await add(NORA), await add(THEO)];
 		const { weighIn } = await weighed(95.3);

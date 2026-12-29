@@ -14,10 +14,14 @@ export type Known = {
 export const possible = <K extends Known>(family: readonly K[], weight: number): K[] =>
 	family.filter(({ last }) => last === undefined || Math.abs(last - weight) <= NEAR);
 
-/** Who `weight` is given to by itself, worked out once, as it comes: the only one it could be. `undefined`: people say. */
+/**
+ * Who `weight` is given to by itself, worked out once, as it comes: the only one it could be. Where they were never weighed
+ * it could be a guest too, unless nobody else is here. `undefined`: people say.
+ */
 export function matched(family: readonly Known[], weight: number): PersonId | undefined {
 	const [one, ...others] = possible(family, weight);
-	return others.length === 0 ? one?.person : undefined;
+	if (one === undefined || others.length > 0) return undefined;
+	return one.last !== undefined || family.length === 1 ? one.person : undefined;
 }
 
 /** `family` by how close they last weighed to `weight`; those never weighed last. */

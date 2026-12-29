@@ -61,8 +61,9 @@ height, picked by turning, in their color. It ends on their new page.
 
 ## A weigh-in arrives
 
-- **It could be** whoever last weighed within 3 kg, and whoever has no weigh-in yet, as they could be anyone. If that is one
-  person, it is theirs. Else it asks.
+- **It could be** whoever last weighed within 3 kg, and whoever has no weigh-in yet, as they could be anyone.
+- **It is given by itself** if that is one person who has weighed before, or the only person the family has. Else it asks: the
+  first of someone new could be a guest's.
 - **"Whose is it?"** is asked of those it could be. It is a card above the hero on their Me: "It's me", "It's Leo" for the
   others likely, "Someone else". Nobody else's Me shows it. Family shows it to everyone, with a dot on the tab.
 - **"Someone else"** opens everyone, nearest weight first, then "Someone new", and Delete last and quiet, asking once. The

@@ -28,11 +28,23 @@ describe("matching", () => {
 		assert.equal(matched([...family, known(LEO, 640)], 630), undefined);
 	});
 
-	it("counts whoever was never weighed as someone it could be", () => {
-		assert.equal(matched([known(NORA)], 622), NORA, "the only one there is");
+	it("gives the only person there is their first", () => {
+		assert.equal(matched([known(NORA)], 622), NORA);
+		assert.equal(matched([known(NORA, 622)], 839), undefined, "and only that");
+	});
+
+	it("asks for a new person's first, which could be a guest's", () => {
+		assert.equal(matched([...family, known(LEO)], 720), undefined);
 		assert.equal(matched([known(NORA), known(THEO)], 622), undefined);
-		assert.equal(matched([...family, known(LEO)], 622), undefined, "Nora's, or Leo's first");
-		assert.equal(matched([...family, known(LEO)], 720), LEO);
+	});
+
+	it("asks where somebody is near and another was never weighed", () => {
+		const all = [...family, known(LEO)];
+		assert.equal(matched(all, 622), undefined);
+		assert.deepEqual(
+			possible(all, 622).map(({ person }) => person),
+			[NORA, LEO],
+		);
 	});
 });
 
