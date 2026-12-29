@@ -13,7 +13,7 @@ import type { Family } from "../../people/page/family.ts";
 import type { Person } from "../../people/person.ts";
 import { useHasPassed } from "../../trend/page/use-now.ts";
 import { type Range, startOf } from "../../trend/trend.ts";
-import { Choice } from "../../ui/choice.tsx";
+import { Switch } from "../../ui/switch.tsx";
 import { type AskedRange, History } from "../../weigh-ins/history.ts";
 import { WeighInList } from "../../weigh-ins/page/weigh-in-list.tsx";
 import { type WeighIn, weightPoint } from "../../weigh-ins/weigh-in.ts";
@@ -104,7 +104,7 @@ function Page({ family, person, now, isMine, onEdit, range, onRange, weighIns }:
 					<div className={styles.below}>
 						{points.length === 1 ? null : (
 							<div className={styles.ranges}>
-								<Choice
+								<Switch
 									label={t("range")}
 									name="range"
 									onChange={onRange}

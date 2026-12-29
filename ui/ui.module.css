@@ -1,4 +1,4 @@
-/* A number picked by turning, one of a few, and our own button. */
+/* A number picked by turning, a switch, our own button, and what folds. */
 
 .wheel {
 	flex: 1;
@@ -44,16 +44,85 @@
 	font-weight: 600;
 }
 
-.choice {
-	display: flex;
-	inline-size: 100%;
+.switch {
+	--inset: 0.25rem;
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+	min-inline-size: 0;
+	margin: 0;
+	padding: 0 var(--inset);
+	border: 0;
+	border-radius: 999px;
+	background: var(--semantic-color-background-fill-secondary);
 }
 
-.choice > button {
-	flex: 1;
+.switch::before {
+	position: absolute;
+	inset-block: var(--inset);
+	inset-inline-start: var(--inset);
+	z-index: -1;
+	inline-size: calc((100% - 2 * var(--inset)) / var(--count));
+	border-radius: 999px;
+	background: light-dark(
+		var(--semantic-color-background-canvas),
+		color-mix(in oklab, var(--semantic-color-text-primary) 22%, var(--semantic-color-background-canvas))
+	);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+	translate: calc(100% * var(--at));
+	transition: translate 0.35s cubic-bezier(0.3, 1.2, 0.4, 1);
+	content: "";
+}
+
+.switch[data-none]::before {
+	display: none;
+}
+
+.switch > button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
 	min-block-size: 2.75rem;
-	padding-inline: 0;
+	padding-inline: 0.25rem;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
 	white-space: nowrap;
+	cursor: pointer;
+}
+
+.switch > button:is([aria-current], [aria-pressed="true"], :hover) {
+	color: var(--semantic-color-text-primary);
+}
+
+.switch > button:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
+	outline-offset: -2px;
+}
+
+/* Between pages it matters more. */
+.switch[data-pages] {
+	flex: none;
+}
+
+.switch[data-pages]::before {
+	box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
+}
+
+.switch[data-pages] > button {
+	min-block-size: 3.25rem;
+	padding-inline: 0.875rem;
+	font: var(--semantic-typography-heading-app-6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.switch::before {
+		transition: none;
+	}
 }
 
 .pill {

@@ -6,36 +6,51 @@ import { messages } from "../../messages.ts";
 import { Face } from "../../people/page/face.tsx";
 import type { Family } from "../../people/page/family.ts";
 import type { Person } from "../../people/person.ts";
+import { Switch } from "../../ui/switch.tsx";
 import styles from "./top-bar.module.css";
 
-type SwitchProps = {
+type Tab = "me" | "family";
+
+type TabsProps = {
 	readonly family: Family;
-	readonly current: "me" | "family";
+	readonly current: Tab;
 	/** A weigh-in waits for an answer. */
 	readonly asks: boolean;
-	readonly onMe: () => void;
-	readonly onFamily: () => void;
+	readonly onGo: (tab: Tab) => void;
 };
 
-export function Switch({ family: { me, account }, current, asks, onMe, onFamily }: SwitchProps) {
+export function Tabs({ family: { me, account }, current, asks, onGo }: TabsProps) {
 	const { t } = useMessages(messages);
-	const isCurrent = (one: "me" | "family") => (current === one ? "page" : undefined);
 	return (
-		<nav aria-label={t("tabs")} className={styles.switch} data-current={current}>
-			<button aria-current={isCurrent("me")} data-health-tab="me" onClick={onMe} type="button">
-				<Face color={me?.color} name={account.name} size="small" />
-				{t("me")}
-			</button>
-			<button
-				aria-current={isCurrent("family")}
-				aria-label={asks ? t("familyAsks") : undefined}
-				data-health-tab="family"
-				onClick={onFamily}
-				type="button"
-			>
-				<span data-health-asks={asks ? "" : undefined}>{t("family")}</span>
-			</button>
-		</nav>
+		<Switch
+			isPages
+			label={t("tabs")}
+			name="tab"
+			onChange={onGo}
+			options={[
+				{
+					value: "me",
+					label: (
+						<>
+							<Face color={me?.color} name={account.name} size="small" />
+							{t("me")}
+						</>
+					),
+				},
+				{
+					value: "family",
+					label: asks ? (
+						<span className={styles.asks} data-health-asks="">
+							{t("family")}
+						</span>
+					) : (
+						t("family")
+					),
+					spoken: asks ? t("familyAsks") : undefined,
+				},
+			]}
+			value={current}
+		/>
 	);
 }
 

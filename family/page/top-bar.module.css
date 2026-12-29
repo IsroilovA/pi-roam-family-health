@@ -19,64 +19,12 @@
 	white-space: nowrap;
 }
 
-/* Two sides as wide as each other, and the fill of one slides over to the other. */
-.switch {
-	position: relative;
-	isolation: isolate;
-	display: grid;
-	flex: none;
-	grid-template-columns: 1fr 1fr;
-	padding: 0.25rem;
-	border-radius: 999px;
-	background: var(--semantic-color-background-fill-secondary);
-}
-
-.switch::before {
-	position: absolute;
-	inset-block: 0.25rem;
-	inset-inline-start: 0.25rem;
-	z-index: -1;
-	inline-size: calc(50% - 0.25rem);
-	border-radius: 999px;
-	background: light-dark(
-		var(--semantic-color-background-canvas),
-		color-mix(in oklab, var(--semantic-color-text-primary) 22%, var(--semantic-color-background-canvas))
-	);
-	box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
-	transition: translate 0.35s cubic-bezier(0.3, 1.2, 0.4, 1);
-	content: "";
-}
-
-.switch[data-current="family"]::before {
-	translate: 100%;
-}
-
-.switch > button {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	gap: 0.5rem;
-	min-block-size: 2.75rem;
-	padding-inline: 0.875rem;
-	border: 0;
-	border-radius: 999px;
-	background: none;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-heading-app-6);
-	white-space: nowrap;
-	cursor: pointer;
-}
-
-.switch > button:is([aria-current], :hover) {
-	color: var(--semantic-color-text-primary);
-}
-
 /* Something waits for an answer. In the room there is anyway, so the switch stays as it is. */
-.switch [data-health-asks] {
+.asks {
 	position: relative;
 }
 
-.switch [data-health-asks]::after {
+.asks::after {
 	position: absolute;
 	inset-block-start: 0;
 	inset-inline-start: calc(100% + 0.125rem);
@@ -112,13 +60,7 @@
 	block-size: 1.75rem;
 }
 
-.bar button:focus-visible {
+.whose > button:focus-visible {
 	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 	outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.switch::before {
-		transition: none;
-	}
 }
