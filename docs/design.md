@@ -140,6 +140,9 @@ next door is no reason to warn while the key opens the latest packet of one's ow
 What was measured (time, weight, pulse, both impedances, whose) and who people are. Body values, trends, sentences and who
 is asked are worked out when read, with the age on that day. A corrected height corrects the past.
 
+A weigh-in has an id of its own. The time the scale gives it says one thing only: whether a packet belongs to a weigh-in
+that is saved already.
+
 A weigh-in that came before the key was right isn't saved later: it might be one that was deleted.
 
 ## Not now

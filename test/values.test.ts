@@ -22,7 +22,7 @@ const PERSON: Person = {
 	color: 1,
 };
 const WEIGH_IN: WeighIn = {
-	weighIn: 1 as WeighInId,
+	weighIn: "one" as WeighInId,
 	person: PERSON.person,
 	at,
 	weight: Math.round(input.weightKg * 10),

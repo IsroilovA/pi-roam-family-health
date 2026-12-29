@@ -16,6 +16,7 @@ import {
 	str,
 	type TableOf,
 	type Tx,
+	uuidv7,
 } from "@earendil-works/pi-roam/v1";
 import { FamilyId } from "../family/family.ts";
 import { PersonId } from "../people/person.ts";
@@ -33,6 +34,11 @@ const COLUMNS = {
 	family: FamilyId,
 	weighIn: WeighInId,
 	owner: str<Owner>(),
+	/**
+	 * The scale's own time for it. All its packets have the same one, also when they come again: it says which weigh-in a
+	 * packet belongs to, and nothing else, as the scale's clock may be off.
+	 */
+	scaleTime: EpochMs,
 	at: EpochMs,
 	weight: int(),
 	pulse: int(),
@@ -45,6 +51,7 @@ export const WeighIns = healthPlugin.table("weigh-ins", {
 	columns: COLUMNS,
 	key: ["family", "weighIn"],
 	indexes: {
+		by_scale_time: ["family", "scaleTime"],
 		by_time: ["family", "at", "weighIn"],
 		by_owner: ["family", "owner", "at", "weighIn"],
 	},
@@ -71,6 +78,10 @@ export const WeighInQueries = queries(WeighIn, {
 	/** A person's since `at`, the oldest first. */
 	since: AtTime,
 });
+
+/** by_scale_time */
+const measuredAt = (family: FamilyId, scaleTime: EpochMs) =>
+	query(WeighIns).where((row) => and(eq(row.family, family), eq(row.scaleTime, scaleTime)));
 
 /** by_owner */
 const ownedBy = (family: FamilyId, owner: Owner) =>
@@ -106,7 +117,7 @@ const weighInOf = ({
 	pulse,
 	z50,
 	z250,
-}: Omit<RowOf<typeof COLUMNS>, "family">): WeighIn => ({
+}: Omit<RowOf<typeof COLUMNS>, "family" | "scaleTime">): WeighIn => ({
 	weighIn,
 	person: owner === ASKED ? null : owner,
 	at,
@@ -124,11 +135,10 @@ export async function takeMeasurement(
 ): Promise<void> {
 	const { measurement, heardAt: at } = heard;
 	if (measurement.kind === "steppedOff") return;
-	// Cast: this is where a weigh-in gets its id.
-	const weighIn = measurement.scaleTime as number as WeighInId;
-	const row = await tx.get(weighIns, { family, weighIn });
+	const { scaleTime } = measurement;
+	const [row] = (await tx.page(weighIns, measuredAt(family, scaleTime), 1)).items;
 	if (measurement.kind === "secondImpedance") {
-		if (row?.z250 === 0) tx.update(weighIns, { family, weighIn }, { z250: measurement.z250 });
+		if (row?.z250 === 0) tx.update(weighIns, { family, weighIn: row.weighIn }, { z250: measurement.z250 });
 		return;
 	}
 	if (row !== undefined) return;
@@ -139,5 +149,16 @@ export async function takeMeasurement(
 	}
 	const { weight, pulse, z50 } = measurement;
 	const owner = matched(known, weight) ?? ASKED;
-	tx.put(weighIns, { family, weighIn, owner, at, weight, pulse: pulse ?? 0, z50: z50 ?? 0, z250: 0 });
+	tx.put(weighIns, {
+		family,
+		// Cast: this is where a weigh-in gets its id.
+		weighIn: uuidv7() as WeighInId,
+		owner,
+		scaleTime,
+		at,
+		weight,
+		pulse: pulse ?? 0,
+		z50: z50 ?? 0,
+		z250: 0,
+	});
 }
