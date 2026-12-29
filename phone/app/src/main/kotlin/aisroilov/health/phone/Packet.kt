@@ -18,7 +18,7 @@ object ScalePackets {
     val STARTS = PRODUCTS.map { byteArrayOf(0x40, 0, it.toByte(), (it shr 8).toByte()) }
 
     /** Whether to pass it on. The chip has asked the same already, but not every phone's can. */
-    fun count(data: ByteArray): Boolean =
+    fun wants(data: ByteArray): Boolean =
         data.size in 5..27 && STARTS.any { start -> start.indices.all { (data[it].toInt() xor start[it].toInt()) and MASK[it].toInt() == 0 } }
 }
 

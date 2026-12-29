@@ -11,15 +11,15 @@ class PacketsTest {
     private fun bytes(hex: String) = hex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     @Test
-    fun onlyTheScalesPacketsWithContentCount() {
+    fun onlyTheScalesPacketsWithContentAreWanted() {
         for (product in listOf("d930", "d53b", "cf48", "c24f")) {
-            assertTrue(ScalePackets.count(bytes("4859${product}01")))
-            assertFalse("idle", ScalePackets.count(bytes("1058${product}01")))
+            assertTrue(ScalePackets.wants(bytes("4859${product}01")))
+            assertFalse("idle", ScalePackets.wants(bytes("1058${product}01")))
         }
-        assertFalse("another device", ScalePackets.count(bytes("4859010201")))
-        assertFalse("the bytes swapped", ScalePackets.count(bytes("48593bd501")))
-        assertFalse("too short", ScalePackets.count(bytes("4859d53b")))
-        assertFalse(ScalePackets.count(bytes("")))
+        assertFalse("another device", ScalePackets.wants(bytes("4859010201")))
+        assertFalse("the bytes swapped", ScalePackets.wants(bytes("48593bd501")))
+        assertFalse("too short", ScalePackets.wants(bytes("4859d53b")))
+        assertFalse(ScalePackets.wants(bytes("")))
     }
 
     @Test

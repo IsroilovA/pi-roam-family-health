@@ -39,6 +39,8 @@ The app asks for what Android itself has. Some makers stop apps on top of that, 
 The names differ by version; [dontkillmyapp.com](https://dontkillmyapp.com) has more. Don't use **Force stop**: after it
 nothing starts until you open the app.
 
+What waits to be sent is only in memory, so it is lost when the phone restarts.
+
 ## Battery
 
 From Android 13 on it listens a quarter of the time, before that all the time: there the phone is better on a charger. The
@@ -49,9 +51,7 @@ the app wakes the phone for a moment every 5 seconds to ask it.
 
 ## Log
 
-`adb logcat -s ScaleService PacketSender`. It never shows an address, a packet or the secret.
-
-What waits to be sent is only in memory, so it is lost when the phone restarts.
+`adb logcat -s ScaleScanner PacketSender`. It never shows an address, a packet or the secret.
 
 ## Tests
 

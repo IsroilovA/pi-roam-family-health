@@ -41,7 +41,7 @@ class PacketSender(private val context: Context) {
     }
 
     // An alarm, as a handler's time stands still while the phone sleeps
-    private val tryAgain = AlarmManager.OnAlarmListener { post() }
+    private val tryAgain = AlarmManager.OnAlarmListener { postAll() }
 
     init {
         networks.registerDefaultNetworkCallback(networkCallback)
@@ -61,24 +61,23 @@ class PacketSender(private val context: Context) {
     private fun postSoon() {
         if (queue.isEmpty) return
         stayAwake()
-        handler.post(::post)
+        handler.post(::postAll)
     }
 
     /** Longer than any request takes, so it lets go by itself only when something hangs. */
     private fun stayAwake() = awake.acquire(LONGEST_WAIT_MS)
 
-    private fun post() {
+    private fun postAll() {
         alarms.cancel(tryAgain)
-        val answer = if (networks.activeNetwork == null) Status.NO_NETWORK else queue.postAll(::post)
-        when {
-            answer == null || queue.isEmpty -> Status.waitingFor = null
-            else -> {
-                Status.waitingFor = answer
-                if (answer != Status.NO_NETWORK) {
-                    alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + wait, TAG, tryAgain, handler)
-                    wait = (wait * 2).coerceAtMost(LONGEST_WAIT_MS)
-                }
-            }
+        val answer = when {
+            queue.isEmpty -> null
+            networks.activeNetwork == null -> Status.NO_NETWORK
+            else -> queue.postAll(::post)
+        }
+        Status.waitingFor = answer
+        if (answer != null && answer != Status.NO_NETWORK) {
+            alarms.setExact(AlarmManager.ELAPSED_REALTIME_WAKEUP, SystemClock.elapsedRealtime() + wait, TAG, tryAgain, handler)
+            wait = (wait * 2).coerceAtMost(LONGEST_WAIT_MS)
         }
         Status.changed()
         awake.release()
