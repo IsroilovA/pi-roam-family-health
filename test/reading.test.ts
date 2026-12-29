@@ -1,21 +1,11 @@
 // Reading what the scale sends, with real packets wherever there are some.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import type { Packet } from "../scale/packet.ts";
+import { keyProblemOf, type Packet, type ReadPacket } from "../scale/packet.ts";
 import { readPacket } from "../scale/reading/read-packet.ts";
 import { keptPackets } from "../scale/recent-packets.ts";
 import { sealed } from "./made-packets.ts";
-import {
-	ANNES,
-	BAREFOOT,
-	BAREFOOT_SECOND,
-	BENS,
-	heard,
-	IDLE,
-	SOCKS,
-	STEPPED_OFF,
-	type TestScale,
-} from "./real-packets.ts";
+import { ANNES, BAREFOOT, BAREFOOT_SECOND, BENS, heard, SOCKS, STEPPED_OFF, type TestScale } from "./real-packets.ts";
 
 const read = (packet: Packet, { key }: Pick<TestScale, "key">) => readPacket(packet, Buffer.from(key, "hex"));
 
@@ -50,10 +40,6 @@ describe("a packet", () => {
 		assert.equal(read(heard(BENS, STEPPED_OFF), BENS).kind, "steppedOff");
 	});
 
-	it("may say nothing", () => {
-		assert.deepEqual(read(heard({ address: "A4:C1:38:12:34:56" }, IDLE), ANNES), { kind: "idle" });
-	});
-
 	const why = (packet: Packet, scale: Pick<TestScale, "key">) => {
 		const reading = read(packet, scale);
 		return reading.kind === "unreadable" ? reading.why : reading.kind;
@@ -75,8 +61,7 @@ describe("a packet", () => {
 			assert.match(why(heard(ANNES, BAREFOOT.slice(0, bytes * 2)), ANNES), /malformed|notOpened/, `${bytes} bytes`);
 	});
 
-	it("isn't read from another device, or unencrypted", () => {
-		assert.equal(why(heard(ANNES, BAREFOOT.replace("d53b", "9a80")), ANNES), "otherDevice");
+	it("isn't read unencrypted, as anyone could have sent it", () => {
 		assert.equal(why(heard(ANNES, "4059d53b0a166e0901bb52e154ed26f767"), ANNES), "unknownContent");
 	});
 
@@ -98,23 +83,53 @@ describe("a packet", () => {
 });
 
 describe("the packets kept", () => {
-	const barefoot = [heard(ANNES, BAREFOOT, 0), heard(ANNES, BAREFOOT_SECOND, 2000)];
+	const asRead = (packet: Packet, why: "noKey" | "notOpened" = "noKey"): ReadPacket => ({
+		...packet,
+		reading: { kind: "unreadable", why },
+	});
+	const [one, two] = [asRead(heard(ANNES, BAREFOOT, 0)), asRead(heard(ANNES, BAREFOOT_SECOND, 2000))];
 
-	it("are each there once, the latest first, as heard first", () => {
-		const again = barefoot.map((packet) => heard(ANNES, packet.data, 9000));
-		for (const packets of [
-			[...barefoot, ...again],
-			[...again, ...barefoot.toReversed()],
-		])
-			assert.deepEqual(keptPackets(packets), barefoot.toReversed());
+	it("are each there once, the latest first, as heard first and as read last", () => {
+		const again = asRead({ ...one, heardAt: heard(ANNES, "", 9000).heardAt }, "notOpened");
+		assert.deepEqual(keptPackets([one, two, again]), [two, { ...again, heardAt: one.heardAt }]);
 	});
 
-	it("aren't pushed out by what other devices send", () => {
-		const others = Array.from({ length: 200 }, (_, at) =>
-			heard({ address: "A4:C1:38:00:00:01" }, `5859180a${at.toString(16).padStart(2, "0")}00`, 3000 + at),
-		);
-		const kept = keptPackets([...barefoot, ...others]);
+	it("are the latest few", () => {
+		const many = Array.from({ length: 200 }, (_, at) => asRead(heard(ANNES, at.toString(16), at)));
+		const kept = keptPackets(many);
 		assert.ok(kept.length < 100);
-		assert.deepEqual(kept.slice(-2), barefoot.toReversed());
+		assert.deepEqual(kept[0], many.at(-1));
+	});
+});
+
+describe("the key", () => {
+	const CARELESS: TestScale = { ...ANNES, key: "00000000000000000000000000000001" };
+	/** What `sent` says with Anne's key, the latest first. */
+	const problem = (...sent: Packet[]) =>
+		keyProblemOf(sent.toReversed().map((packet) => ({ ...packet, reading: read(packet, ANNES) })));
+	const own = heard(ANNES, BAREFOOT);
+	const neighbors = heard(BENS, SOCKS);
+	const underAnother = heard(ANNES, sealed(CARELESS, 7, Buffer.from("166e0901bb52e154ed26f767", "hex")));
+
+	it("is missing where there is none, and fits where it opens a packet", () => {
+		assert.equal(keyProblemOf([]), null);
+		assert.equal(keyProblemOf([{ ...own, reading: readPacket(own, undefined) }]), "noKey");
+		assert.equal(problem(own), null);
+	});
+
+	it("no longer fits from the first packet of its scale under another", () => {
+		assert.equal(problem(own, own, own, underAnother), "notOpened");
+		assert.equal(problem(own, underAnother, neighbors), "notOpened");
+		assert.equal(problem(underAnother, own), null, "and fits again");
+	});
+
+	it("isn't blamed for a neighbor's scale", () => {
+		assert.equal(problem(own, neighbors), null);
+		assert.equal(problem(neighbors, own), null);
+		assert.equal(problem(neighbors), "notOpened", "heard alone");
+	});
+
+	it("isn't blamed for a packet that says nothing", () => {
+		assert.equal(problem(own, heard(ANNES, "4059d53b0a166e0901bb52e154ed26f767")), null);
 	});
 });

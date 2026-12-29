@@ -1,5 +1,6 @@
 // Numbers and times in the reader's locale, the same way in every language.
 import { type EpochMs, formatNumber, formatTime } from "@earendil-works/pi-roam/v1";
+import { type Span, spanOf } from "../trend/span.ts";
 
 export const tenths = (value: number) => formatNumber(value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const whole = (value: number) => formatNumber(value, { maximumFractionDigits: 0 });
@@ -29,13 +30,8 @@ export const monthName = (index: number) => formatTime(new Date(2024, index, 15)
 const midnight = (at: number) => new Date(at).setHours(0, 0, 0, 0);
 
 /** How long ago a day was, for a sentence: `0 day` is today. */
-export function daysAgo(at: EpochMs, now: EpochMs): "now" | { readonly count: number; readonly unit: SpanUnit } {
+export function daysAgo(at: EpochMs, now: EpochMs): "now" | Span {
 	if (now - at < 5 * 60_000) return "now";
 	const days = Math.max(0, Math.round((midnight(now) - midnight(at)) / 86_400_000));
-	if (days < 14) return { count: days, unit: "day" };
-	if (days < 60) return { count: Math.round(days / 7), unit: "week" };
-	if (days < 730) return { count: Math.round(days / 30.44), unit: "month" };
-	return { count: Math.round(days / 365.25), unit: "year" };
+	return spanOf(days);
 }
-
-export type SpanUnit = "day" | "week" | "month" | "year";

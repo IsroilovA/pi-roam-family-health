@@ -20,8 +20,3 @@ export function useBox(): readonly [RefObject<HTMLDivElement | null>, Size] {
 	}, []);
 	return [ref, size];
 }
-
-export function useWidth(): readonly [RefObject<HTMLDivElement | null>, number] {
-	const [ref, { width }] = useBox();
-	return [ref, width];
-}

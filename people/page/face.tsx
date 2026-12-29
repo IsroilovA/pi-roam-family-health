@@ -3,8 +3,11 @@ import { type ComponentType, type CSSProperties, useMemo } from "react";
 import type { Person } from "../person.ts";
 import styles from "./face.module.css";
 
-/** Sets `--person` for everything below. */
-export const colorOf = (color: number) => ({ "--person": `var(--person-${color})` }) as CSSProperties;
+/** Sets `--person` for everything below. `undefined`: nobody's color. */
+export const colorOf = (color: number | undefined) =>
+	({
+		"--person": color === undefined ? "var(--semantic-color-text-secondary)" : `var(--person-${color})`,
+	}) as CSSProperties;
 
 type Props = { readonly name: string; readonly color: number; readonly size?: "small" | "medium" | "large" };
 
@@ -18,6 +21,12 @@ export const Face = ({ name, color, size = "medium" }: Props) => (
 /** What `colorOf` needs around it. */
 export const { colors } = styles;
 
-/** The face as the icon of a row or a sheet. */
-export const useFace = ({ name, color }: Pick<Person, "name" | "color">): ComponentType =>
-	useMemo(() => () => <Face color={color} name={name} size="small" />, [name, color]);
+/** The face as the icon of a row or a sheet; `undefined` for nobody. */
+export function useFace(person: Pick<Person, "name" | "color"> | undefined): ComponentType | undefined {
+	const { name, color } = person ?? {};
+	return useMemo(
+		() =>
+			name === undefined || color === undefined ? undefined : () => <Face color={color} name={name} size="small" />,
+		[name, color],
+	);
+}

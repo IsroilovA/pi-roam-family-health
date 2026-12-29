@@ -7,6 +7,9 @@ export const DAY_MS = 86_400_000;
 /** A longer gap ends a trend: the line doesn't reach across it, and a change counts from the return. */
 export const GAP_MS = 42 * DAY_MS;
 
+/** What a value is in. */
+export type Unit = "percent" | "kg" | "kcal" | "bpm" | "level" | "index";
+
 export type Point = { readonly at: EpochMs; readonly value: number };
 
 /** How far back a chart and its change look. */

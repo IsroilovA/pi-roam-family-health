@@ -107,9 +107,9 @@ export async function addMade(
 		// Whom the scale took for someone else, and whom it asked about.
 		for (let after: string | undefined; ; ) {
 			const page = await store.weighIns.newest.page({ family }, 500, ctx, after === undefined ? {} : { after });
-			for (const { weighIn, person: was } of page.items) {
-				const person = whose.get(weighIn.at)!;
-				if (person !== was) await store.give({ family, weighIn: weighIn.weighIn, was, person }, ctx);
+			for (const { weighIn, person: was, at } of page.items) {
+				const person = whose.get(at)!;
+				if (person !== was) await store.give({ family, weighIn, was, person }, ctx);
 			}
 			if (page.next === undefined) return people;
 			after = page.next;

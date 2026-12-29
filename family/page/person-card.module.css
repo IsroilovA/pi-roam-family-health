@@ -50,18 +50,8 @@
 }
 
 .weight {
+	--weight-size: 2.75rem;
 	padding-block: 0.875rem 0.25rem;
-	font: 620 2.75rem / 1 var(--semantic-font-family-ui);
-	font-variant-numeric: tabular-nums;
-	letter-spacing: -0.045em;
-	white-space: nowrap;
-}
-
-.weight small {
-	margin-inline-start: 0.3em;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-ui-secondary);
-	letter-spacing: 0;
 }
 
 .said {

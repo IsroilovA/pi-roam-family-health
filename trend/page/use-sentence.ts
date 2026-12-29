@@ -1,8 +1,8 @@
 // A trend's sentence in the reader's words.
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
-import type { Unit } from "../../body/values.ts";
 import { messages } from "../../messages.ts";
 import type { Said } from "../sentence.ts";
+import type { Unit } from "../trend.ts";
 
 /** `unit`: what the value is in, which a change is said in too. */
 export function useSentence(): (said: Said, unit: Unit) => string {

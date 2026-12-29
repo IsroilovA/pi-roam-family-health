@@ -5,7 +5,10 @@
 	--pad-block: 0.75rem;
 	--ink: var(--semantic-color-text-primary);
 	--soft: color-mix(in oklab, var(--person) 60%, var(--semantic-color-text-primary));
-	--stroke: var(--person);
+	--trend: var(--person);
+	--trend-width: 4px;
+	--weight-unit-color: var(--soft);
+	--weight-unit-font: var(--semantic-typography-heading-app-3);
 	position: relative;
 	isolation: isolate;
 	display: flex;
@@ -29,7 +32,7 @@
 	--solid: light-dark(var(--person), oklch(from var(--person) 0.4 c h));
 	--ink: light-dark(var(--semantic-color-background-canvas), var(--semantic-color-text-primary));
 	--soft: color-mix(in oklab, var(--ink) 80%, var(--person));
-	--stroke: var(--ink);
+	--trend: var(--ink);
 }
 
 /* The color comes out of the number. */
@@ -67,13 +70,13 @@
 	flex-direction: column;
 	gap: 1.25rem;
 	min-block-size: min(27rem, 62svh);
-	padding-block-end: 0;
 	/* The picture behind it is what is touched. */
 	pointer-events: none;
 }
 
 .words {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: 0.25rem;
 	padding-block-start: clamp(0.25rem, 3svh, 2rem);
 }
@@ -89,22 +92,13 @@
 }
 
 .words .weight {
-	margin-inline-start: -0.05em;
-	font: 620 clamp(6.5rem, 37cqi, 15rem) / 0.86 var(--semantic-font-family-ui);
-	font-variant-numeric: tabular-nums;
-	letter-spacing: -0.055em;
-	white-space: nowrap;
+	--weight-size: clamp(6.5rem, 37cqi, 15rem);
+	margin-block-start: calc(var(--weight-size) * -0.07);
+	margin-inline-start: calc(var(--weight-size) * -0.05);
 }
 
 .words .weight[data-long] {
-	font-size: clamp(5.5rem, 29cqi, 14rem);
-}
-
-.weight small {
-	margin-inline-start: 0.35em;
-	color: var(--soft);
-	font: var(--semantic-typography-heading-app-3);
-	letter-spacing: 0;
+	--weight-size: clamp(5.5rem, 29cqi, 14rem);
 }
 
 .said {
@@ -141,7 +135,7 @@
 	display: grid;
 	grid-template-columns: repeat(3, auto);
 	justify-content: space-between;
-	gap: 1rem;
+	gap: 0.75rem;
 	max-inline-size: 32rem;
 	margin: auto 0 0;
 	padding-block: 5rem 0.5rem;
@@ -168,6 +162,8 @@
 .values dd {
 	margin: 0;
 	font: var(--semantic-typography-heading-app-3);
+	font-size: min(1.5rem, 6cqi);
+	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 }
 
@@ -198,51 +194,18 @@
 	display: block;
 }
 
-/* Fades down to nothing. */
-.fade {
-	stop-color: var(--stroke);
-}
-
-.line,
-.gap {
-	fill: none;
-	stroke: var(--stroke);
-	stroke-width: 4;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
-.gap {
-	stroke-width: 2.5;
-	stroke-dasharray: 1 8;
-	opacity: 0.6;
-}
-
-.dots {
-	fill: none;
-	stroke: var(--stroke);
-	stroke-width: 5;
-	stroke-linecap: round;
-	opacity: 0.25;
-}
-
-.dots[data-many] {
-	stroke-width: 3.5;
-	opacity: 0.16;
-}
-
 .reader {
-	stroke: var(--stroke);
+	stroke: var(--trend);
 	opacity: 0.5;
 }
 
 .mark {
-	fill: var(--stroke);
+	fill: var(--trend);
 }
 
 .ring {
 	fill: none;
-	stroke: var(--stroke);
+	stroke: var(--trend);
 	stroke-width: 2;
 	opacity: 0;
 	transform-box: fill-box;
@@ -262,28 +225,8 @@
 	}
 }
 
-/* It draws itself to today. */
-[data-draws] .line {
-	stroke-dasharray: 1;
-	animation: draw 1.2s cubic-bezier(0.5, 0, 0.2, 1);
-}
-
-[data-draws] :is(.area, .dots, .gap) {
-	animation: appear 0.8s ease-out 0.6s backwards;
-}
-
 [data-draws] .end {
 	animation: appear 0.25s ease-out 1s backwards;
-}
-
-@keyframes draw {
-	from {
-		stroke-dashoffset: 1;
-	}
-
-	to {
-		stroke-dashoffset: 0;
-	}
 }
 
 @keyframes appear {
@@ -301,7 +244,7 @@
 
 	.words .weight,
 	.words .weight[data-long] {
-		font-size: 11.5rem;
+		--weight-size: 11.5rem;
 	}
 
 	.values {
@@ -314,7 +257,7 @@
 	.hero[data-live]::before,
 	.hero .values > div,
 	.hero .ring,
-	.hero [data-draws] :is(.line, .area, .dots, .gap, .end) {
+	.hero [data-draws] .end {
 		animation: none;
 	}
 }

@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { epochOf } from "@earendil-works/pi-roam/v1";
-import { type Said, sentenceOf, spanOf } from "../trend/sentence.ts";
+import { type Said, sentenceOf } from "../trend/sentence.ts";
+import { spanOf } from "../trend/span.ts";
 import { DAY_MS, firstRange, type Point, type Range, stretchesOf, trendAt } from "../trend/trend.ts";
 
 const NOW = epochOf(Date.UTC(2026, 5, 15, 12));
@@ -104,7 +105,7 @@ describe("the sentence", () => {
 
 	it("says a time in the unit that fits it", () => {
 		const said = [1, 13, 14, 59, 60, 700, 1826].map((days) => {
-			const span = spanOf(days * DAY_MS);
+			const span = spanOf(days);
 			return `${span.count} ${span.unit}`;
 		});
 		assert.deepEqual(said, ["1 day", "13 day", "2 week", "8 week", "2 month", "23 month", "5 year"]);

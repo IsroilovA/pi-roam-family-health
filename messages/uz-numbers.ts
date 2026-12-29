@@ -2,6 +2,8 @@
 import type { EpochMs } from "@earendil-works/pi-roam/v1";
 
 const MONTHS = "yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr".split(" ");
+/** Not the first three letters: iyun and iyul would be the same. */
+const SHORT_MONTHS = "yan fev mar apr may iyn iyl avg sen okt noy dek".split(" ");
 const WEEKDAYS = ["yak", "dush", "sesh", "chor", "pay", "jum", "shan"];
 
 /** As in Russian, which browsers know: a comma, and spaces between thousands. */
@@ -14,7 +16,7 @@ export const whole = formatted({ maximumFractionDigits: 0 });
 export const plain = formatted({});
 
 const two = (value: number) => String(value).padStart(2, "0");
-export const monthName = (index: number) => (MONTHS[index] ?? "").slice(0, 3);
+export const monthName = (index: number) => SHORT_MONTHS[index] ?? "";
 export const month = (at: EpochMs) => monthName(new Date(at).getMonth());
 export const year = (at: EpochMs) => String(new Date(at).getFullYear());
 export const day = (at: EpochMs) => {
@@ -31,5 +33,6 @@ export const toTheSecond = (at: EpochMs) => `${day(at)}, ${time(at)}:${two(new D
 /** `2026-01-15` as a day people read. */
 export const date = (isoDay: string) => {
 	const [y, m, d] = isoDay.split("-").map(Number);
-	return `${y}-yil ${d}-${MONTHS[(m ?? 1) - 1]}`;
+	// With hyphens that don't break a line.
+	return `${y}\u2011yil ${d}\u2011${MONTHS[(m ?? 1) - 1]}`;
 };

@@ -1,43 +1,30 @@
-// Each scale's last packets, in memory only and unread: what they say is worked out from them, so a corrected key
-// also reads the ones that came before.
-import {
-	arr,
-	EpochMs,
-	epochNow,
-	type FacetHost,
-	keyed,
-	method,
-	nul,
-	obj,
-	type PiRoamPrincipal,
-	union,
-} from "@earendil-works/pi-roam/v1";
+// The last packets of each family's board and what they say, in memory only: they show an Admin whether the scale is heard
+// and the key fits.
+import { arr, type FacetHost, keyed, method, obj, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
 import { FamilyId } from "../family/family.ts";
 import { healthPlugin } from "../plugin.ts";
-import { Packet } from "./packet.ts";
-import { mayMeasure } from "./reading/read-packet.ts";
+import { ReadPacket } from "./packet.ts";
 
-/** How many are kept that may hold a measurement, and how many others. Apart, as a home's other devices send far more. */
-const MEASURING_MAX = 40;
-const OTHERS_MAX = 20;
+const MOST = 40;
 
-const Recent = obj({ boardHeardAt: union([EpochMs, nul()]), packets: arr(Packet) });
+/** The latest first. */
+const Recent = obj({ packets: arr(ReadPacket) });
 
 const InMemory = healthPlugin.document("recent-packets", {
 	schema: Recent,
 	version: 1,
 	keyed: true,
-	initial: () => ({ boardHeardAt: null, packets: [] }),
+	initial: () => ({ packets: [] }),
 });
 
 export const RecentPackets = healthPlugin.local("recent-packets", {
 	version: 1,
 	params: {},
 	members: {
-		/** By scale. Its packets the latest first. */
+		/** By family. */
 		recent: keyed(Recent),
-		/** The scale's board has sent `packets`, which may be none. */
-		add: method(obj({ family: FamilyId, packets: arr(Packet) })),
+		/** Adds those that are new. One that is there already is taken as it is read now. */
+		add: method(obj({ family: FamilyId, packets: arr(ReadPacket) })),
 		remove: method(obj({ family: FamilyId })),
 	},
 });
@@ -51,7 +38,6 @@ export function serveRecentPackets(host: FacetHost<PiRoamPrincipal>): void {
 				await recent.change(
 					family,
 					(draft) => {
-						draft.boardHeardAt = epochNow();
 						draft.packets = keptPackets([...draft.packets, ...packets]);
 					},
 					ctx,
@@ -66,19 +52,14 @@ export function serveRecentPackets(host: FacetHost<PiRoamPrincipal>): void {
 	});
 }
 
-/** The latest of `packets`, each once, the latest first. The same whatever order they came in. */
-export function keptPackets(packets: readonly Packet[]): Packet[] {
-	const once = new Map<string, Packet>();
+/** The latest of `packets`, each once, the latest first. Of one that is there twice, the later reading counts. */
+export function keptPackets(packets: readonly ReadPacket[]): ReadPacket[] {
+	const once = new Map<string, ReadPacket>();
 	for (const packet of packets) {
-		const name = JSON.stringify([packet.address, packet.data]);
-		const before = once.get(name);
+		const name = `${packet.address} ${packet.data}`;
 		// Sent once more, or heard once more: it was heard when it was heard first.
-		if (before === undefined || packet.heardAt < before.heardAt) once.set(name, packet);
+		const heardAt = Math.min(packet.heardAt, once.get(name)?.heardAt ?? packet.heardAt) as ReadPacket["heardAt"];
+		once.set(name, { ...packet, heardAt });
 	}
-	const latestFirst = [...once.values()].sort((a, b) => b.heardAt - a.heardAt || (a.data < b.data ? -1 : 1));
-	const kept = new Set([
-		...latestFirst.filter(mayMeasure).slice(0, MEASURING_MAX),
-		...latestFirst.filter((packet) => !mayMeasure(packet)).slice(0, OTHERS_MAX),
-	]);
-	return latestFirst.filter((packet) => kept.has(packet));
+	return [...once.values()].sort((a, b) => b.heardAt - a.heardAt).slice(0, MOST);
 }

@@ -1,6 +1,9 @@
-/* A weigh-in that has just come in and is nobody's yet, and the banner of somebody else's. Both float over the page. */
+/* A weigh-in that has just come in and is nobody's yet, and the banner of somebody else's. */
 
 .card {
+	--weight-size: 3.25rem;
+	--weight-unit-color: var(--semantic-color-text-secondary);
+	--weight-unit-font: var(--semantic-typography-heading-app-6);
 	display: grid;
 	gap: 0.75rem;
 	padding: 1.25rem;
@@ -29,19 +32,6 @@
 	color: inherit;
 	text-align: start;
 	cursor: pointer;
-}
-
-.weight {
-	font: 620 3.25rem / 1 var(--semantic-font-family-ui);
-	font-variant-numeric: tabular-nums;
-	letter-spacing: -0.045em;
-}
-
-.weight small {
-	margin-inline-start: 0.3em;
-	color: var(--semantic-color-text-secondary);
-	font: var(--semantic-typography-heading-app-6);
-	letter-spacing: 0;
 }
 
 .when,
@@ -96,7 +86,7 @@
 	min-block-size: 2.75rem;
 	padding: 0.375rem 0.75rem 0.375rem 1rem;
 	border: 0;
-	border-radius: 999px;
+	border-radius: 1.375rem;
 	background: var(--semantic-color-background-canvas);
 	color: var(--semantic-color-text-primary);
 	font: var(--semantic-typography-ui-secondary);
@@ -124,11 +114,15 @@
 	animation: arrive 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Whole, however long the name is. */
+.banner > span:last-of-type {
+	flex: 1 0 auto;
+}
+
 .banner b {
 	min-inline-size: 0;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
 }
 
 @keyframes arrive {

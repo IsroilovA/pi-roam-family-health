@@ -7,7 +7,6 @@ import {
 	CheckIcon,
 	ConfirmPopover,
 	ErrorLine,
-	type Held,
 	InputRow,
 	RowList,
 	RowNote,
@@ -31,7 +30,7 @@ type SetUp = Access<typeof FamilyKind.contract, "setUp">;
 export function ScaleSettings({ workspace, thing, held, readOnly }: ThingSettingsProps<typeof FamilyKind>) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
-	const setUp = readOnly ? undefined : (held as Held<typeof FamilyKind.contract>).can.setUp;
+	const setUp = readOnly ? undefined : held.can.setUp;
 	if (setUp === undefined) return <RowNote>{t("settingsForAdmins")}</RowNote>;
 	return <Steps onOpen={() => links.open({ kind: "thing", workspace, thing })} setUp={setUp} />;
 }
@@ -41,19 +40,24 @@ function Steps({ setUp, onOpen }: { readonly setUp: SetUp; readonly onOpen: () =
 	const hasKey = useWatch(setUp.hasKey);
 	const hasSecret = useWatch(setUp.hasBoardSecret);
 	const problem = useWatch(setUp.keyProblem);
-	const heard = useWatch(setUp.heard);
-	const boardHeardAt = heard?.boardHeardAt ?? null;
-	const isReady = hasKey === true && hasSecret === true;
+	const packets = useWatch(setUp.packets) ?? [];
+	const heardAt = packets[0]?.heardAt;
+	const isHeard = heardAt !== undefined;
+	const keyFits = hasKey === true && !problem;
 	return (
 		<div className={styles.setup} data-health-settings="">
 			<ol className={styles.steps}>
-				<Step isDone={isReady && boardHeardAt !== null} number={1} title={t("boardStep")}>
-					{boardHeardAt === null ? <p>{t("boardText")}</p> : null}
-					<Link href={BOARD_GUIDE} rel="noopener" target="_blank">
-						{t("boardLink")}
-					</Link>
+				<Step isDone={isHeard} number={1} title={t("boardStep")}>
+					{isHeard ? null : (
+						<>
+							<p>{t("boardText")}</p>
+							<Link href={BOARD_GUIDE} rel="noopener" target="_blank">
+								{t("boardLink")}
+							</Link>
+						</>
+					)}
 				</Step>
-				<Step isDone={hasKey === true && !problem} number={2} title={t("keyStep")}>
+				<Step isDone={keyFits} number={2} title={t("keyStep")}>
 					{hasKey === true ? null : (
 						<>
 							<p>{t("keyText")}</p>
@@ -72,8 +76,8 @@ function Steps({ setUp, onOpen }: { readonly setUp: SetUp; readonly onOpen: () =
 				<Step isDone={hasSecret === true} number={3} title={t("secretStep")}>
 					<BoardSecret isMade={hasSecret === true} setUp={setUp} />
 				</Step>
-				<Step isDone={boardHeardAt !== null} number={4} title={t("heardStep")}>
-					{boardHeardAt === null ? (
+				<Step isDone={isHeard} number={4} title={t("heardStep")}>
+					{heardAt === undefined ? (
 						<>
 							<p>{t("heardText")}</p>
 							<p className={styles.waiting} data-health-waiting="">
@@ -81,12 +85,12 @@ function Steps({ setUp, onOpen }: { readonly setUp: SetUp; readonly onOpen: () =
 							</p>
 						</>
 					) : (
-						<p>{t("heardLast", boardHeardAt)}</p>
+						<p>{t("heardLast", heardAt)}</p>
 					)}
-					{heard === null || heard === undefined ? null : <PacketList packets={heard.packets} />}
+					{isHeard ? <PacketList packets={packets} /> : null}
 				</Step>
 			</ol>
-			{isReady ? (
+			{keyFits && hasSecret === true && isHeard ? (
 				<div className={styles.ready} data-health-ready="">
 					<b>{t("ready")}</b>
 					<Button data-health-to-family="" onClick={onOpen}>
@@ -141,7 +145,9 @@ function Key({ setUp, hasKey }: { readonly setUp: SetUp; readonly hasKey: boolea
 			</RowList>
 			<ErrorLine text={action.error} />
 			{key === "" ? (
-				<p>{t("keyHidden")}</p>
+				hasKey ? null : (
+					<p>{t("keyHidden")}</p>
+				)
 			) : (
 				<Button data-health-save-key="" pending={action.pending} type="submit">
 					{t(hasKey ? "replaceKey" : "save")}
@@ -159,7 +165,7 @@ function BoardSecret({ setUp, isMade }: { readonly setUp: SetUp; readonly isMade
 	const make = async (ctx: Context) => setSecret(await setUp.makeBoardSecret({}, ctx));
 	return (
 		<>
-			<p>{t("secretText")}</p>
+			{isMade && secret === undefined ? null : <p>{t("secretText")}</p>}
 			{secret === undefined ? null : (
 				<div className={styles.secret} data-health-secret="">
 					<p>{t("secretOnce")}</p>

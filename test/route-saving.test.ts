@@ -60,7 +60,7 @@ const BOTH = { packets: [packet(BAREFOOT, ANNES, 1000), packet(BAREFOOT_SECOND)]
 const saved = () =>
 	s.t.host.root(async (ctx) => {
 		const { items } = await (await ctx.get(FamilyStore, {})).weighIns.newest.page({ family }, 10, ctx);
-		return items.map(({ weighIn: { weight, z250 } }) => [weight, z250]);
+		return items.map(({ weight, z250 }) => [weight, z250]);
 	}, context);
 
 it("answers only once the weigh-in is saved", async () => {

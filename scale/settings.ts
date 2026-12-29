@@ -1,4 +1,4 @@
-// What is saved of each scale: its settings. The key is in Pi's Secrets; here is only where.
+// What is saved of a family's scale: its settings. The key is in Pi's Secrets; here is only where.
 import { type FacetHost, keyed, method, nul, obj, type PiRoamPrincipal, str, union } from "@earendil-works/pi-roam/v1";
 import { FamilyId } from "../family/family.ts";
 import { healthPlugin } from "../plugin.ts";
@@ -25,13 +25,13 @@ export const ScaleSettings = healthPlugin.local("settings", {
 	version: 1,
 	params: {},
 	members: {
-		/** By scale. */
+		/** By family. */
 		settings: keyed(Settings),
 		/** Answers the token it replaces, or `""`. */
 		setKeyToken: method(obj({ family: FamilyId, token: str() }), str()),
 		setBoardSecret: method(obj({ family: FamilyId, secret: str() })),
-		/** The scale whose board has `secret`. */
-		scaleOf: method(obj({ secret: str() }), union([FamilyId, nul()])),
+		/** The family whose board has `secret`. */
+		familyOf: method(obj({ secret: str() }), union([FamilyId, nul()])),
 		remove: method(obj({ family: FamilyId })),
 	},
 });
@@ -61,12 +61,12 @@ export function serveScaleSettings(host: FacetHost<PiRoamPrincipal>): void {
 				);
 				return null;
 			},
-			scaleOf: async ({ secret }, ctx) => {
+			familyOf: async ({ secret }, ctx) => {
 				const hash = hashOf(secret);
-				// A Pi has a few scales. Looking at each keeps every comparison's time the same.
+				// A Pi has few families.
 				for await (const family of settings.keys(ctx)) {
 					const saved = await settings.get(family, ctx);
-					// Cast: every write is keyed by a scale's id.
+					// Cast: every write is keyed by a family's id.
 					if (saved !== undefined && isSameHash(saved.boardSecretHash, hash)) return family as FamilyId;
 				}
 				return null;

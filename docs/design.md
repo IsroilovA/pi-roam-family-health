@@ -23,15 +23,16 @@ The same page for everyone, on Me and from Family. From Family it has a back arr
 or hint.
 
 1. **The hero** fills the top: the person's color, the last weight, when, the sentence, and the trend's line across the whole
-   width as part of the picture, without axes. Touching it, or the arrow keys, reads one weigh-in.
+   width as part of the picture, without axes. The mouse, the arrow keys or a finger moving sideways read one weigh-in off
+   it; scrolling reads nothing.
    - *Calm* most of the time: a tint of the color. A weigh-in of weeks ago says so.
    - *Alive* for ten minutes after they step on: the full color. The number counts up from the weight before, the line draws
      itself to today, then fat, muscle and water appear. The weight is readable from the first moment, and with reduced
      motion nothing moves.
 2. **One range for the whole page:** month, three months, year, all.
-3. **What the body is made of,** as one bar of muscle, fat and bone.
-4. **The values,** four and the rest folded. Each has a small trend and opens on its chart.
-5. **The weigh-ins** in the range, the latest first.
+3. **The body values:** one bar of muscle, fat and bone, then four values and the rest folded. Each has a small trend and
+   opens on its chart.
+4. **The weigh-ins** in the range, the latest first.
 
 The pencil changes their details and their Pi account, and removes them.
 
@@ -43,16 +44,16 @@ A card for each person: color, face, name, weight, small trend, sentence. The re
 to Me. The last card has a dashed outline and a round +: "Add someone".
 
 **Adding someone** starts with the faces of those who may open the family and aren't added yet, "Someone without an account"
-last. Then their name if they have no account, sex, birth date and height, picked by turning, in their color. It ends on
-their new page.
+last; with nobody left to choose it starts one step further. Then their name if they have no account, sex, birth date and
+height, picked by turning, in their color. It ends on their new page.
 
 ## People and Pi accounts
 
 - A person is connected to a Pi account or is just a name, such as a child.
 - The connection can be made, changed and undone at any time, behind the pencil: "None", or any account that may open the
   family. The history and the details stay, and Me follows at once.
-- One account is at most one person of a family. Choosing one that another person here has asks first, "This account is
-  connected to Leo. Move it to Alisher?", and then moves it at once. Two who change it at once don't undo each other: the
+- One account is at most one person of a family. Choosing one that another person here has asks first, "Move the account to
+  Alisher? It's Leo's now.", and then moves it at once. Two who change it at once don't undo each other: the
   second is told and asked anew.
 - A connected person's name is their account's and isn't copied. The name they had here is kept for the day the account is
   gone from Pi, or disconnected. Pi has no pictures of people, so a face is an initial in the person's color.
@@ -60,22 +61,24 @@ their new page.
 
 ## A weigh-in arrives
 
-- **It belongs** to the one person who last weighed within 3 kg. The only person there is gets their first one. Else it asks.
-- **"Whose is it?"** is asked of those it could be: whoever last weighed within 3 kg, and whoever has no weigh-in yet. It is
-  a card above the hero on their Me: "It's me", "It's Leo" for the others likely, "Someone else". Nobody else's Me shows it.
-  Family shows it to everyone, with a dot on the tab.
+- **It could be** whoever last weighed within 3 kg, and whoever has no weigh-in yet, as they could be anyone.
+- **It is given by itself** if that is one person who has weighed before, or the only person the family has. Else it asks: the
+  first of someone new could be a guest's.
+- **"Whose is it?"** is asked of those it could be. It is a card above the hero on their Me: "It's me", "It's Leo" for the
+  others likely, "Someone else". Nobody else's Me shows it. Family shows it to everyone, with a dot on the tab.
 - **"Someone else"** opens everyone, nearest weight first, then "Someone new", and Delete last and quiet, asking once. The
-  same picker opens from the name in a weigh-in's window.
+  same picker opens from the name in a weigh-in's window. What is opened stays, with what was entered, whatever comes in
+  meanwhile.
 - **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
   it. One card at a time, the newest first, with how many follow. After ten minutes it is one slim line that opens on a press.
-- **Someone else steps on** while the reader is on Me: a small banner.
+- **Someone else steps on** while the reader is on Me: a small banner under the sentence, so the number stays where it is.
 
-**A weigh-in's window:** face and color, weight and date. The name changes whose it is. Then the bar, the values in two
-columns, and Delete last and quiet. The weight can't be changed: a wrong one is deleted.
+**A weigh-in's window:** face and color, weight and date. The name changes whose it is. Then the bar, the values it doesn't
+have in two columns, and Delete last and quiet. The weight can't be changed: a wrong one is deleted.
 
 **A guest's:** pressing the card opens the same window, with weight, pulse and time. "See body values" asks sex, age and
-height and shows them right there; none of that is saved. Then Delete, or "Keep as someone new", which takes over what was
-entered.
+height and shows them right there, in no one's color; none of that is saved. Then Delete, or "Keep as someone new", which
+takes over what was entered.
 
 ## The trend
 
@@ -108,25 +111,28 @@ entered.
 
 ## Who may do what
 
-| Role | May |
-| --- | --- |
-| Viewer | See everyone |
-| Participant | Also say whose a weigh-in is, delete one, and manage people and their accounts |
-| Admin | Also set up the key and the board, and see the packets |
+A Viewer sees everyone. A Participant also corrects weigh-ins and people. An Admin also sets up the scale. The ticks in
+`family/family.ts` say it exactly.
 
 The server gives the key's and the board's state and the packets to nobody but Admins. Whoever else opens a family without a
-scale reads that an Admin has to finish it.
+scale reads that an Admin can set it up.
 
 ## Setting it up
 
 A family whose scale isn't set up leads its Admin to the settings, which go step by step: what the board is, where the key comes
-from, the secret and where to put it, whether the board has been heard, and back to the family to add everyone. The app has
-no other way to the settings: Pi's sidebar has them.
+from, the secret and where to put it, and whether the board is heard. A step that is done says no more what to do. The scale
+is ready once it was heard and the key fits; from there it goes back to the family. The app has no other way to the settings:
+Pi's sidebar has them.
+
+A key stops fitting when the scale is added to Mi Home anew. Its Admins are told at the first packet it doesn't open. A scale
+next door is no reason to warn while the key opens the latest packet of one's own.
 
 ## What is saved
 
 What was measured (time, weight, pulse, both impedances, whose) and who people are. Body values, trends, sentences and who
 is asked are worked out when read, with the age on that day. A corrected height corrects the past.
+
+A weigh-in that came before the key was right isn't saved later: it might be one that was deleted.
 
 ## Not now
 

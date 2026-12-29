@@ -27,7 +27,7 @@ export type Account = Static<typeof Account>;
 /** `null`: none, such as a child's. */
 export const AccountOrNone = union([AccountId, nul()]);
 
-export const Sex = oneOf("female", "male");
+const Sex = oneOf("female", "male");
 export type Sex = Static<typeof Sex>;
 
 /** Heights the formulas are asked for, in cm. */
@@ -44,11 +44,12 @@ const DETAILS = {
 export const Details = obj(DETAILS);
 export type Details = Static<typeof Details>;
 
-export const NewPerson = obj({
+export const NEW_PERSON = {
 	/** An account, or just a name. */
 	who: union([obj({ kind: lit("account"), account: AccountId }), obj({ kind: lit("name"), name: PersonName })]),
 	...DETAILS,
-});
+};
+const NewPerson = obj(NEW_PERSON);
 export type NewPerson = Static<typeof NewPerson>;
 
 /** What of a person changes; the rest stays as it is. */
@@ -92,6 +93,20 @@ export function freeColor(taken: readonly number[]): number {
 	return Array.from({ length: COLORS }, (_, i) => i + 1).reduce((best, one) =>
 		count(one) < count(best) ? one : best,
 	);
+}
+
+/** A day as it is saved: `1986-04-12`. The 31st of a shorter month is its last. */
+export function isoDay(year: number, month: number, day: number): string {
+	const two = (number: number) => String(number).padStart(2, "0");
+	return `${year}-${two(month)}-${two(Math.min(day, daysIn(year, month)))}`;
+}
+
+export const daysIn = (year: number, month: number) => new Date(year, month, 0).getDate();
+
+/** A birth date that makes someone `age` on the day of `at`: near enough to start from. */
+export function bornOnAt(age: number, at: number): string {
+	const day = new Date(at);
+	return isoDay(day.getFullYear() - age, day.getMonth() + 1, day.getDate());
 }
 
 /** How old someone born on `bornOn` is on the day of `at`, in whole years, where the reader is. */

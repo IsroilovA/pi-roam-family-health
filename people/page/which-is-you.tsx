@@ -7,7 +7,7 @@ import type { PersonId } from "../person.ts";
 import { AddPerson } from "./add-person.tsx";
 import { colorOf, colors, Face } from "./face.tsx";
 import type { Correct, Family } from "./family.ts";
-import styles from "./people.module.css";
+import styles from "./which-is-you.module.css";
 
 type Props = {
 	readonly correct: Correct;
@@ -28,7 +28,7 @@ export function WhichIsYou({ correct, family, onNotHere }: Props) {
 	return (
 		<div className={`${colors} ${styles.which}`} data-health-which="">
 			<h1>{t(free.length === 0 ? "startWithYou" : "whichIsYou")}</h1>
-			<p>{t(free.length === 0 ? "startWithYouText" : "whichIsYouText")}</p>
+			{free.length === 0 ? <p>{t("startWithYouText")}</p> : null}
 			{free.length === 0 ? null : (
 				<div className={styles.choices}>
 					{free.map(({ person, name, color }) => (
@@ -60,7 +60,7 @@ export function WhichIsYou({ correct, family, onNotHere }: Props) {
 					account={family.account}
 					correct={correct}
 					family={family}
-					onAdded={() => undefined}
+					onAdd={correct.addPerson}
 					onClose={() => setAdding(false)}
 				/>
 			) : null}

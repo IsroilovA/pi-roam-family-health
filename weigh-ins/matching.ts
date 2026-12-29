@@ -10,22 +10,19 @@ export type Known = {
 	readonly last: number | undefined;
 };
 
-const isNear = (weight: number, { last }: Known) => last !== undefined && Math.abs(last - weight) <= NEAR;
-
-/**
- * Who `weight` is given to by itself, worked out once, as it comes: the one person who last weighed about as much, or the
- * only one there is, for their first. `undefined`: people say.
- */
-export function matched(family: readonly Known[], weight: number): PersonId | undefined {
-	const near = family.filter((one) => isNear(weight, one));
-	if (near.length === 1) return near[0]!.person;
-	const [only, ...others] = family;
-	return only !== undefined && others.length === 0 && only.last === undefined ? only.person : undefined;
-}
-
 /** Those of `family` it could be, who are asked: whoever last weighed about as much, and whoever never did. */
 export const possible = <K extends Known>(family: readonly K[], weight: number): K[] =>
-	family.filter((one) => one.last === undefined || isNear(weight, one));
+	family.filter(({ last }) => last === undefined || Math.abs(last - weight) <= NEAR);
+
+/**
+ * Who `weight` is given to by itself, worked out once, as it comes: the only one it could be. Where they were never weighed
+ * it could be a guest too, unless nobody else is here. `undefined`: people say.
+ */
+export function matched(family: readonly Known[], weight: number): PersonId | undefined {
+	const [one, ...others] = possible(family, weight);
+	if (one === undefined || others.length > 0) return undefined;
+	return one.last !== undefined || family.length === 1 ? one.person : undefined;
+}
 
 /** `family` by how close they last weighed to `weight`; those never weighed last. */
 export function nearestFirst<K extends Known>(family: readonly K[], weight: number): K[] {

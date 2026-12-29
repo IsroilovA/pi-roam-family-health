@@ -21,8 +21,8 @@
 	inline-size: 2.5rem;
 	block-size: 2.5rem;
 	border-radius: 50%;
-	background: var(--person);
-	color: var(--semantic-color-background-canvas);
+	background: var(--face, var(--person));
+	color: var(--face-ink, var(--semantic-color-background-canvas));
 	font: var(--semantic-typography-heading-app-6);
 	line-height: 1;
 }
@@ -32,7 +32,6 @@
 	block-size: 1.75rem;
 	/* Over the square a row's sheet draws behind its icon. */
 	margin: -0.25rem;
-	outline: 0.25rem solid var(--semantic-color-background-surface-raised, transparent);
 	font: var(--semantic-typography-ui-label);
 	line-height: 1;
 }

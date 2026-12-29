@@ -1,7 +1,17 @@
 # What the board sends
 
-The contract between the board and the plugin. Change it here first. The board passes on what it hears and understands
-none of it; the plugin does the rest.
+The contract between the board and the plugin. Change it here first. The board passes on what an S400 measured and
+understands none of it; the plugin does the rest.
+
+## What it passes on
+
+Advertisements with service data for UUID `fe95`, Xiaomi's, of
+
+- **an S400:** the product number in bytes 2 and 3, the low one first, is `30d9`, `3bd5`, `48cf` or `4fc2`. The scale has
+  one for each country it is sold in, so one more is added on the board;
+- **with content:** bit `0x0040` of bytes 0 and 1. Without it the scale only says that it is there.
+
+Each once, though the scale repeats it many times. The plugin checks none of this again.
 
 ## The request
 
@@ -31,4 +41,5 @@ At most 32 packets in a request, the oldest first.
 
 A `401` isn't final: a hub in front of the Pi gives it too while the plugin is off or updating.
 
-Sending a packet twice does no harm: the plugin knows it by `address` and `data`.
+Sending a packet twice does no harm: the plugin knows a weigh-in by the scale's own time in it, and saves it once. Only one
+that was deleted meanwhile would be there again.

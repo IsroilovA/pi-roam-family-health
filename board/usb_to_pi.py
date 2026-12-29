@@ -1,5 +1,5 @@
-"""Does the board's posting for it, for development: reads what the board prints over USB and posts the packets to a Pi,
-by docs/board-packets.md. So a Pi that only answers on this computer gets them too.
+"""Does the board's posting for it, for development: reads what the board prints over USB and posts each packet once to a
+Pi, by docs/board-packets.md. So a Pi that only answers on this computer gets them too.
 
     .venv/bin/python usb_to_pi.py http://localhost:3141
 
@@ -7,14 +7,10 @@ The secret comes from the environment (BOARD_SECRET) or else from secrets.yaml.
 """
 
 import argparse
-from collections import deque
-from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
 import re
-import threading
-import time
 from urllib import error, request
 
 import serial
@@ -22,31 +18,7 @@ from serial.tools import list_ports
 import yaml
 
 PACKETS_PATH = "/x/aisroilov.health/packets"
-MAX_PACKETS = 32
-CAPACITY = 64
-TIMEOUT = 10
-LONGEST_WAIT = 60
-
 HEARD = re.compile(r"Heard ((?:[0-9A-F]{2}:){5}[0-9A-F]{2}) ([0-9a-f]+) (-?\d+) dBm")
-
-
-@dataclass(frozen=True)
-class Packet:
-    address: str
-    data: str
-    rssi: int
-    heard_at: float
-
-    def to_json(self) -> dict:
-        age = round((time.monotonic() - self.heard_at) * 1000)
-        return {"address": self.address, "data": self.data, "rssi": self.rssi, "age": age}
-
-
-def read_packet(line: str) -> Packet | None:
-    if not (heard := HEARD.search(line)):
-        return None
-    address, data, rssi = heard.groups()
-    return Packet(address, data, int(rssi), time.monotonic())
 
 
 class NoRedirect(request.HTTPRedirectHandler):
@@ -56,37 +28,17 @@ class NoRedirect(request.HTTPRedirectHandler):
         return None
 
 
-def post(url: str, secret: str, packets: list[Packet]) -> int:
-    """The answer's status, or 0 when there was none."""
-    body = json.dumps({"packets": [packet.to_json() for packet in packets]}).encode()
+def post(url: str, secret: str, packet: dict) -> str:
+    """The answer's status, or why there was none."""
+    body = json.dumps({"packets": [packet]}).encode()
     headers = {"Content-Type": "application/json", "x-board-secret": secret}
     try:
-        with request.build_opener(NoRedirect).open(request.Request(url, body, headers), timeout=TIMEOUT) as answer:
-            return answer.status
+        with request.build_opener(NoRedirect).open(request.Request(url, body, headers), timeout=10) as answer:
+            return str(answer.status)
     except error.HTTPError as answer:
-        return answer.code
-    except OSError:
-        return 0
-
-
-def send(url: str, secret: str, waiting: deque[Packet], heard: threading.Event) -> None:
-    wait = 1
-    while True:
-        heard.wait()
-        heard.clear()
-        while batch := list(waiting)[:MAX_PACKETS]:
-            status = post(url, secret, batch)
-            if status in (200, 400, 413):
-                for packet in batch:
-                    # One may have gone already, when the queue was full
-                    if waiting and waiting[0] is packet:
-                        waiting.popleft()
-                print(f"{'Posted' if status == 200 else f'Refused for good ({status}): dropped'} {len(batch)}")
-                wait = 1
-            else:
-                print(f"Not taken ({status or 'no answer'}): keeping {len(batch)}, again in {wait} s")
-                time.sleep(wait)
-                wait = min(wait * 2, LONGEST_WAIT)
+        return str(answer.code)
+    except OSError as reason:
+        return str(reason)
 
 
 def board_lines(port: str):
@@ -121,16 +73,13 @@ def main() -> None:
     options.add_argument("--port", help="the board's USB port; found by itself when only one is connected")
     args = options.parse_args()
 
-    waiting: deque[Packet] = deque(maxlen=CAPACITY)
-    heard = threading.Event()
     url = args.pi.rstrip("/") + PACKETS_PATH
-    threading.Thread(target=send, args=(url, find_secret(), waiting, heard), daemon=True).start()
-
+    secret = find_secret()
     for line in board_lines(args.port or find_port()):
-        if packet := read_packet(line):
-            print(f"Heard one, {packet.rssi} dBm")
-            waiting.append(packet)
-            heard.set()
+        if heard := HEARD.search(line):
+            address, data, rssi = heard.groups()
+            status = post(url, secret, {"address": address, "data": data, "rssi": int(rssi), "age": 0})
+            print(f"Heard one, {rssi} dBm: {status}")
 
 
 if __name__ == "__main__":

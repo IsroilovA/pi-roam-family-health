@@ -9,19 +9,19 @@ import {
 	RowList,
 	RowSheet,
 	useAction,
-	useHeld,
 	useMessages,
 	ValueRow,
 } from "@earendil-works/pi-roam/v1/web";
 import { useState } from "react";
 import { messages } from "../../messages.ts";
 import { Pill } from "../../ui/pill.tsx";
-import { Accounts } from "../accounts.ts";
 import type { Account, Details, Person, PersonChange } from "../person.ts";
 import { DetailsFields } from "./details-fields.tsx";
-import { colorOf, colors, Face, useFace } from "./face.tsx";
+import { colorOf, colors, useFace } from "./face.tsx";
 import type { Correct, Family } from "./family.ts";
 import styles from "./form.module.css";
+import { useAccounts } from "./use-accounts.ts";
+import { Who } from "./who.tsx";
 
 type Props = {
 	readonly correct: Correct;
@@ -36,13 +36,7 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 	const close = () => setOpen(undefined);
 	return (
 		<>
-			<RowSheet
-				data={{ "data-health-edit": "" }}
-				Icon={EditIcon}
-				line={t("details")}
-				onClose={onClose}
-				title={t("changePerson", person.name)}
-			>
+			<RowSheet data={{ "data-health-edit": "" }} Icon={EditIcon} line="" onClose={onClose} title={t("details")}>
 				{(sheet) => (
 					<Fields
 						correct={correct}
@@ -61,7 +55,7 @@ export function EditPerson({ correct, family, person, onClose }: Props) {
 					act={t("remove")}
 					onClose={close}
 					onConfirm={(ctx) => correct.removePerson({ person: person.person }, ctx)}
-					text={t("removePersonText")}
+					text={t("removePersonText", person.name)}
 					title={t("removePerson", person.name)}
 				/>
 			) : null}
@@ -82,8 +76,8 @@ function Fields({ correct, person, onAccount, onRemove, onSaved }: FieldsProps) 
 	const [before] = useState(person);
 	const [name, setName] = useState(person.name);
 	const [details, setDetails] = useState<Details>(person);
-	const hasOwnName = person.account !== null;
-	const change = differences(before, hasOwnName ? before.name : name.trim(), details);
+	const hasOwnName = person.account === null;
+	const change = differences(before, hasOwnName ? name.trim() : before.name, details);
 	const save = () =>
 		void action.run(async (ctx) => {
 			if (Object.keys(change).length > 0) await correct.changePerson({ person: person.person, change }, ctx);
@@ -91,30 +85,14 @@ function Fields({ correct, person, onAccount, onRemove, onSaved }: FieldsProps) 
 		});
 	return (
 		<div className={`${colors} ${styles.form}`} style={colorOf(person.color)}>
-			<div className={styles.who}>
-				<Face color={person.color} name={hasOwnName ? person.name : name.trim() || "?"} size="large" />
-				{hasOwnName ? (
-					<b>{person.name}</b>
-				) : (
-					<input
-						aria-label={t("name")}
-						autoComplete="off"
-						className={styles.name}
-						data-health-name=""
-						maxLength={100}
-						onChange={(event) => setName(event.currentTarget.value)}
-						value={name}
-					/>
-				)}
-			</div>
+			<Who accountName={hasOwnName ? undefined : person.name} color={person.color} name={name} onName={setName} />
 			<DetailsFields draft={details} onChange={(change) => setDetails((now) => ({ ...now, ...change }))} />
 			<RowList>
 				<ValueRow
 					data={{ "data-health-account-row": "" }}
-					description={t("accountText")}
 					label={t("account")}
 					onChoose={onAccount}
-					value={hasOwnName ? person.name : t("noAccount")}
+					value={hasOwnName ? t("noAccount") : person.name}
 				/>
 			</RowList>
 			<ErrorLine text={action.error} />
@@ -124,7 +102,7 @@ function Fields({ correct, person, onAccount, onRemove, onSaved }: FieldsProps) 
 				</Pill>
 				<Pill
 					name="save-person"
-					disabled={!hasOwnName && name.trim() === ""}
+					disabled={hasOwnName && name.trim() === ""}
 					onPress={save}
 					pending={action.pending}
 					tone="color"
@@ -147,9 +125,8 @@ const differences = (before: Person, name: string, { sex, bornOn, heightCm }: De
 function AccountPicker({ correct, family, person, onClose }: Props) {
 	const { t } = useMessages(messages);
 	const action = useAction(correct);
-	const hold = useHeld(Accounts, { workspace: family.workspace, family: family.id }, ["accounts"]);
 	const [moving, setMoving] = useState<{ readonly account: Account; readonly from: Person }>();
-	const accounts = hold.kind === "ready" ? (hold.held.data.accounts ?? []) : [];
+	const { accounts = [], error } = useAccounts(correct);
 	const holderOf = ({ account }: Account) => family.people.find((one) => one.account === account);
 	const connection = (account: Account | null, from: Person | undefined) => ({
 		person: person.person,
@@ -189,18 +166,18 @@ function AccountPicker({ correct, family, person, onClose }: Props) {
 										<AccountRow
 											account={account}
 											holder={holder}
-											isTheirs={holder?.person === person.person}
+											isTheirs={holder === person}
 											key={account.account}
-											onChoose={() =>
-												holder === undefined || holder.person === person.person
-													? connect(account)
-													: setMoving({ account, from: holder })
-											}
+											onChoose={() => {
+												if (holder === person) close();
+												else if (holder === undefined) connect(account);
+												else setMoving({ account, from: holder });
+											}}
 										/>
 									);
 								})}
 							</RowList>
-							<ErrorLine text={hold.kind === "failed" ? hold.error : action.error} />
+							<ErrorLine text={error ?? action.error} />
 						</>
 					);
 				}}
@@ -214,8 +191,8 @@ function AccountPicker({ correct, family, person, onClose }: Props) {
 						await correct.connectPerson(connection(moving.account, moving.from), ctx);
 						onClose();
 					}}
-					text={t("moveAccountText", moving.from.name, person.name)}
-					title={t("moveAccount")}
+					text={t("moveAccountText", moving.from.name)}
+					title={t("moveAccount", person.name)}
 				/>
 			)}
 		</>
@@ -231,13 +208,13 @@ type AccountRowProps = {
 
 function AccountRow({ account, holder, isTheirs, onChoose }: AccountRowProps) {
 	const { t } = useMessages(messages);
-	const face = useFace({ name: account.name, color: holder?.color ?? 1 });
+	const face = useFace(holder);
 	return (
 		<ChoiceRow
 			current={isTheirs}
 			data={{ "data-health-account": account.name }}
 			end={isTheirs ? <CheckIcon /> : holder === undefined ? undefined : t("connected")}
-			Icon={holder === undefined ? PersonIcon : face}
+			Icon={face ?? PersonIcon}
 			name={account.name}
 			onChoose={onChoose}
 		/>

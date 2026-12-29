@@ -4,12 +4,12 @@ import { useState } from "react";
 import { AddPerson } from "../../people/page/add-person.tsx";
 import { colors } from "../../people/page/face.tsx";
 import type { Family } from "../../people/page/family.ts";
-import { AddCard, PersonCard } from "../../people/page/person-card.tsx";
 import type { PersonId } from "../../people/person.ts";
-import { AskedCard } from "../../weigh-ins/page/asked-card.tsx";
+import { Asked } from "../../weigh-ins/page/asked.tsx";
 import { useKnown } from "../../weigh-ins/page/use-weights.ts";
 import type { WeighIn } from "../../weigh-ins/weigh-in.ts";
 import styles from "./family.module.css";
+import { AddCard, PersonCard } from "./person-card.tsx";
 
 type Props = {
 	readonly family: Family;
@@ -22,22 +22,12 @@ type Props = {
 export function FamilyTab({ family, asked, now, onPerson }: Props) {
 	const [adding, setAdding] = useState(false);
 	const known = useKnown(family);
-	const [first, ...others] = asked;
 	const { me, correct } = family;
 	const meFirst = me === undefined ? family.people : [me, ...family.people.filter((person) => person !== me)];
 	return (
 		<div className={`${colors} ${styles.family}`} data-health-family="">
 			<div aria-live="polite">
-				{first === undefined || known === undefined ? null : (
-					<AskedCard
-						family={family}
-						key={first.weighIn}
-						known={known}
-						more={others.length}
-						now={now}
-						weighIn={first}
-					/>
-				)}
+				<Asked asked={asked} family={family} known={known} now={now} />
 			</div>
 			<div className={styles.cards}>
 				{meFirst.map((person) => (
@@ -55,10 +45,8 @@ export function FamilyTab({ family, asked, now, onPerson }: Props) {
 				<AddPerson
 					correct={correct}
 					family={family}
-					onAdded={(person) => {
-						onPerson(person);
-						return undefined;
-					}}
+					onAdd={correct.addPerson}
+					onAdded={onPerson}
 					onClose={() => setAdding(false)}
 				/>
 			) : null}
