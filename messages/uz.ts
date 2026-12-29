@@ -210,7 +210,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	restingEnergyNote: "Tana qimirlamay yotganda bir kunda sarflaydigan energiya.",
 	bmi: "TVI",
 	bmiNote: "Tana vazni indeksi: boʻyga nisbatan vazn.",
-	bmiSaid: (bmi, range) => `TVI ${tenths(bmi)}. Oraligʻi: ${range}`,
+	bmiSaid: (bmi, name, range) => `TVI ${tenths(bmi)}: ${name}, ${range}`,
 	underweight: "Vazn yetishmasligi",
 	healthyWeight: "Meʼyor",
 	overweight: "Ortiqcha vazn",

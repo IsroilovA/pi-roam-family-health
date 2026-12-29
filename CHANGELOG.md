@@ -1,3 +1,9 @@
+## [0.1.2]
+
+### Added
+
+- The range's name beside the BMI on the weight card, such as "Healthy".
+
 ## [0.1.1]
 
 ### Added

@@ -447,6 +447,7 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 			await there(page, "weight-card");
 			await stepOn(page, family.secret, { weightKg });
 			await browser.wait(`${bmi} === "15.3"`);
+			await browser.wait(`${element(`${at("bmi")} > p`)}.textContent.endsWith("Underweight")`);
 			await browser.click(`${at("value=bmi")} button`);
 			await there(page, "bmi-range=underweight][aria-current");
 			await click(page, "row");

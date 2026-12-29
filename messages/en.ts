@@ -218,7 +218,7 @@ export const en = {
 	bmi: "BMI",
 	bmiNote: "Weight for height.",
 	/** For a screen reader. `range`: from which weight to which. */
-	bmiSaid: (bmi: number, range: string) => `BMI ${tenths(bmi)}. Its range is ${range}`,
+	bmiSaid: (bmi: number, name: string, range: string) => `BMI ${tenths(bmi)}: ${name}, ${range}`,
 	underweight: "Underweight",
 	healthyWeight: "Healthy",
 	overweight: "Overweight",

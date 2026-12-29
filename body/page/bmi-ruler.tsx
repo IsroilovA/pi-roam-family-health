@@ -1,6 +1,5 @@
-// The BMI, and where it is among its ranges, with what they weigh at this height where one ends. The whole family sees it,
-// so it names no range. Whoever shows it gives its colors (`--ink`, `--soft`,
-// `--trend`), and may make it larger (`--ruler-*`).
+// The BMI, the range it is in, and where, with what they weigh at this height where one ends. Whoever shows it gives its
+// colors (`--ink`, `--soft`, `--trend`), and may make it larger (`--ruler-*`).
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { CSSProperties } from "react";
 import { messages } from "../../messages.ts";
@@ -26,9 +25,9 @@ export function BmiRuler({ heightCm, kg, saidKg }: Props) {
 	const at = (place: number) => ({ "--at": `${place * 100}%` }) as CSSProperties;
 	return (
 		<div className={styles.ruler} data-health-bmi={bmi}>
-			<Spoken>{t("bmiSaid", said, kgRange(bmiRangeOf(said)))}</Spoken>
+			<Spoken>{t("bmiSaid", said, t(bmiRangeOf(said).name), kgRange(bmiRangeOf(said)))}</Spoken>
 			<p aria-hidden>
-				{t("bmi")} <b>{t("index", bmi)}</b>
+				{t("bmi")} <b>{t("index", bmi)}</b> · {t(own.name)}
 			</p>
 			<div aria-hidden className={styles.bar}>
 				{BMI_RANGES.map((range) => (

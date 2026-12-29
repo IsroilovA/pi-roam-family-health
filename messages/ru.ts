@@ -221,7 +221,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	restingEnergyNote: "Сколько энергии тело тратит за день, просто лёжа.",
 	bmi: "ИМТ",
 	bmiNote: "Вес относительно роста.",
-	bmiSaid: (bmi, range) => `ИМТ ${tenths(bmi)}. Его диапазон: ${range}`,
+	bmiSaid: (bmi, name, range) => `ИМТ ${tenths(bmi)}: ${name}, ${range}`,
 	underweight: "Недостаточный вес",
 	healthyWeight: "Норма",
 	overweight: "Избыточный вес",

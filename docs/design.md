@@ -29,8 +29,8 @@ The same page for everyone, on Me and from Family. From Family it has no questio
    sentence, the BMI, and the trend's line across the whole width as part of the picture, without axes. The mouse, the arrow
    keys or a finger moving sideways read one weigh-in off the line; scrolling reads nothing, nor does the rest of the card.
    - *The BMI is a ruler:* its four ranges, a dot, and what they weigh at this height, as kg say more than an index. It
-     moves with the weight. The whole family sees it, so it has the person's color alone and names no range: the names are
-     under Body values, behind a press. The ranges are the WHO's, for everyone.
+     moves with the weight, and names the range beside the number. It has the person's color alone, as the whole family sees
+     it. All four are under Body values, behind a press. The ranges are the WHO's, for everyone.
    - *Calm* most of the time: a tint of the color. A weigh-in of weeks ago says so.
    - *Alive* for ten minutes after they step on: the full color. The number counts up from the weight before, the dot with it, the line draws
      itself to today, then fat, muscle and water appear. The weight is readable from the first moment, and with reduced
