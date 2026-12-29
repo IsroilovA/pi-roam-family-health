@@ -41,8 +41,8 @@ Or use **Add plugin** on your Pi's Plugins page.
    - **Make secret**, which goes to the board with your Pi's address. It is shown only once;
    - whether the board is heard. **Latest packets** shows each packet and why one can't be read.
 3. Say who you are, and add everyone else on the Family tab. Whoever has a Pi account opens the app on their own page.
-4. Step on, barefoot. It asks whose weigh-in it is until everyone was weighed once; after that it knows, while nobody else
-   weighs about the same.
+4. Step on, barefoot. While someone was never weighed it may ask whose weigh-in it is; after that it knows, while nobody
+   else weighs about the same.
 
 The board needs an address of your Pi that it can reach without signing in. The plugin's route is open to everyone, and
 takes nothing without the secret.
