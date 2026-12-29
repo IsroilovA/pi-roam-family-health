@@ -209,9 +209,10 @@ describe("the page", { skip: BROWSER_SKIP }, () => {
 		it("is who they say it is, of those it could be", async () => {
 			const family = await asNora();
 			// Nora's and Mia's are within 3 kg of both.
-			await stepOn(page, family.secret, { weightKg: 60.6 });
+			await stepOn(page, family.secret, { weightKg: 60.6, pulse: 71, ohm: 562 }, { ohm: 506 });
 			await click(page, "its-me");
 			await there(page, "weight='60.6'");
+			await there(page, "first-values");
 			await stepOn(page, family.secret, { weightKg: 59.9 });
 			await click(page, "asked='59.9'] [data-health-its-them");
 			await gone(page, "asked");
