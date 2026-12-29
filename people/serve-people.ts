@@ -12,7 +12,7 @@ import { People, RolePersons, Things } from "@earendil-works/pi-roam/v1/server";
 import type { FamilyId } from "../family/family.ts";
 import { mayOpen } from "../family/may.ts";
 import { FamilyStore } from "../family/store.ts";
-import type { Account, Person } from "./person.ts";
+import type { Account, AccountId, Person } from "./person.ts";
 
 /** More than a family has. */
 const MANY = 1000;
@@ -25,13 +25,21 @@ export function peopleOf(self: Self<PiRoamPrincipal>, family: FamilyId): Watchab
 		self.derive([saved], ([{ rows }]) => ({ persons: rows.flatMap(({ account }) => account ?? []) })),
 		{ first: MANY },
 	);
-	return self.derive([saved, names], ([{ rows }, { rows: named }]) =>
-		rows.map((person) => ({
-			...person,
-			name: named.find((one) => one.person === person.account)?.name ?? person.name,
-		})),
-	);
+	return self.derive([saved, names], ([{ rows }, { rows: named }]) => rows.map((person) => withName(person, named)));
 }
+
+/** The same, read once. */
+export async function peopleNow(family: FamilyId, ctx: Ctx<PiRoamPrincipal>): Promise<Person[]> {
+	const saved = (await (await ctx.get(FamilyStore, {})).people.ofFamily.page({ family }, MANY, ctx)).items;
+	const persons = saved.flatMap(({ account }) => account ?? []);
+	const named = (await (await ctx.get(People, {})).persons.ofIds.page({ persons }, MANY, ctx)).items;
+	return saved.map((person) => withName(person, named));
+}
+
+const withName = (person: Person, named: readonly { readonly person: AccountId; readonly name: string }[]): Person => ({
+	...person,
+	name: named.find((one) => one.person === person.account)?.name ?? person.name,
+});
 
 /** The accounts that may open `family`, by name. */
 export async function accountsOf(place: { workspace: WorkspaceId; family: FamilyId }, ctx: Ctx<PiRoamPrincipal>) {

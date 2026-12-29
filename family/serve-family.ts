@@ -2,6 +2,7 @@
 import { type Ctx, type FacetHost, invalid, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
 import { People, serveSelections, Things, thingServer } from "@earendil-works/pi-roam/v1/server";
 import { Secrets } from "@earendil-works/pi-roam/v1/server/secrets";
+import { history, overview } from "../agents/serve-agents.ts";
 import { messages } from "../messages.ts";
 import type { AccountId } from "../people/person.ts";
 import { accountsOf, peopleOf } from "../people/serve-people.ts";
@@ -100,6 +101,9 @@ export function serveFamily(host: FacetHost<PiRoamPrincipal>): void {
 					await scale.setBoardSecret({ family, secret }, ctx);
 					return secret;
 				},
+
+				overview: (_args, ctx) => overview(family, ctx),
+				history: (args, ctx) => history(family, args, ctx),
 			};
 		},
 		// The scale's key goes with it by itself.

@@ -17,6 +17,8 @@ import {
 	viewer,
 	whileFollowed,
 } from "@earendil-works/pi-roam/v1";
+import { ASKED_HISTORY, HistoryAnswer } from "../agents/history.ts";
+import { Overview } from "../agents/overview.ts";
 import { messages } from "../messages.ts";
 import { Account, Connection, NEW_PERSON, Person, PersonChange, PersonId } from "../people/person.ts";
 import { healthPlugin } from "../plugin.ts";
@@ -55,6 +57,10 @@ export const FamilyKind = healthPlugin.thing("family", {
 		setKey: method(obj({ key: str({ max: 100 }) })),
 		/** Answers a new secret for the board, this once. The one before stops working. */
 		makeBoardSecret: method(obj({}), str()),
+		/** Everyone at a glance, for agents. */
+		overview: method(obj({}), Overview),
+		/** A person's weigh-ins, or their averages, for agents. */
+		history: method(obj(ASKED_HISTORY), HistoryAnswer),
 	},
 	ticks: {
 		read: {
@@ -83,6 +89,13 @@ export const FamilyKind = healthPlugin.thing("family", {
 			for: "people",
 			gives: ["read", "hasKey", "hasBoardSecret", "keyProblem", "packets", "setKey", "makeBoardSecret"],
 			atLeast: admin,
+		},
+		/** All an agent has, whatever its role: everything else here is for people. A session's agents are Participants. */
+		use: {
+			label: messages.message("tickUse"),
+			for: "agents",
+			gives: ["overview", "history", "giveWeighIn"],
+			atLeast: participant,
 		},
 	},
 });
