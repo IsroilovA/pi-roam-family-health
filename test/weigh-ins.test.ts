@@ -59,8 +59,8 @@ const weighed = async (weightKg: number, ago = 0) => {
 };
 
 const named = (name: string) => ({ kind: "name", name }) as const;
-const NORA: NewPerson = { who: named("Nora"), sex: "female", bornOn: "1986-04-12", heightCm: 168 };
-const THEO: NewPerson = { who: named("Theo"), sex: "male", bornOn: "1983-09-03", heightCm: 182 };
+const NORA: NewPerson = { who: named("Nora"), sex: "female", bornOn: "1986-04-12", heightCm: 168, color: 1 };
+const THEO: NewPerson = { who: named("Theo"), sex: "male", bornOn: "1983-09-03", heightCm: 182, color: 2 };
 
 const add = (fields: NewPerson & { gets?: SeenWeighIn }) => byAnne((ref, ctx) => ref.addPerson!(fields, ctx));
 const give = (weighIn: WeighInId, was: PersonId | null, person: PersonId, who = s.anne) =>
@@ -94,10 +94,23 @@ describe("what is saved", () => {
 		await post(both[0]!);
 		await post(...both);
 		await post(both[1]!);
-		await post(...both);
+		await Promise.all([post(...both), post(...both)]);
 		const [one, ...others] = await saved();
 		assert.equal(others.length, 0);
 		assert.deepEqual([one?.weight, one?.z250], [622, 5204]);
+	});
+
+	it("is another family's own, though the scale's time is the same", async () => {
+		const measured = { time: 100, weightKg: 62.2, pulse: 71, ohm: 578.2 };
+		await post(heard(0, measured));
+		const [first] = await saved();
+		family = await s.newFamily();
+		secret = await byAnne((ref, ctx) => ref.makeBoardSecret!({}, ctx));
+		await byAnne((ref, ctx) => ref.setKey!({ key: ANNES.key }, ctx));
+		await post(heard(0, measured));
+		const [second, ...others] = await saved();
+		assert.equal(others.length, 0);
+		assert.notEqual(second?.weighIn, first?.weighIn);
 	});
 
 	it("never takes another weigh-in's impedance", async () => {

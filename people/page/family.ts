@@ -5,6 +5,7 @@ import type { FamilyId, FamilyKind } from "../../family/family.ts";
 import type { Account, Person } from "../person.ts";
 
 export type Correct = Access<typeof FamilyKind.contract, "correct">;
+export type Remove = Access<typeof FamilyKind.contract, "remove">;
 
 export type Family = {
 	readonly workspace: WorkspaceId;
@@ -17,4 +18,6 @@ export type Family = {
 	readonly account: Account;
 	/** `undefined` for who may only look. */
 	readonly correct: Correct | undefined;
+	/** `undefined`: they may not remove people. */
+	readonly remove: Remove | undefined;
 };

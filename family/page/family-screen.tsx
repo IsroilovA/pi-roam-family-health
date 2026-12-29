@@ -1,6 +1,6 @@
 // The family's page: the reader's own, the family, or one of them. It opens on the reader's.
 import { Notice } from "@earendil-works/elanor-react";
-import { bool, epochPlus } from "@earendil-works/pi-roam/v1";
+import { bool } from "@earendil-works/pi-roam/v1";
 import {
 	plugin,
 	type ThingViewProps,
@@ -17,13 +17,12 @@ import type { Family } from "../../people/page/family.ts";
 import { WhichIsYou } from "../../people/page/which-is-you.tsx";
 import type { Account, PersonId } from "../../people/person.ts";
 import { healthPlugin } from "../../plugin.ts";
-import { useHasPassed, useNow } from "../../trend/page/use-now.ts";
+import { useNow } from "../../trend/page/use-now.ts";
 import { Pill } from "../../ui/pill.tsx";
-import { isNews, possible } from "../../weigh-ins/matching.ts";
+import { possible } from "../../weigh-ins/matching.ts";
 import { Asked } from "../../weigh-ins/page/asked.tsx";
-import { SteppedOnChip } from "../../weigh-ins/page/stepped-on-chip.tsx";
+import { SteppedOn } from "../../weigh-ins/page/stepped-on.tsx";
 import { useKnown } from "../../weigh-ins/page/use-weights.ts";
-import type { WeighIn } from "../../weigh-ins/weigh-in.ts";
 import type { FamilyKind } from "../family.ts";
 import styles from "./family.module.css";
 import { FamilyTab } from "./family-tab.tsx";
@@ -51,15 +50,15 @@ export function FamilyScreen(props: Props) {
 
 function Screen({ workspace, thing, held, route, account }: Props & { readonly account: Account }) {
 	const { people, latest, asked, isSetUp } = held.data;
-	const { correct } = held.can;
+	const { correct, remove } = held.can;
 	const now = useNow();
 	const links = useLinks();
 	const [isNotHere, setNotHere] = usePageSlot(NotHere, thing);
 	const [editing, setEditing] = useState<PersonId>();
 	const family = useMemo((): Family => {
 		const me = people.find((person) => person.account === account.account);
-		return { workspace, id: thing, people, me, account, correct };
-	}, [workspace, thing, people, account, correct]);
+		return { workspace, id: thing, people, me, account, correct, remove };
+	}, [workspace, thing, people, account, correct, remove]);
 	const { me } = family;
 	const canAnswer = correct !== undefined;
 	const { t } = useMessages(messages);
@@ -140,18 +139,19 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 								onGo={(at) => route.go({ at })}
 							/>
 						)}
-						<SteppedOn
-							isKnown={known !== undefined && page.at !== "whichIsYou"}
-							asked={askedHere}
-							family={family}
-							latest={latest}
-							onFamily={toFamily}
-							onPerson={toPerson}
-						/>
+						{known === undefined || page.at === "whichIsYou" ? null : (
+							<SteppedOn
+								asked={askedHere}
+								family={family}
+								latest={latest}
+								onFamily={toFamily}
+								onPerson={toPerson}
+							/>
+						)}
 					</TopBar>
 					<SetupNotice held={held} isSetUp={isSetUp} onSettings={toSettings} />
 					<div aria-live="polite">
-						<Asked asked={askedHere} family={family} key={page.at} known={known} now={now} />
+						<Asked asked={askedHere} family={family} known={known} now={now} on={page.at} />
 					</div>
 				</>
 			)}
@@ -163,39 +163,6 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 					key={edited.person}
 					onClose={() => setEditing(undefined)}
 					person={edited}
-				/>
-			) : null}
-		</div>
-	);
-}
-
-/** How long it is said that somebody has stepped on. */
-const NEWS_MS = 60_000;
-
-type SteppedOnProps = {
-	readonly family: Family;
-	readonly latest: WeighIn | null;
-	/** What this page asks the person of. */
-	readonly asked: readonly WeighIn[];
-	/** Who could be asked is known. */
-	readonly isKnown: boolean;
-	readonly onPerson: (person: PersonId) => void;
-	readonly onFamily: () => void;
-};
-
-/** Who else has just stepped on. */
-function SteppedOn({ family: { people, me }, latest, asked, isKnown, onPerson, onFamily }: SteppedOnProps) {
-	const isOver = useHasPassed(latest === null ? undefined : epochPlus(latest.at, NEWS_MS));
-	const owner = people.find(({ person }) => person === latest?.person);
-	return (
-		// There before anyone steps on, so a screen reader says who does.
-		<div aria-live="polite">
-			{latest !== null && isKnown && !isOver && isNews(latest, me?.person, asked) ? (
-				<SteppedOnChip
-					key={latest.weighIn}
-					onOpen={() => (owner === undefined ? onFamily() : onPerson(owner.person))}
-					person={owner}
-					weighIn={latest}
 				/>
 			) : null}
 		</div>

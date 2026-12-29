@@ -37,7 +37,8 @@ The same page for everyone, on Me and from Family. From Family it has no questio
    opens on its chart.
 4. **The weigh-ins** in the range, the latest first.
 
-The pencil, in the weight card, changes their color, their details and their Pi account, and removes them.
+The pencil, in the weight card, changes their color, their details and their Pi account. An Admin can also remove them
+there.
 
 **Barefoot** is said only where it helps, and only on Me: before the first weigh-in with body values, and after one in socks.
 
@@ -76,6 +77,7 @@ height, picked by turning, and their color: a free one, or any of the eight. It 
 - **The first answer counts for all.** Unanswered it stays, saved and in nobody's trend, until someone answers or deletes
   it. One card at a time, the newest first, with how many follow. It is always the same: the weight and when, the question,
   and the answers. A press anywhere else on it opens its window. Answered it folds up, and what is below moves up with it.
+  A new one takes no press for its first half second, nor one with other answers: a press only says what was seen.
 - **Someone else steps on:** for a minute a chip at the right of the switch has their face and weight, and leads to them. Of
   one that is nobody's and not asked about on the page it has the weight alone, and leads to Family. Nothing else moves.
 
@@ -118,8 +120,8 @@ takes over what was entered.
 
 ## Who may do what
 
-A Viewer sees everyone. A Participant also corrects weigh-ins and people. An Admin also sets up the scale. The ticks in
-`family/family.ts` say it exactly.
+A Viewer sees everyone. A Participant also corrects weigh-ins and people. An Admin also sets up the scale, and
+removes a person, as all their weigh-ins go with them for good. The ticks in `family/family.ts` say it exactly.
 
 The server gives the key's and the board's state and the packets to nobody but Admins. Whoever else opens a family without a
 scale reads that an Admin can set it up.
@@ -131,6 +133,9 @@ from, the secret and where to put it, and whether the board is heard. A step tha
 is ready once it was heard and the key fits; from there it goes back to the family. The app has no other way to the settings:
 Pi's sidebar has them.
 
+After new batteries the scale's clock has to be set again, by opening Xiaomi Home near it: until then its weigh-ins may not
+arrive. Others report that; it isn't tried. The last step says so while nothing is heard.
+
 A key stops fitting when the scale is added to Mi Home anew. Its Admins are told at the first packet it doesn't open. A scale
 next door is no reason to warn while the key opens the latest packet of one's own.
 
@@ -138,6 +143,9 @@ next door is no reason to warn while the key opens the latest packet of one's ow
 
 What was measured (time, weight, pulse, both impedances, whose) and who people are. Body values, trends, sentences and who
 is asked are worked out when read, with the age on that day. A corrected height corrects the past.
+
+A weigh-in has an id of its own. The time the scale gives it says one thing only: whether a packet belongs to a weigh-in
+that is saved already.
 
 A weigh-in that came before the key was right isn't saved later: it might be one that was deleted.
 

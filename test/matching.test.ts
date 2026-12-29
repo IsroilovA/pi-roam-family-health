@@ -66,7 +66,7 @@ describe("who is asked", () => {
 });
 
 describe("who has just stepped on", () => {
-	const weighIn = (person: PersonId | null, id = 1) => ({ weighIn: id, person }) as WeighIn;
+	const weighIn = (person: PersonId | null, id = "one") => ({ weighIn: id, person }) as WeighIn;
 
 	it("is told of everybody else, and never of the reader", () => {
 		assert.equal(isNews(weighIn(THEO), NORA, []), true);
@@ -76,8 +76,8 @@ describe("who has just stepped on", () => {
 
 	it("is told of nobody's where the page doesn't ask whose it is", () => {
 		assert.equal(isNews(weighIn(null), NORA, []), true);
-		assert.equal(isNews(weighIn(null), NORA, [weighIn(null, 2)]), true);
-		assert.equal(isNews(weighIn(null), NORA, [weighIn(null, 2), weighIn(null)]), false);
+		assert.equal(isNews(weighIn(null), NORA, [weighIn(null, "two")]), true);
+		assert.equal(isNews(weighIn(null), NORA, [weighIn(null, "two"), weighIn(null)]), false);
 	});
 });
 

@@ -98,6 +98,24 @@
 	gap: 0.5rem;
 }
 
+/*
+ * For a moment it lies over the whole card: a press meant for what was here before, such as another weigh-in's "It's me" or
+ * another answer, does nothing.
+ */
+.answers::before {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	animation: uncover 0.5s forwards;
+	content: "";
+}
+
+@keyframes uncover {
+	to {
+		visibility: hidden;
+	}
+}
+
 .answers > * {
 	position: relative;
 	z-index: 1;

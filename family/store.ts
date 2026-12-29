@@ -27,7 +27,6 @@ import {
 	Color,
 	Connection,
 	Details,
-	freeColor,
 	Person,
 	PersonChange,
 	PersonId,
@@ -65,7 +64,7 @@ export const FamilyStore = healthPlugin.local("store", {
 				account: AccountOrNone,
 				name: str(),
 				details: Details,
-				color: opt(Color),
+				color: Color,
 				gets: opt(SeenWeighIn),
 			}),
 			PersonId,
@@ -153,8 +152,8 @@ export function serveFamilyStore(host: FacetHost<PiRoamPrincipal>): void {
 
 			addPerson: ({ family, account, name, details, color, gets }, ctx) =>
 				self.tx(async (tx) => {
-					const all = await allPeople(tx, family);
-					if (account !== null && all.some((one) => one.account === account)) throw refusal("accountTaken");
+					if (account !== null && (await allPeople(tx, family)).some((one) => one.account === account))
+						throw refusal("accountTaken");
 					const person = uuidv7() as PersonId;
 					tx.put(people, {
 						family,
@@ -162,7 +161,7 @@ export function serveFamilyStore(host: FacetHost<PiRoamPrincipal>): void {
 						account: account ?? "",
 						name: name.trim(),
 						...details,
-						color: color ?? freeColor(all.map((one) => one.color)),
+						color,
 					});
 					if (gets !== undefined) {
 						await checkStill(tx, family, gets);

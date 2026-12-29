@@ -35,11 +35,13 @@ type Props = {
 export function WhosePicker({ correct, family, weighIn, onClose, onDone }: Props) {
 	const { t } = useMessages(messages);
 	const action = useAction(correct);
-	const known = useKnown(family) ?? [];
+	const known = useKnown(family);
 	const [open, setOpen] = useState<"new" | "delete">();
 	const close = () => setOpen(undefined);
 	const { person: was } = weighIn;
 	const seen = { weighIn: weighIn.weighIn, was };
+	// No row may move under a finger.
+	if (known === undefined) return null;
 	return (
 		<>
 			<RowSheet

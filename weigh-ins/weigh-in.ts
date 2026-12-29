@@ -1,15 +1,11 @@
 // A weigh-in as it is saved and read: what the scale measured, in whole numbers of its own units. What follows from it
 // (body values, trends, sentences, who is asked) is worked out by whoever shows it.
-import { type Brand, EpochMs, int, nul, obj, type Static, union } from "@earendil-works/pi-roam/v1";
+import { type Brand, EpochMs, int, nul, obj, type Static, str, union } from "@earendil-works/pi-roam/v1";
 import { PersonId } from "../people/person.ts";
 import type { Point } from "../trend/trend.ts";
 
-/**
- * A weigh-in is known by the scale's own time for it. All its packets have the same one, and packets that come again too,
- * so nothing is saved twice. It is no time to show: the scale's clock may be off.
- */
-export type WeighInId = Brand<number, "aisroilov.health.weigh-in">;
-export const WeighInId = int<WeighInId>();
+export type WeighInId = Brand<string, "aisroilov.health.weigh-in">;
+export const WeighInId = str<WeighInId>();
 
 /** Whose it is; `null`: nobody has said yet. */
 export const Whose = union([PersonId, nul()]);

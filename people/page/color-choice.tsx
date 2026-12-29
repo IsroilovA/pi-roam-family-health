@@ -34,7 +34,7 @@ export function ColorChoice({ value, name, onChange, others }: Props) {
 							onChange={() => onChange(color)}
 							type="radio"
 						/>
-						<Face color={color} name={holder?.name ?? (color === value ? name : "")} />
+						<Face color={color} name={color === value ? name : (holder?.name ?? "")} />
 					</label>
 				);
 			})}

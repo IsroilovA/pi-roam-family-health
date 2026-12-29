@@ -1,4 +1,5 @@
-// One of a few, side by side in a pill, and the fill of the chosen one slides over to the next.
+// One of a few, side by side in a pill, and the fill of the chosen one slides over to the next. Our own, not Pi's
+// `SegmentedControl`: one for the pages, the range and female or male, also with none chosen yet.
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./ui.module.css";
 

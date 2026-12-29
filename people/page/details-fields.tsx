@@ -67,7 +67,7 @@ type TurnedProps = {
 function Turned({ label, name, value, isOpen, onToggle, children }: TurnedProps) {
 	const { t } = useMessages(messages);
 	return (
-		<div className={styles.turned} data-open={isOpen ? "" : undefined}>
+		<div className={styles.turned}>
 			<button aria-expanded={isOpen} data-health-field={name} onClick={onToggle} type="button">
 				<span>{label}</span>
 				<b data-empty={value === undefined ? "" : undefined}>{value ?? t("choose")}</b>

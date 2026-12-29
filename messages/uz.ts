@@ -42,6 +42,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	health: "Salomatlik",
 	tickRead: "Hammaning vaznini koʻrish",
 	tickCorrect: "Odamlar va oʻlchovlarni oʻzgartirish",
+	tickRemove: "Odamlarni barcha oʻlchovlari bilan oʻchirish",
 	tickSetUp: "Tarozi kaliti va platani sozlash",
 
 	kg: (value) => `${tenths(value)} kg`,
@@ -231,6 +232,7 @@ export const uz: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	replace: "Almashtirish",
 	heardStep: "Birinchi signal",
 	heardText: "Platani yoqing va taroziga chiqing.",
+	newBatteries: "Tarozi batareykasini almashtirdingizmi? Uning yonida Xiaomi Home ilovasini bir marta oching.",
 	heardNever: "Platani kutyapmiz…",
 	heardLast: (at) => `Oxirgi signal: ${toTheSecond(at)}`,
 	ready: "Tarozi tayyor.",

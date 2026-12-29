@@ -53,6 +53,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	health: "Здоровье",
 	tickRead: "Видеть все взвешивания",
 	tickCorrect: "Менять людей и взвешивания",
+	tickRemove: "Удалять людей вместе с их взвешиваниями",
 	tickSetUp: "Настраивать ключ весов и плату",
 
 	kg: (value) => `${tenths(value)} кг`,
@@ -123,7 +124,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	showOlder: "Показать более ранние",
 	onlyWeight: "Только вес",
 
-	steppedOn: (name) => `У ${name} новый вес`,
+	steppedOn: (name) => `Новый вес: ${name}`,
 	someoneSteppedOn: "Кто-то встал на весы",
 	whose: "Кто это был?",
 	whoseIs: (kg) => `${tenths(kg)} кг. Кто это был?`,
@@ -241,6 +242,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 	replace: "Заменить",
 	heardStep: "Первый сигнал",
 	heardText: "Включите плату и встаньте на весы.",
+	newBatteries: "Меняли в весах батарейки? Откройте один раз Xiaomi Home рядом с ними.",
 	heardNever: "Ждём плату…",
 	heardLast: (at) => `Последний сигнал: ${toTheSecond(at)}`,
 	ready: "Весы готовы.",

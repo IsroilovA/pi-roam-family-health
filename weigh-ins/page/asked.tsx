@@ -24,12 +24,14 @@ type Props = {
 	/** The latest first. */
 	readonly asked: readonly WeighIn[];
 	readonly now: EpochMs;
+	/** The page it is on. */
+	readonly on: string;
 };
 
 type Sheet = "window" | "whose";
 
 /** The latest one's card, and what is opened from a card, which stays whatever comes in meanwhile. */
-export function Asked({ family, known, asked, now }: Props) {
+export function Asked({ family, known, asked, now, on }: Props) {
 	const [opened, setOpened] = useState<{ readonly sheet: Sheet; readonly weighIn: WeighIn }>();
 	const [first] = asked;
 	const { correct } = family;
@@ -38,7 +40,7 @@ export function Asked({ family, known, asked, now }: Props) {
 	const close = () => setOpened(undefined);
 	return (
 		<>
-			<Folding>
+			<Folding on={on}>
 				{first === undefined || known === undefined ? undefined : (
 					<Card
 						family={family}
@@ -119,7 +121,8 @@ function Answers({ correct, family, known, weighIn, onElse }: AnswersProps) {
 	const give = ({ person }: KnownPerson) =>
 		void action.run((ctx) => correct.giveWeighIn({ weighIn: weighIn.weighIn, was: null, person }, ctx));
 	return (
-		<div className={styles.answers}>
+		// With other answers it is another question.
+		<div className={styles.answers} key={likely.map(({ person }) => person).join()}>
 			{likely.filter(isMe).map((me) => (
 				<Pill disabled={action.pending} key={me.person} name="its-me" onPress={() => give(me)} tone="color">
 					{t("itsMe")}
