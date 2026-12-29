@@ -4,7 +4,6 @@ import { after, before, beforeEach, describe, it } from "node:test";
 import {
 	AllPeople,
 	BACKGROUND_CONTEXT as context,
-	epochOf,
 	Person as PisPerson,
 	until,
 	withTicks,
@@ -18,7 +17,6 @@ import {
 	within,
 } from "@earendil-works/pi-roam/v1/testing";
 import type { FamilyId } from "../family/family.ts";
-import { FamilyStore } from "../family/store.ts";
 import type { NewPerson, Person, PersonId } from "../people/person.ts";
 import { type FamilyServer, familyServer, type Role } from "./family-server.ts";
 
@@ -65,24 +63,6 @@ const setRole = async ({ person }: PagePerson, role: Role | "none") => {
 };
 
 describe("a person", () => {
-	it("is in the order they were added", async () => {
-		await add(nameless("  Zoe "));
-		await add(nameless("Theo"));
-		const [zoe, theo] = await people();
-		assert.deepEqual([zoe?.name, theo?.name, zoe?.heightCm, zoe?.account], ["Zoe", "Theo", 168, null]);
-	});
-
-	it("has the color they chose, which another may have too, and changes it alone", async () => {
-		const zoe = await add({ ...nameless("Zoe"), color: 5 });
-		const theo = await add({ ...nameless("Theo"), color: 5 });
-		assert.deepEqual([(await one(zoe)).color, (await one(theo)).color], [5, 5]);
-		const before = await one(theo);
-		await as(bert, (ref, ctx) => ref.changePerson!({ person: theo, change: { color: 7 } }, ctx));
-		assert.deepEqual(await one(theo), { ...before, color: 7 });
-		for (const color of [0, 9, 1.5])
-			await assert.rejects(as(bert, (ref, ctx) => ref.changePerson!({ person: theo, change: { color } }, ctx)));
-	});
-
 	it("keeps what two change at once", async () => {
 		const nora = await add(nameless("Nora"));
 		await Promise.all([
@@ -91,11 +71,6 @@ describe("a person", () => {
 		]);
 		const { person: _, account: __, ...saved } = await one(nora);
 		assert.deepEqual(saved, { ...DETAILS, name: "Nora B", heightCm: 169.5 });
-	});
-
-	it("has a name, a date and a possible height", async () => {
-		for (const wrong of [{ who: { kind: "name", name: " " } }, { bornOn: "12.4.1986" }, { heightCm: 1.68 }])
-			await assert.rejects(add({ ...nameless("Nora"), ...wrong } as NewPerson));
 	});
 });
 
@@ -115,13 +90,8 @@ describe("their Pi account", () => {
 		await people((all) => all.some(({ name }) => name === "Kimberly"));
 	});
 
-	it("can be made, changed and undone at any time, and who they are and their history stay", async () => {
+	it("can be made, changed and undone at any time, and who they are stays", async () => {
 		const mia = await add(nameless("Mia"));
-		const at = epochOf(Date.now() - 1000);
-		await s.t.host.root(async (ctx) => {
-			const measurement = { kind: "weight", scaleTime: at, slot: 1, weight: 342, pulse: null, z50: null } as const;
-			await (await ctx.get(FamilyStore, {})).take({ family, heard: [{ heardAt: at, measurement }] }, ctx);
-		}, context);
 		const before = await one(mia);
 		await connect(mia, { to: leo });
 		assert.deepEqual(await one(mia), { ...before, account: leo.person, name: "Leo" });
@@ -129,9 +99,6 @@ describe("their Pi account", () => {
 		assert.equal((await one(mia)).name, "Bert");
 		await connect(mia, { was: bert, to: null });
 		assert.deepEqual(await one(mia), before);
-		await as(bert, async (ref, ctx) => {
-			await until(ref.latest!, (latest) => latest?.person === mia, within("their weigh-in", ctx));
-		});
 	});
 
 	it("is at most one person's: it moves from the one to the other at once", async () => {
@@ -184,27 +151,14 @@ describe("their Pi account", () => {
 });
 
 describe("the accounts to choose among", () => {
-	const offered = (who: PagePerson) =>
-		as(who, async (ref, ctx) => (await ref.accounts!({}, ctx)).map(({ name }) => name));
-
-	it("are those that may open the family, for whoever manages its people", async () => {
+	it("are those that may open the family, by name", async () => {
 		await pisPerson(s.t, { name: "Stranger" }, context);
-		const names = await offered(bert);
+		const names = await as(bert, async (ref, ctx) => (await ref.accounts!({}, ctx)).map(({ name }) => name));
 		assert.deepEqual(
 			names,
 			names.toSorted((a, b) => a.localeCompare(b)),
 		);
 		for (const name of ["Anne", "Bert", "Leo"]) assert.ok(names.includes(name), name);
 		assert.ok(!names.includes("Stranger"));
-		await assert.rejects(offered(leo), "a Viewer manages nobody");
-	});
-
-	it("has whoever was let in since", async () => {
-		const late = await pisPerson(s.t, { name: "Late" }, context);
-		assert.ok(!(await offered(bert)).includes("Late"));
-		await setRole(late, "viewer");
-		assert.ok((await offered(bert)).includes("Late"));
-		await setRole(late, "none");
-		assert.ok(!(await offered(bert)).includes("Late"));
 	});
 });

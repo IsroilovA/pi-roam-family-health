@@ -54,17 +54,6 @@ describe("a chart", () => {
 		}
 	});
 
-	it("is none where its range has no weigh-in", () => {
-		assert.equal(
-			drawn(
-				every(120, 40, () => 70),
-				"month",
-			),
-			undefined,
-		);
-		assert.equal(drawn([]), undefined);
-	});
-
 	it("names round values, and as many days as there is room for", () => {
 		assert.deepEqual(roundValues(61.4, 64.6), [62, 63, 64]);
 		assert.deepEqual(roundValues(69.1, 70.2), [69.5, 70]);

@@ -20,11 +20,13 @@ Build it the way Pi's own plugins are built: when unsure, see how a built-in one
 
 ## Checking
 
-- **`npm test` skips the page tests.** `npm run test:page` runs them, in about three minutes, and leaves pictures in
-  `/tmp/pi-roam-shots`.
+- **`npm test` skips the page tests.** `npm run test:page` runs them, in under a minute.
+- **A test is for what would hurt the family,** once, and of the cheapest kind (`docs/development.md`). Break the code and see
+  it fail.
 - **Tests have no network delay,** so what is `undefined` for a moment while it loads looks fine there, and on a phone the page
   empties or jumps. The page test over a slow line shows how to see it.
-- **Look at a changed screen** at 360, 390 and 1280 px, light and dark. Uzbek is the widest in places, not Russian.
+- **Look at a changed screen:** `npm run pictures` leaves each in `/tmp/pi-roam-shots`, at 360, 390 and 1280 px, light and
+  dark, in each language. Uzbek is the widest in places, not Russian.
 
 ## Considered
 

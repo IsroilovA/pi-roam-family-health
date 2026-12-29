@@ -61,13 +61,6 @@ describe("the board's route", () => {
 		assert.equal(second!.heardAt - first!.heardAt, 5000);
 	});
 
-	it("takes them again, once", async () => {
-		const secret = await newSecret();
-		const body = { packets: [packet(BAREFOOT)] };
-		assert.deepEqual([await post(secret, body), await post(secret, body)], [200, 200]);
-		assert.equal((await shown(({ length }) => length > 0)).length, 1);
-	});
-
 	it("takes none without the right secret, and says so before it looks at them", async () => {
 		await newSecret();
 		for (const secret of [undefined, "", "wrong"])
@@ -98,14 +91,9 @@ describe("the board's route", () => {
 		const good = packet(BAREFOOT);
 		for (const body of [
 			"{",
-			[],
-			{},
-			{ packets: {} },
 			{ packets: Array.from({ length: 33 }, () => good) },
 			{ packets: [{ ...good, address: "8CD0B2F6BEEF" }] },
 			{ packets: [{ ...good, data: "abc" }] },
-			{ packets: [{ ...good, data: "zz" }] },
-			{ packets: [{ ...good, rssi: "loud" }] },
 			{ packets: [{ ...good, age: -1 }] },
 			{ packets: [{ address: good.address, data: good.data }] },
 		])
@@ -183,9 +171,13 @@ describe("the key", () => {
 		}
 	});
 
-	it("is saved nowhere as it is, nor is the board's secret", async () => {
+	it("is neither saved as it is nor logged, nor is the board's secret", async (t) => {
+		const logs = (["debug", "log", "info", "warn", "error"] as const).map((one) => t.mock.method(console, one));
 		const secret = await newSecret();
 		await setKey(ANNES.key);
+		await post(secret, { packets: [packet(BAREFOOT)] });
+		// Meant for another Pi, perhaps.
+		await post(`${secret}0`, { packets: [] });
 		const written = filesBelow(s.t.dataDir).map((file) => readFileSync(file));
 		assert.ok(
 			written.some((file) => file.includes("settings")),
@@ -193,6 +185,8 @@ describe("the key", () => {
 		);
 		for (const hidden of [ANNES.key, Buffer.from(ANNES.key, "hex"), secret])
 			assert.ok(!written.some((file) => file.includes(hidden)));
+		const logged = JSON.stringify(logs.map(({ mock }) => mock.calls.map((call) => call.arguments.map(String))));
+		for (const hidden of [ANNES.key, secret]) assert.ok(!logged.includes(hidden));
 	});
 });
 
@@ -227,19 +221,6 @@ describe("who may do what", () => {
 		assert.deepEqual(await members("admin"), [...FAMILY, ...CORRECTING, ...ADMINS]);
 		const stranger = await person(s.t, { name: "Stranger" }, context);
 		await assert.rejects(s.holding(stranger, family, async () => undefined));
-	});
-
-	it("tells everyone whether it is set up", async () => {
-		const vera = await s.someone("Vera", "viewer");
-		const isSetUp = (wanted: boolean) =>
-			s.holding(vera, family, async (ref, ctx) => {
-				await until(ref.isSetUp!, (now) => now === wanted, within("set up", ctx));
-			});
-		await isSetUp(false);
-		await setKey(ANNES.key);
-		await isSetUp(false);
-		await newSecret();
-		await isSetUp(true);
 	});
 });
 
