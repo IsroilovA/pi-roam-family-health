@@ -59,7 +59,7 @@ export const ru: { [K in keyof typeof en]: (typeof en)[K] extends string ? strin
 
 	agentsNote: "Только в проекте семьи.",
 	agentsHidden: "Здесь отключено: агенты здесь и ниже не видят взвешиваний семьи.",
-	agentsFamily: "Видеть последние взвешивания всех",
+	agentsFamily: "Видеть последние взвешивания",
 	agentsHistory: "Видеть, как менялся вес человека",
 	agentsGive: "Отмечать, чьё это взвешивание",
 
