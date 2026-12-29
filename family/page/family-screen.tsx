@@ -30,7 +30,7 @@ import { FamilyTab } from "./family-tab.tsx";
 import { pageOf } from "./page-of.ts";
 import { PersonPage } from "./person-page.tsx";
 import { FAMILY, type Spot, START } from "./route.ts";
-import { BackTo, Switch, TopBar } from "./top-bar.tsx";
+import { BackTo, Tabs, TopBar } from "./top-bar.tsx";
 
 export const FAMILY_READ = ["people", "latest", "asked", "isSetUp"] as const;
 
@@ -133,12 +133,11 @@ function Screen({ workspace, thing, held, route, account }: Props & { readonly a
 						{me === undefined && !canAnswer ? (
 							<h1>{t("family")}</h1>
 						) : (
-							<Switch
+							<Tabs
 								asks={asked.rows.length > 0}
 								current={page.at === "family" ? "family" : "me"}
 								family={family}
-								onFamily={toFamily}
-								onMe={() => route.go({ at: "me" })}
+								onGo={(at) => route.go({ at })}
 							/>
 						)}
 						<SteppedOn

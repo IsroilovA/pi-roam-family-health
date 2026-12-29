@@ -25,7 +25,7 @@ your Pi, where the plugin decrypts it. The board knows no key. What the two say 
 ## Install
 
 ```sh
-pi-roam plugin install git:github.com/IsroilovA/pi-roam-miscale
+pi-roam plugin install git:github.com/IsroilovA/pi-roam-family-health
 ```
 
 Or use **Add plugin** on your Pi's Plugins page.
