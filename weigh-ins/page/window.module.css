@@ -9,7 +9,7 @@
 
 /* On one line with what is around it here. */
 .window [data-health-made-of] {
-	padding-inline: 0;
+	padding: 0;
 }
 
 .window p {

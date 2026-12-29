@@ -42,7 +42,9 @@ type Props = {
 export function Hero({ person, points, range, now, isLive, body, hint, top, above, news }: Props) {
 	const { t } = useMessages(messages);
 	const sentence = useSentence();
-	const [read, setRead] = useState<Point>();
+	const [asked, setRead] = useState<Point>();
+	// Once they step on, or for another range, the points are new ones, and nothing of them is read.
+	const read = asked !== undefined && points.includes(asked) ? asked : undefined;
 	const last = points.at(-1);
 	const [wordsBox, words] = useBox();
 	const said = sentence(sentenceOf(points, range, WEIGHT_STEADY, now), "kg");

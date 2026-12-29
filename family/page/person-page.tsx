@@ -124,17 +124,13 @@ function Page({ family, person, now, isMine, top, above, news, range, onRange, w
 							</div>
 						)}
 						<div className={styles.columns}>
-							<section>
-								{body === undefined ? (
-									<p className={styles.quiet}>{t("onlyWeightThen")}</p>
-								) : (
-									<>
-										<RowHeading>{hasLastBody ? t("bodyValues") : t("bodyValuesThen", body.at)}</RowHeading>
-										<MadeOf body={body} />
-										<ValueList bodies={bodies} now={now} range={range} />
-									</>
-								)}
-							</section>
+							{body === undefined ? null : (
+								<section>
+									<RowHeading>{hasLastBody ? t("bodyValues") : t("bodyValuesThen", body.at)}</RowHeading>
+									<MadeOf body={body} />
+									<ValueList bodies={bodies} now={now} range={range} />
+								</section>
+							)}
 							<section>
 								<WeighInList family={family} key={range} weighIns={inRange} />
 							</section>

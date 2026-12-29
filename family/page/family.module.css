@@ -1,6 +1,8 @@
 /* The family's page around its parts: the line on top, the family's cards, and a scale that isn't set up. */
 
 .view {
+	/* Scrolled to, it is with all that stands above it. */
+	scroll-margin-block-start: 100vb;
 	container-type: inline-size;
 	inline-size: 100%;
 	max-inline-size: 72rem;
